@@ -20,7 +20,7 @@ with st.container(border=True):
    and fragrance for rosacea or eczema. 35 rules from four knowledge bases.
 2. **Matching:** the remaining 1,676 products are ranked by how well their ingredients match your needs
    (TF-IDF and cosine similarity), plus bonuses and penalties from the rules.
-3. **Routine:** the best product per step (morning, night and weekly masks), with retinoids and AHAs kept out
+3. **Routine:** the best product per step (morning, night and masks), with retinoids and AHAs kept out
    of the morning and clashing products swapped out.
 """)
 

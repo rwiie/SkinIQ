@@ -112,6 +112,27 @@ def _group_patterns() -> dict[str, list[re.Pattern]]:
 
 
 EXFOLIANT_GROUPS = ("aha", "bha", "pha")
+# Physical scrubs are named as such; peeling gels (cellulose roll-off) and clay masks are gentler
+_SCRUB_NAME = re.compile(r"\b(scrub|polish(er)?|crunch)\b", re.IGNORECASE)
+
+
+def exfoliation_strength(product: "Product") -> tuple[str, str]:
+    """('strong' | 'gentle', what makes it so) for an exfoliating product.
+
+    Strong: an AHA or BHA (exfoliating acids that penetrate deeper and irritate more) or a
+    physical scrub. Gentle: PHA only (larger molecules, less irritating), or no exfoliating
+    acid (peeling gels, enzyme and clay products). Concentrations are rarely listed, so this
+    is a rough guide, not a measurement.
+    """
+    acids = [g for g in ("aha", "bha") if g in product.groups]
+    if acids:
+        names = [n for g in acids for n in product.matching(g)]
+        return "strong", "exfoliating acid: " + ", ".join(dict.fromkeys(names))
+    if _SCRUB_NAME.search(product.name):
+        return "strong", "physical scrub"
+    if "pha" in product.groups:
+        return "gentle", "PHA: " + ", ".join(product.matching("pha"))
+    return "gentle", "no exfoliating acid"
 
 
 @dataclass(frozen=True)

@@ -104,7 +104,7 @@ def test_safety_rules_hold_end_to_end(answers):
     r = analyse(answers(pregnant="yes", avoid_ingredients=["fragrance"], goals=["anti_aging", "brightening"]))
     by_title = {p.title: p for p in load_products()}
     picked = [s["product"]["product"] for s in r["routine"]["morning"] + r["routine"]["evening"]]
-    picked += [w["product"]["product"] for w in r["routine"]["weekly"]]
+    picked += [w["product"]["product"] for w in r["routine"]["masks"]]
     for title in picked:
         p = by_title[title]
         assert not (p.has("retinoid") or p.has("hydroquinone") or p.has("fragrance")), title
@@ -120,20 +120,51 @@ def test_first_cleanser_at_night_and_sunscreen_in_the_morning_only(answers, kl_a
     assert not {"sheet_mask", "eye_mask", "wash_off_mask", "sleeping_mask"} & set(morning + evening)
 
 
-def test_weekly_masks_with_when_to_use(answers, kl_afternoon):
+def test_masks_say_when_and_how_many_times_a_week(answers, kl_afternoon):
     r = analyse(answers(), environment=kl_afternoon)
-    weekly = {w["step"]: w["how_often"] for w in r["routine"]["weekly"]}
-    assert {"sheet_mask", "wash_off_mask", "sleeping_mask"} <= set(weekly)
-    assert "at night" in weekly["sleeping_mask"]
+    masks = {m["step"]: (m["when"], m["per_week"]) for m in r["routine"]["masks"]}
+    assert {"sheet_mask", "wash_off_mask", "sleeping_mask"} <= set(masks)
+    assert masks["sleeping_mask"] == ("Night", "1–3 times a week")
+    assert masks["sheet_mask"] == ("Morning or night", "1–3 times a week")
+
+
+def test_exfoliator_notes_strength_and_sensitive_skin_warning(answers, kl_afternoon):
+    normal = analyse(answers(), environment=kl_afternoon)
+    sensitive = analyse(answers(sensitivity="highly"), environment=kl_afternoon)
+    for r, warning in ((normal, "If your skin is sensitive"), (sensitive, "Your skin is sensitive: do not use it daily")):
+        ex = [s for part in ("morning", "evening") for s in r["routine"][part] if s["step"] == "exfoliator"]
+        assert ex
+        for s in ex:
+            assert s["notes"][0].startswith(("Strong exfoliator", "Gentle exfoliator"))
+            assert s["notes"][1].startswith(warning)
+    for s in ex:  # sensitive skin gets a gentle exfoliator
+        assert s["notes"][0].startswith("Gentle exfoliator")
+    others = [s for s in normal["routine"]["morning"] if s["step"] != "exfoliator"]
+    assert all(s["notes"] == [] for s in others)
 
 
 def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
     clear = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier())
-    assert "eye_mask" not in [w["step"] for w in clear["routine"]["weekly"]]
+    assert "eye_mask" not in [w["step"] for w in clear["routine"]["masks"]]
     possible = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35))
-    assert "eye_mask" not in [w["step"] for w in possible["routine"]["weekly"]]
+    assert "eye_mask" not in [w["step"] for w in possible["routine"]["masks"]]
     wrinkles = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
-    assert "eye_mask" in [w["step"] for w in wrinkles["routine"]["weekly"]]
+    assert "eye_mask" in [w["step"] for w in wrinkles["routine"]["masks"]]
+
+
+@pytest.mark.parametrize("ingredients, name, expected", [
+    (("Water", "Glycolic Acid"), "AHA Toner", "strong"),
+    (("Water", "Salicylic Acid"), "Pad", "strong"),
+    (("Sucrose", "Glycerin"), "Black Sugar Scrub", "strong"),
+    (("Water", "Gluconolactone"), "PHA Peeling Gel", "gentle"),
+    (("Water", "Kaolin"), "Clay Mask", "gentle"),
+    (("Water", "Cellulose", "Carbomer"), "Peeling Gel", "gentle"),
+])
+def test_exfoliation_strength(ingredients, name, expected):
+    from skiniq.products import exfoliation_strength, ingredient_groups
+    p = Product(id=0, brand="B", name=name, category="Exfoliation", step="exfoliator", ingredients=ingredients,
+                tags=frozenset(), groups=ingredient_groups(ingredients))
+    assert exfoliation_strength(p)[0] == expected
 
 
 def test_explanations_never_mention_the_wrong_skin_type(answers):

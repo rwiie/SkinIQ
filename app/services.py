@@ -80,7 +80,7 @@ def product_photo(url: str) -> bytes | None:
 
 def routine_photos(result: dict) -> dict[str, bytes]:
     """Tidied photos of every product in the routine, keyed by product title (fetched in parallel)."""
-    steps = [s for part in ("morning", "evening", "weekly") for s in result["routine"][part]]
+    steps = [s for part in ("morning", "evening", "masks") for s in result["routine"][part]]
     urls = {s["product"]["product"]: s["product"]["image_url"] for s in steps if s["product"].get("image_url")}
     with ThreadPoolExecutor(max_workers=6) as pool:
         photos = dict(zip(urls, pool.map(product_photo, urls.values())))

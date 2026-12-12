@@ -30,9 +30,13 @@ If the model file is missing, the photo is skipped with a note.
   are not allowed in the morning because they increase sun sensitivity (FDA, 2005).
 - **Evening:** first cleanser (oil/balm, removes makeup), cleanser, exfoliator, toner, essence, serum/treatment,
   moisturizer.
-- **Weekly:** one sheet mask (1–3× a week, morning or night), one wash-off mask (1–2× a week), one sleeping mask
-  (1–3× a week, at night) and, only when wrinkles are detected, one eye mask. Each must not conflict with the
-  evening routine.
+- **Exfoliator notes:** each exfoliator is labelled *strong* (an AHA or BHA, or a physical scrub) or *gentle*
+  (PHA only, or no exfoliating acid: peeling gels, enzyme and clay products), as a rough guide since
+  concentrations are rarely listed. Every exfoliator card says not to use it daily on sensitive or irritated skin;
+  for sensitive users the note is stronger ("start 1–2 times a week") and gentle exfoliators are picked first.
+- **Masks:** one sheet mask (morning or night, 1–3 times a week), one wash-off mask (morning or night, 1–2 times a
+  week), one sleeping mask (night, 1–3 times a week) and, only when wrinkles are detected, one eye mask (morning or
+  night, 1–3 times a week). Each must not conflict with the evening routine.
 - Routine steps follow the product categories in `data/raw/products.csv` (`ROUTINE_STEP` in `skiniq/products.py`).
 - For each step the best-ranked product is taken unless it conflicts with products already chosen
   (`check_routine`: retinoid + AHA/BHA, hydroquinone + retinoid, two exfoliants), in which case the next best is

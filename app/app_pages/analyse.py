@@ -190,7 +190,7 @@ def run_analysis() -> None:
         ss.result_pdf = build_pdf(result, photo, product_photos=ss.result_product_photos)
 
 
-def product_card(step_: dict, weekly: bool = False) -> None:
+def product_card(step_: dict) -> None:
     p = step_["product"]
     with st.container(border=True):
         photo, text = st.columns([1, 3], vertical_alignment="center")
@@ -209,8 +209,10 @@ def product_card(step_: dict, weekly: bool = False) -> None:
             st.caption(step_["label"])
             st.markdown(f"**{p['product']}**")
             st.write(p["summary"])
-            if weekly:
-                st.caption(f"Use {step_['how_often']}.")
+            if step_.get("when"):
+                st.markdown(f":material/schedule: **{step_['when']}** · {step_['per_week']}")
+            for note in step_.get("notes", []):
+                st.caption(f":material/info: {note}")
         with st.expander("Why this product"):
             if p["key_ingredients"]:
                 st.markdown("**Key ingredients for you**")
@@ -288,18 +290,18 @@ def results_step() -> None:
 
     routine = result["routine"]
     st.subheader("Your routine")
-    morning, night, weekly = st.tabs(["Morning", "Night", "Weekly"])
+    morning, night, masks = st.tabs(["Morning", "Night", "Masks"])
     with morning:
         for s in routine["morning"]:
             product_card(s)
     with night:
         for s in routine["evening"]:
             product_card(s)
-    with weekly:
-        if not routine["weekly"]:
-            st.caption("No weekly extras suggested.")
-        for s in routine["weekly"]:
-            product_card(s, weekly=True)
+    with masks:
+        if not routine["masks"]:
+            st.caption("No masks suggested.")
+        for s in routine["masks"]:
+            product_card(s)
     for c in routine["conflicts"]:
         st.warning(f"{c['reason']}: {c['advice']} ({' + '.join(c['products'])}).", icon=":material/sync_problem:")
 

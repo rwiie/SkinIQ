@@ -91,7 +91,7 @@ def _product_photo(data: bytes | None, st: dict):
     return Paragraph("No photo", st["small"])
 
 
-def _routine_part(title: str, steps: list[dict], st: dict, width: float, weekly: bool = False,
+def _routine_part(title: str, steps: list[dict], st: dict, width: float,
                   lead: list | None = None, photos: dict[str, bytes] | None = None) -> list:
     if not steps:
         return list(lead or [])
@@ -106,8 +106,10 @@ def _routine_part(title: str, steps: list[dict], st: dict, width: float, weekly:
             parts.append("<i>Key ingredients:</i> " + _clean("; ".join(p["key_ingredients"])))
         for caution in p.get("cautions", []):
             parts.append(f"<font color='#a0522d'>Caution: {_clean(caution)}</font>")
-        if weekly and step.get("how_often"):
-            parts.append(_clean(f"Use {step['how_often']}."))
+        if step.get("when"):
+            parts.append(_clean(f"When: {step['when']} · {step['per_week']}"))
+        for note in step.get("notes", []):
+            parts.append(f"<i>{_clean(note)}</i>")
         if p.get("image_source"):
             parts.append(f"<font color='#6b6b6b' size='7.5'>Photo: INKEEDecoder</font>")
         rows.append([Paragraph(_clean(step["label"]), st["cell"]), _product_photo(photos.get(p["product"]), st),
@@ -200,7 +202,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
     story += _routine_part("Morning", routine["morning"], st, width, photos=product_photos,
                            lead=[Paragraph("Your routine", st["h2"])])
     story += _routine_part("Night", routine["evening"], st, width, photos=product_photos)
-    story += _routine_part("Weekly", routine["weekly"], st, width, weekly=True, photos=product_photos)
+    story += _routine_part("Masks", routine["masks"], st, width, photos=product_photos)
     if routine["conflicts"]:
         story.append(Paragraph("Ingredient conflicts", st["h3"]))
         story.append(_bullets([f"{c['reason']}: {c['advice']} ({' + '.join(c['products'])})."
