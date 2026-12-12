@@ -17,11 +17,11 @@ with st.container(border=True):
     st.markdown("**How products are chosen**")
     st.markdown("""
 1. **Safety rules** remove unsuitable products: for example retinoids during pregnancy, ingredients you avoid,
-   and fragrance for rosacea or eczema. 34 rules from four knowledge bases.
+   and fragrance for rosacea or eczema. 35 rules from four knowledge bases.
 2. **Matching:** the remaining 1,676 products are ranked by how well their ingredients match your needs
    (TF-IDF and cosine similarity), plus bonuses and penalties from the rules.
-3. **Routine:** the best product per step, with retinoids and AHAs kept out of the morning and clashing
-   products swapped out.
+3. **Routine:** the best product per step (morning, night and weekly masks), with retinoids and AHAs kept out
+   of the morning and clashing products swapped out.
 """)
 
 st.markdown("**Data sources**")

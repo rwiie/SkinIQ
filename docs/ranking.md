@@ -17,8 +17,9 @@ cannot be compared directly. Both are expressed in one vocabulary taken from the
    (83-term vocabulary).
 2. The query is weighted with the same idf and L2-normalised; **cosine similarity** scores every product.
 3. Products excluded by a knowledge-base rule (3.6.3) are removed.
-4. `score = similarity + 0.5 × rule score`, ranked within each routine step (cleanser, toner, treatment,
-   moisturizer, sunscreen, exfoliator, mask).
+4. `score = similarity + 0.5 × rule score`, ranked within each routine step (first cleanser, cleanser,
+   exfoliator, toner, essence, serum/treatment, moisturizer, sunscreen, sheet mask, eye mask, wash-off mask,
+   sleeping mask).
 5. The shared tokens contributing most to each product's similarity are kept for the explanations (3.6.5).
 
 **Design choices:** position decay (10), rule weight (0.5) and query term weights are heuristic.
@@ -27,24 +28,24 @@ cannot be compared directly. Both are expressed in one vocabulary taken from the
 
 There are no ground-truth "correct products" for a user. As an independent check, the dataset's `afterUse` tags
 (from an external ingredient checker, **not used by the TF-IDF similarity**) serve as weak relevance labels: for
-single-concern users, precision@k is the share of the top-k treatments and moisturizers carrying the matching tag;
+single-concern users, precision@k is the share of the top-k essences, serums and moisturizers carrying the matching tag;
 the base rate is the share among all of them (a random pick). Only the similarity is evaluated, since the rules also
 read these tags.
 
 | Profile | Relevant tag(s) | Base rate | P@5 | P@10 | P@20 | Lift@10 |
 |---|---|---:|---:|---:|---:|---:|
-| acne | Acne Fighting | 43% | 100% | 100% | 95% | 2.35× |
+| acne | Acne Fighting | 43% | 100% | 100% | 95% | 2.33× |
 | hyperpigmentation | Brightening, Dark Spots | 70% | 100% | 100% | 100% | 1.42× |
-| redness | Redness Reducing | 66% | 80% | 80% | 85% | 1.22× |
-| wrinkles | Anti-Aging | 54% | 40% | 60% | 75% | 1.11× |
-| enlarged pores | Reduces Large Pores | 18% | 100% | 70% | 65% | 3.98× |
-| blackheads | Reduces Large Pores | 18% | 100% | 100% | 85% | 5.68× |
-| dry skin | Hydrating | 15% | 20% | 10% | 10% | 0.67× |
-| oily skin | Good For Oily Skin | 55% | 100% | 100% | 100% | 1.82× |
-| mean |  | 42% | 80% | 78% | 77% | 2.28× |
+| redness | Redness Reducing | 65% | 80% | 80% | 85% | 1.22× |
+| wrinkles | Anti-Aging | 54% | 40% | 60% | 75% | 1.12× |
+| enlarged pores | Reduces Large Pores | 16% | 80% | 60% | 55% | 3.66× |
+| blackheads | Reduces Large Pores | 16% | 100% | 90% | 80% | 5.49× |
+| dry skin | Hydrating | 16% | 20% | 10% | 10% | 0.63× |
+| oily skin | Good For Oily Skin | 54% | 100% | 100% | 100% | 1.84× |
+| mean |  | 42% | 78% | 75% | 75% | 2.21× |
 
-On average the top 10 products are relevant **78%** of the time against a
-**42%** base rate.
+On average the top 10 products are relevant **75%** of the time against a
+**42%** base rate (2.21× lift).
 
 **Limitation (dry skin, wrinkles):** the "Hydrating" tag follows a few specific ingredients (e.g. sorbitol,
 *Chondrus crispus* extract, ferments): only 137 of 902 products with hyaluronic acid carry it. The ranking picks

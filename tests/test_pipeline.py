@@ -51,9 +51,10 @@ def test_full_result_has_the_four_sections_and_is_json(answers, selfie, kl_after
     assert {"skin_analysis", "advice", "routine", "disclaimer", "usce", "notes"} <= set(r)
     assert r["skin_analysis"]["concerns"][0]["concern"] == "acne"
     assert "photo analysis 90%" in r["skin_analysis"]["concerns"][0]["text"]
-    assert [s["step"] for s in r["routine"]["morning"]] == ["cleanser", "toner", "treatment", "moisturizer",
-                                                           "sunscreen"]
-    assert [s["step"] for s in r["routine"]["evening"]] == ["cleanser", "toner", "treatment", "moisturizer"]
+    assert [s["step"] for s in r["routine"]["morning"]] == ["cleanser", "exfoliator", "toner", "essence",
+                                                           "treatment", "moisturizer", "sunscreen"]
+    assert [s["step"] for s in r["routine"]["evening"]] == ["first_cleanser", "cleanser", "exfoliator", "toner",
+                                                           "essence", "treatment", "moisturizer"]
     assert any("UV peaks at 10" in a for a in r["advice"])
     assert r["notes"] == []
 
@@ -108,6 +109,31 @@ def test_safety_rules_hold_end_to_end(answers):
         p = by_title[title]
         assert not (p.has("retinoid") or p.has("hydroquinone") or p.has("fragrance")), title
     assert any("Pregnancy" in a for a in r["advice"])
+
+
+def test_first_cleanser_at_night_and_sunscreen_in_the_morning_only(answers, kl_afternoon):
+    r = analyse(answers(), environment=kl_afternoon)
+    morning = [s["step"] for s in r["routine"]["morning"]]
+    evening = [s["step"] for s in r["routine"]["evening"]]
+    assert "first_cleanser" not in morning and evening[0] == "first_cleanser"
+    assert morning[-1] == "sunscreen" and "sunscreen" not in evening
+    assert not {"sheet_mask", "eye_mask", "wash_off_mask", "sleeping_mask"} & set(morning + evening)
+
+
+def test_weekly_masks_with_when_to_use(answers, kl_afternoon):
+    r = analyse(answers(), environment=kl_afternoon)
+    weekly = {w["step"]: w["how_often"] for w in r["routine"]["weekly"]}
+    assert {"sheet_mask", "wash_off_mask", "sleeping_mask"} <= set(weekly)
+    assert "at night" in weekly["sleeping_mask"]
+
+
+def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
+    clear = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier())
+    assert "eye_mask" not in [w["step"] for w in clear["routine"]["weekly"]]
+    possible = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35))
+    assert "eye_mask" not in [w["step"] for w in possible["routine"]["weekly"]]
+    wrinkles = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
+    assert "eye_mask" in [w["step"] for w in wrinkles["routine"]["weekly"]]
 
 
 def test_explanations_never_mention_the_wrong_skin_type(answers):

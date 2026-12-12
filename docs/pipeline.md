@@ -26,11 +26,14 @@ If the model file is missing, the photo is skipped with a note.
 
 ## Routine assembly
 
-- **Morning:** cleanser, toner, treatment, moisturizer, sunscreen. Retinoids and AHAs are not allowed in the morning
-  because they increase sun sensitivity (FDA, 2005).
-- **Evening:** cleanser, toner, treatment, moisturizer.
-- **Weekly:** one exfoliator (1–2× a week; once for sensitive skin) if it doesn't conflict with the evening routine,
-  and one mask.
+- **Morning:** cleanser, exfoliator, toner, essence, serum/treatment, moisturizer, sunscreen. Retinoids and AHAs
+  are not allowed in the morning because they increase sun sensitivity (FDA, 2005).
+- **Evening:** first cleanser (oil/balm, removes makeup), cleanser, exfoliator, toner, essence, serum/treatment,
+  moisturizer.
+- **Weekly:** one sheet mask (1–3× a week, morning or night), one wash-off mask (1–2× a week), one sleeping mask
+  (1–3× a week, at night) and, only when wrinkles are detected, one eye mask. Each must not conflict with the
+  evening routine.
+- Routine steps follow the product categories in `data/raw/products.csv` (`ROUTINE_STEP` in `skiniq/products.py`).
 - For each step the best-ranked product is taken unless it conflicts with products already chosen
   (`check_routine`: retinoid + AHA/BHA, hydroquinone + retinoid, two exfoliants), in which case the next best is
   used. Conflicts that cannot be avoided are reported with advice (e.g. "use them on alternate nights").

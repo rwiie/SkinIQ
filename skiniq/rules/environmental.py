@@ -6,7 +6,8 @@ from __future__ import annotations
 from skiniq.rules.base import Action, Rule, ingredient_list
 
 KB = "environmental"
-LIGHT_STEPS = ("toner", "treatment")
+LIGHT_STEPS = ("toner", "essence", "treatment")
+HEAVY_STEPS = ("moisturizer", "sleeping_mask")
 
 
 def _flag(u, name: str) -> bool:
@@ -31,7 +32,7 @@ RULES: list[Rule] = [
          "which increases sun sensitivity: use at night and wear sunscreen"),
     Rule("E2_humid_heavy", KB, "Hot or humid weather -> caution for heavy products",
          applies=lambda u: _flag(u, "humid") or _flag(u, "hot"),
-         matches=lambda p, u: "May Worsen Oily Skin" in p.tags and p.step in ("moisturizer", "mask"),
+         matches=lambda p, u: "May Worsen Oily Skin" in p.tags and p.step in HEAVY_STEPS,
          action=Action.CAUTION, weight=-0.1,
          source="Abhishek et al. (2023); thresholds: design choice",
          reason="May feel heavy in hot, humid weather"),

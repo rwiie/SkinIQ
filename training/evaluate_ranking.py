@@ -3,7 +3,7 @@
 The product dataset's afterUse tags (e.g. "Acne Fighting") come from an external
 ingredient checker and are NOT used by the TF-IDF similarity, so they serve as an
 independent, weak relevance label. For single-concern users, precision@k = share of
-the top-k products (treatments and moisturizers) carrying the matching tag, compared
+the top-k products (essences, serums and moisturizers) carrying the matching tag, compared
 with the share among all eligible products (what a random pick would give).
 
 The rules also read these tags, so only the TF-IDF similarity is evaluated here.
@@ -27,7 +27,7 @@ from skiniq.fusion import ImageAnalysis, build_usce  # noqa: E402
 from skiniq.recommender import default_index, query_terms  # noqa: E402
 
 BASE = {
-    "age_group": "25_34", "pregnant": "no", "known_conditions": ["none"], "sensitivity": "not",
+    "age_group": "26_35", "gender": "female", "pregnant": "no", "known_conditions": ["none"], "sensitivity": "not",
     "reacts_to_products": "no", "tightness": "rarely", "oiliness": "balanced", "oil_location": "nowhere",
     "flakiness": "no", "breakouts": "rarely", "goals": [], "avoid_ingredients": ["none"],
 }
@@ -43,7 +43,7 @@ PROFILES = {
     "oily skin": (None, {"oiliness": "very_oily", "oil_location": "all_over", "tightness": "never"},
                   {"Good For Oily Skin"}),
 }
-STEPS = ("treatment", "moisturizer")
+STEPS = ("essence", "treatment", "moisturizer")  # essences, serums/ampoules/spot treatments, moisturizers
 KS = (5, 10, 20)
 
 

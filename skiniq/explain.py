@@ -29,8 +29,10 @@ FUNCTION_LABELS = {
     "plumping": "plumps", "repair": "repairs",
 }
 STEP_LABELS = {
-    "cleanser": "Cleanser", "toner": "Toner", "treatment": "Serum / treatment", "moisturizer": "Moisturizer",
-    "sunscreen": "Sunscreen", "exfoliator": "Exfoliator", "mask": "Mask",
+    "first_cleanser": "First cleanser (makeup removal)", "cleanser": "Cleanser", "exfoliator": "Exfoliator",
+    "toner": "Hydrating & soothing toner", "essence": "Essence", "treatment": "Serum / ampoule / spot treatment",
+    "moisturizer": "Moisturizer", "sunscreen": "Sunscreen", "sheet_mask": "Sheet mask", "eye_mask": "Eye mask",
+    "wash_off_mask": "Wash-off mask", "sleeping_mask": "Sleeping mask",
 }
 DISCLAIMER = ("SkinIQ gives general skincare guidance, not a medical diagnosis. For persistent or severe "
               "skin problems, or before using new actives while pregnant, consult a dermatologist.")

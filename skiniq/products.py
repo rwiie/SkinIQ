@@ -25,20 +25,20 @@ from skiniq.config import DATA_DIR
 
 PRODUCTS_CSV = DATA_DIR / "raw" / "products.csv"
 
-# Dataset category -> routine step
+# Dataset category -> routine step (the author's categories, data/raw/products.csv)
 ROUTINE_STEP = {
-    "Face Cleanser": "cleanser",
-    "Exfoliator": "exfoliator",
-    "Toner": "toner",
-    "Essence": "treatment",
-    "Serum": "treatment",
-    "Facial Treatment": "treatment",
-    "Emulsion": "moisturizer",
-    "General Moisturizer": "moisturizer",
-    "Sunscreen": "sunscreen",
-    "Sheet Mask": "mask",
-    "Wet Mask": "mask",
-    "Overnight Mask": "mask",
+    "First-based Cleansing Product": "first_cleanser",   # oil / balm cleanser: removes makeup, night only
+    "Second-based Cleansing Product": "cleanser",        # water-based cleanser: morning and night
+    "Exfoliation": "exfoliator",
+    "Hydrating & Soothing Toner": "toner",
+    "Essence": "essence",
+    "Serum, Ampoules, Spot Treatment": "treatment",
+    "Moisturizer": "moisturizer",
+    "SPF": "sunscreen",
+    "Sheet Mask": "sheet_mask",
+    "Eye Mask": "eye_mask",
+    "Wash-off Mask": "wash_off_mask",
+    "Sleeping Mask": "sleeping_mask",
 }
 
 KNOWLEDGE_DIR = DATA_DIR / "knowledge"

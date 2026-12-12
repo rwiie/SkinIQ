@@ -41,7 +41,8 @@ FORMULATION_FUNCTIONS = {
     "solvent", "thickener", "ph_adjuster", "emulsifier", "chelating", "preservative",
     "preservative_booster", "antioxidant_preservative", "cleansing",
 }
-ROUTINE_ORDER = ("cleanser", "toner", "treatment", "moisturizer", "sunscreen", "exfoliator", "mask")
+ROUTINE_ORDER = ("first_cleanser", "cleanser", "exfoliator", "toner", "essence", "treatment", "moisturizer", "sunscreen",
+                 "sheet_mask", "eye_mask", "wash_off_mask", "sleeping_mask")
 
 # USCE need -> query tokens (functions / concerns / named ingredients)
 SKIN_TYPE_TERMS = {

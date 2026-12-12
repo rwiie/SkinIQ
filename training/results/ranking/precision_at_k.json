@@ -2,16 +2,16 @@
   {
     "profile": "acne",
     "relevant tags": "Acne Fighting",
-    "base rate": 0.426,
+    "base rate": 0.429,
     "precision@5": 1.0,
     "precision@10": 1.0,
     "precision@20": 0.95,
-    "lift@10": 2.35
+    "lift@10": 2.33
   },
   {
     "profile": "hyperpigmentation",
     "relevant tags": "Brightening, Dark Spots",
-    "base rate": 0.703,
+    "base rate": 0.705,
     "precision@5": 1.0,
     "precision@10": 1.0,
     "precision@20": 1.0,
@@ -20,7 +20,7 @@
   {
     "profile": "redness",
     "relevant tags": "Redness Reducing",
-    "base rate": 0.657,
+    "base rate": 0.654,
     "precision@5": 0.8,
     "precision@10": 0.8,
     "precision@20": 0.85,
@@ -29,55 +29,55 @@
   {
     "profile": "wrinkles",
     "relevant tags": "Anti-Aging",
-    "base rate": 0.541,
+    "base rate": 0.537,
     "precision@5": 0.4,
     "precision@10": 0.6,
     "precision@20": 0.75,
-    "lift@10": 1.11
+    "lift@10": 1.12
   },
   {
     "profile": "enlarged pores",
     "relevant tags": "Reduces Large Pores",
-    "base rate": 0.176,
-    "precision@5": 1.0,
-    "precision@10": 0.7,
-    "precision@20": 0.65,
-    "lift@10": 3.98
+    "base rate": 0.164,
+    "precision@5": 0.8,
+    "precision@10": 0.6,
+    "precision@20": 0.55,
+    "lift@10": 3.66
   },
   {
     "profile": "blackheads",
     "relevant tags": "Reduces Large Pores",
-    "base rate": 0.176,
+    "base rate": 0.164,
     "precision@5": 1.0,
-    "precision@10": 1.0,
-    "precision@20": 0.85,
-    "lift@10": 5.68
+    "precision@10": 0.9,
+    "precision@20": 0.8,
+    "lift@10": 5.49
   },
   {
     "profile": "dry skin",
     "relevant tags": "Hydrating",
-    "base rate": 0.149,
+    "base rate": 0.158,
     "precision@5": 0.2,
     "precision@10": 0.1,
     "precision@20": 0.1,
-    "lift@10": 0.67
+    "lift@10": 0.63
   },
   {
     "profile": "oily skin",
     "relevant tags": "Good For Oily Skin",
-    "base rate": 0.55,
+    "base rate": 0.544,
     "precision@5": 1.0,
     "precision@10": 1.0,
     "precision@20": 1.0,
-    "lift@10": 1.82
+    "lift@10": 1.84
   },
   {
     "profile": "mean",
     "relevant tags": "",
-    "base rate": 0.422,
-    "precision@5": 0.8,
-    "precision@10": 0.775,
-    "precision@20": 0.769,
-    "lift@10": 2.281
+    "base rate": 0.419,
+    "precision@5": 0.775,
+    "precision@10": 0.75,
+    "precision@20": 0.75,
+    "lift@10": 2.214
   }
 ]

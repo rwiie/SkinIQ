@@ -81,6 +81,13 @@ def test_real_catalogue_loads():
     assert {p.step for p in products} >= {"cleanser", "toner", "treatment", "moisturizer", "sunscreen"}
 
 
+def test_every_catalogue_category_maps_to_a_routine_step():
+    from skiniq.products import ROUTINE_STEP
+    products = load_products()
+    assert "other" not in {p.step for p in products}
+    assert set(ROUTINE_STEP.values()) == {p.step for p in products}  # every step has products
+
+
 # ---- safety & medical -----------------------------------------------------------------
 
 def test_pregnancy_excludes_retinoid(user):

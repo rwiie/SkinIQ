@@ -25,8 +25,15 @@ from skiniq.rules import check_routine
 
 CANDIDATES_PER_STEP = 60  # deep enough that a conflict-free pick exists (8 left BHA stacks for acne)
 ALTERNATIVES = 2
-MORNING = ("cleanser", "toner", "treatment", "moisturizer", "sunscreen")
-EVENING = ("cleanser", "toner", "treatment", "moisturizer")
+MORNING = ("cleanser", "exfoliator", "toner", "essence", "treatment", "moisturizer", "sunscreen")
+EVENING = ("first_cleanser", "cleanser", "exfoliator", "toner", "essence", "treatment", "moisturizer")
+# Weekly extras: step -> how often and when (author's design)
+WEEKLY = {
+    "sheet_mask": "1–3 times a week, morning or night, after toner",
+    "eye_mask": "1–3 times a week, morning or night, after toner",
+    "wash_off_mask": "1–2 times a week, after cleansing; rinse off",
+    "sleeping_mask": "1–3 times a week, at night as the last step",
+}
 PHOTOSENSITISING = ("retinoid", "aha")
 
 
@@ -114,14 +121,13 @@ def _routine_json(steps: list[RoutineStep], usce: USCE) -> list[dict]:
 
 
 def _weekly(ranked: dict[str, list[Recommendation]], usce: USCE, evening: list[Product]) -> list[dict]:
-    """Optional weekly extras: one exfoliator (if compatible with the evening routine) and one mask."""
+    """Weekly extras: one product per mask type that does not conflict with the evening routine.
+    Eye masks are suggested only when wrinkles are detected."""
     extras = []
-    for step, freq in (("exfoliator", "1–2 times a week, in the evening"), ("mask", "1–3 times a week")):
-        options = ranked.get(step, [])
-        if step == "exfoliator":
-            options = [r for r in options if not check_routine(evening + [r.product])] or []
-            if usce.is_sensitive:
-                freq = "once a week at most, in the evening"
+    for step, freq in WEEKLY.items():
+        if step == "eye_mask" and usce.concerns["wrinkles"].status != "detected":
+            continue
+        options = [r for r in ranked.get(step, []) if not check_routine(evening + [r.product])]
         if options:
             extras.append({"step": step, "label": STEP_LABELS[step], "how_often": freq,
                            "product": explain_product(options[0], usce)})

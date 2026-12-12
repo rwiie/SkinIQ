@@ -22,11 +22,11 @@ sys.path.insert(0, str(ROOT))
 from skiniq.explain import STEP_LABELS  # noqa: E402
 from skiniq.product_images import SOURCE_NAME, product_image  # noqa: E402
 from skiniq.products import load_products  # noqa: E402
+from skiniq.recommender import ROUTINE_ORDER as STEP_ORDER  # noqa: E402
 
 OUT = ROOT / "docs" / "gallery"
 COLUMNS = 5
 PHOTO_HEIGHT = 120
-STEP_ORDER = ("cleanser", "toner", "treatment", "moisturizer", "sunscreen", "exfoliator", "mask")
 
 
 def _cell(product, photo: dict) -> str:
