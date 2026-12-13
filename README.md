@@ -37,6 +37,7 @@ OpenWeatherMap (temp/humidity/UV) ─┘
 | `skiniq/age_guidance.py` | Skin care guidance per age group (questionnaire Q1) | 3.7 |
 | `skiniq/product_images.py`, `tools/fetch_product_images.py` | Product photos from INKEEDecoder | 3.7 |
 | `skiniq/vision/quality.py`, `skiniq/vision/face_models.py` | Photo check: framing, face parts, hands, drawings, lighting ([docs/photo_check.md](docs/photo_check.md)) | 3.7 |
+| `docs/figures/`, `tools/make_figures.py` | Report figures 4.4.1 and 4.4.3, drawn from the saved results in `training/results/` | 4.4 |
 | `docs/gallery/`, `tools/make_gallery.py` | [Product photo gallery](docs/gallery/README.md) (all products, by category) | 3.7 |
 | `app/streamlit_app.py` | Streamlit prototype | 3.7 |
 | `training/` | Data preparation and model training | 3.5, 3.6.1 |
