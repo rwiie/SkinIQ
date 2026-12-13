@@ -135,7 +135,7 @@ def test_full_flow_shows_results_with_date_and_pdf():
     assert not at.exception
     assert at.session_state.step == 4 and at.title[0].value == "Your results"
     assert at.metric[0].value == "Oily"
-    assert [t.label for t in at.tabs] == ["Morning", "Night", "Masks"]
+    assert [t.label for t in at.tabs] == ["Morning", "Night"]
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Avg temperature"] == "28.4 °C" and metrics["Peak UV index"] == "10.1"
     body = texts(at)

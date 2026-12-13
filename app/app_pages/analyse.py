@@ -209,8 +209,8 @@ def product_card(step_: dict) -> None:
             st.caption(step_["label"])
             st.markdown(f"**{p['product']}**")
             st.write(p["summary"])
-            if step_.get("when"):
-                st.markdown(f":material/schedule: **{step_['when']}** · {step_['per_week']}")
+            if step_.get("frequency"):
+                st.markdown(f":material/schedule: {step_['frequency']}")
             for note in step_.get("notes", []):
                 st.caption(f":material/info: {note}")
         with st.expander("Why this product"):
@@ -290,17 +290,14 @@ def results_step() -> None:
 
     routine = result["routine"]
     st.subheader("Your routine")
-    morning, night, masks = st.tabs(["Morning", "Night", "Masks"])
+    st.caption("Not every step is daily: exfoliators and masks are used a few times a week. "
+               "Each product says how often to use it.")
+    morning, night = st.tabs(["Morning", "Night"])
     with morning:
         for s in routine["morning"]:
             product_card(s)
     with night:
         for s in routine["evening"]:
-            product_card(s)
-    with masks:
-        if not routine["masks"]:
-            st.caption("No masks suggested.")
-        for s in routine["masks"]:
             product_card(s)
     for c in routine["conflicts"]:
         st.warning(f"{c['reason']}: {c['advice']} ({' + '.join(c['products'])}).", icon=":material/sync_problem:")

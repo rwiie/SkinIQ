@@ -152,7 +152,7 @@ def test_routine_photos_skip_products_without_a_usable_photo(monkeypatch):
     monkeypatch.setattr(services.requests, "get", lambda url, timeout: responses[url])
     step = lambda title, url: {"product": {"product": title, "image_url": url}}
     result = {"routine": {"morning": [step("A", "https://img/ok.png"), step("B", "https://img/404.png")],
-                          "evening": [step("C", "https://img/html.png"), step("D", None)], "masks": []}}
+                          "evening": [step("C", "https://img/html.png"), step("D", None)]}}
     photos = services.routine_photos(result)
     assert list(photos) == ["A"] and photos["A"].startswith(b"\x89PNG")
     services.product_photo.cache_clear()

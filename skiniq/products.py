@@ -37,7 +37,7 @@ ROUTINE_STEP = {
     "SPF": "sunscreen",
     "Sheet Mask": "sheet_mask",
     "Eye Mask": "eye_mask",
-    "Wash-off Mask": "wash_off_mask",
+    "Wash-off Mask": "exfoliator",                      # one night step: exfoliation / wash-off mask
     "Sleeping Mask": "sleeping_mask",
 }
 
@@ -132,7 +132,7 @@ def exfoliation_strength(product: "Product") -> tuple[str, str]:
         return "strong", "physical scrub"
     if "pha" in product.groups:
         return "gentle", "PHA: " + ", ".join(product.matching("pha"))
-    return "gentle", "no exfoliating acid"
+    return "gentle", "no exfoliating acid, e.g. a clay, enzyme or peeling-gel product"
 
 
 @dataclass(frozen=True)

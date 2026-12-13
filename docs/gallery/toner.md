@@ -1,4 +1,4 @@
-# Hydrating & soothing toner
+# Toner
 
 [All categories](README.md) · 179 of 208 products have a photo. Click a photo to open the product on INKEEDecoder.
 

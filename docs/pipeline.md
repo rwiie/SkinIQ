@@ -26,17 +26,17 @@ If the model file is missing, the photo is skipped with a note.
 
 ## Routine assembly
 
-- **Morning:** cleanser, exfoliator, toner, essence, serum/treatment, moisturizer, sunscreen. Retinoids and AHAs
-  are not allowed in the morning because they increase sun sensitivity (FDA, 2005).
-- **Evening:** first cleanser (oil/balm, removes makeup), cleanser, exfoliator, toner, essence, serum/treatment,
-  moisturizer.
+- **Morning:** second cleanser, toner, essence, serum/treatment, moisturizer, sunscreen. Retinoids and AHAs are not
+  allowed in the morning because they increase sun sensitivity (FDA, 2005).
+- **Night:** first cleanser, second cleanser, exfoliator / wash-off mask, toner, essence, serum/treatment, sheet
+  mask, eye mask (only when wrinkles are detected), moisturizer, sleeping mask (final step).
+- **How often:** every step says how often to use it (`FREQUENCY` in `skiniq/pipeline.py`): daily for cleansers,
+  toner, essence, serum and moisturizer; sunscreen every morning; exfoliator daily or 1–3 times a week depending on
+  tolerance (1–3 times a week for sensitive skin); sheet and eye masks on selected nights, 1–3 times a week;
+  sleeping mask 2–3 times a week.
 - **Exfoliator notes:** each exfoliator is labelled *strong* (an AHA or BHA, or a physical scrub) or *gentle*
-  (PHA only, or no exfoliating acid: peeling gels, enzyme and clay products), as a rough guide since
-  concentrations are rarely listed. Every exfoliator card says not to use it daily on sensitive or irritated skin;
-  for sensitive users the note is stronger ("start 1–2 times a week") and gentle exfoliators are picked first.
-- **Masks:** one sheet mask (morning or night, 1–3 times a week), one wash-off mask (morning or night, 1–2 times a
-  week), one sleeping mask (night, 1–3 times a week) and, only when wrinkles are detected, one eye mask (morning or
-  night, 1–3 times a week). Each must not conflict with the evening routine.
+  (PHA only, or no exfoliating acid: clay, enzyme and peeling-gel products), a rough guide since concentrations are
+  rarely listed. Sensitive users are warned not to use it daily, and gentle exfoliators are picked first for them.
 - Routine steps follow the product categories in `data/raw/products.csv` (`ROUTINE_STEP` in `skiniq/products.py`).
 - For each step the best-ranked product is taken unless it conflicts with products already chosen
   (`check_routine`: retinoid + AHA/BHA, hydroquinone + retinoid, two exfoliants), in which case the next best is

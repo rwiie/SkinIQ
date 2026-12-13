@@ -25,15 +25,30 @@ from skiniq.rules import check_routine
 
 CANDIDATES_PER_STEP = 60  # deep enough that a conflict-free pick exists (8 left BHA stacks for acne)
 ALTERNATIVES = 2
-MORNING = ("cleanser", "exfoliator", "toner", "essence", "treatment", "moisturizer", "sunscreen")
-EVENING = ("first_cleanser", "cleanser", "exfoliator", "toner", "essence", "treatment", "moisturizer")
-# Masks: step -> (when, how many times a week) (author's design)
-MASKS = {
-    "sheet_mask": ("Morning or night", "1–3 times a week"),
-    "eye_mask": ("Morning or night", "1–3 times a week"),
-    "wash_off_mask": ("Morning or night", "1–2 times a week"),
-    "sleeping_mask": ("Night", "1–3 times a week"),
+# Routines and how often each step is used (author's design). Not every step is daily:
+# exfoliators and masks are used a few times a week.
+MORNING = ("cleanser", "toner", "essence", "treatment", "moisturizer", "sunscreen")
+EVENING = ("first_cleanser", "cleanser", "exfoliator", "toner", "essence", "treatment", "sheet_mask", "eye_mask",
+           "moisturizer", "sleeping_mask")
+FREQUENCY = {
+    ("morning", "cleanser"): "Daily (a gentle cleanse)",
+    ("morning", "toner"): "Daily, if it suits your skin",
+    ("morning", "essence"): "Daily, if it suits your skin",
+    ("morning", "treatment"): "Daily, or as the product's instructions say",
+    ("morning", "moisturizer"): "Daily",
+    ("morning", "sunscreen"): "Every morning; reapply when needed, especially outdoors",
+    ("evening", "first_cleanser"): "Daily at night, to remove makeup and sunscreen",
+    ("evening", "cleanser"): "Daily, after the first cleanser",
+    ("evening", "exfoliator"): "Daily or 1–3 times a week, depending on how your skin tolerates it",
+    ("evening", "toner"): "Daily, if it suits your skin",
+    ("evening", "essence"): "Daily, if it suits your skin",
+    ("evening", "treatment"): "Daily, or as the product's instructions say",
+    ("evening", "sheet_mask"): "Selected nights: 1–3 times a week",
+    ("evening", "eye_mask"): "Selected nights: 1–3 times a week",
+    ("evening", "moisturizer"): "Daily",
+    ("evening", "sleeping_mask"): "Selected nights: 2–3 times a week, as the final step",
 }
+SENSITIVE_EXFOLIATOR_FREQUENCY = "1–3 times a week (not daily: your skin is sensitive)"
 PHOTOSENSITISING = ("retinoid", "aha")
 
 
@@ -116,34 +131,27 @@ def exfoliator_notes(product: Product, usce: USCE) -> list[str]:
     strength, why = exfoliation_strength(product)
     notes = [f"{strength.capitalize()} exfoliator ({why})."]
     if usce.is_sensitive:
-        notes.append("Your skin is sensitive: do not use it daily. Start 1–2 times a week and stop if it stings.")
+        notes.append("Your skin is sensitive: start 1–2 times a week and stop if it stings.")
     else:
-        notes.append("If your skin is sensitive or becomes irritated, do not use it daily.")
+        notes.append("If your skin becomes irritated or sensitive, do not use it daily.")
     return notes
 
 
-def _routine_json(steps: list[RoutineStep], usce: USCE) -> list[dict]:
+def frequency(routine: str, step: str, usce: USCE) -> str:
+    if step == "exfoliator" and usce.is_sensitive:
+        return SENSITIVE_EXFOLIATOR_FREQUENCY
+    return FREQUENCY[(routine, step)]
+
+
+def _routine_json(steps: list[RoutineStep], usce: USCE, routine: str) -> list[dict]:
     return [{
         "step": s.step,
         "label": STEP_LABELS[s.step],
+        "frequency": frequency(routine, s.step, usce),
         "product": explain_product(s.pick, usce),
         "alternatives": [{"product": a.product.title, "score": a.score} for a in s.alternatives],
         "notes": exfoliator_notes(s.pick.product, usce) if s.step == "exfoliator" else [],
     } for s in steps]
-
-
-def _masks(ranked: dict[str, list[Recommendation]], usce: USCE, evening: list[Product]) -> list[dict]:
-    """One product per mask type that does not conflict with the evening routine.
-    Eye masks are suggested only when wrinkles are detected."""
-    masks = []
-    for step, (when, per_week) in MASKS.items():
-        if step == "eye_mask" and usce.concerns["wrinkles"].status != "detected":
-            continue
-        options = [r for r in ranked.get(step, []) if not check_routine(evening + [r.product])]
-        if options:
-            masks.append({"step": step, "label": STEP_LABELS[step], "when": when, "per_week": per_week,
-                          "product": explain_product(options[0], usce)})
-    return masks
 
 
 # ---- main entry point -----------------------------------------------------------------------
@@ -173,15 +181,16 @@ def analyse(answers: dict, image: Image.Image | None = None, environment: Enviro
         ranked["exfoliator"] = sorted(ranked.get("exfoliator", []),
                                       key=lambda r: exfoliation_strength(r.product)[0] != "gentle")
     morning, am_conflicts = build_routine(ranked, MORNING, "morning")
-    evening, pm_conflicts = build_routine(ranked, EVENING, "evening")
+    evening_steps = EVENING if usce.concerns["wrinkles"].status == "detected" else \
+        tuple(s for s in EVENING if s != "eye_mask")  # eye masks only when wrinkles are detected
+    evening, pm_conflicts = build_routine(ranked, evening_steps, "evening")
 
     return {
         "skin_analysis": explain_skin_analysis(usce),
         "advice": personalised_advice(usce),
         "routine": {
-            "morning": _routine_json(morning, usce),
-            "evening": _routine_json(evening, usce),
-            "masks": _masks(ranked, usce, [s.pick.product for s in evening]),
+            "morning": _routine_json(morning, usce, "morning"),
+            "evening": _routine_json(evening, usce, "evening"),
             "conflicts": am_conflicts + pm_conflicts,
         },
         "notes": notes,

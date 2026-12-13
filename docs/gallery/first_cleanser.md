@@ -1,4 +1,4 @@
-# First cleanser (makeup removal)
+# First cleanser
 
 [All categories](README.md) · 37 of 38 products have a photo. Click a photo to open the product on INKEEDecoder.
 

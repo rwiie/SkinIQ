@@ -51,10 +51,11 @@ def test_full_result_has_the_four_sections_and_is_json(answers, selfie, kl_after
     assert {"skin_analysis", "advice", "routine", "disclaimer", "usce", "notes"} <= set(r)
     assert r["skin_analysis"]["concerns"][0]["concern"] == "acne"
     assert "photo analysis 90%" in r["skin_analysis"]["concerns"][0]["text"]
-    assert [s["step"] for s in r["routine"]["morning"]] == ["cleanser", "exfoliator", "toner", "essence",
-                                                           "treatment", "moisturizer", "sunscreen"]
+    assert [s["step"] for s in r["routine"]["morning"]] == ["cleanser", "toner", "essence", "treatment",
+                                                           "moisturizer", "sunscreen"]
     assert [s["step"] for s in r["routine"]["evening"]] == ["first_cleanser", "cleanser", "exfoliator", "toner",
-                                                           "essence", "treatment", "moisturizer"]
+                                                           "essence", "treatment", "sheet_mask", "moisturizer",
+                                                           "sleeping_mask"]
     assert any("UV peaks at 10" in a for a in r["advice"])
     assert r["notes"] == []
 
@@ -104,52 +105,48 @@ def test_safety_rules_hold_end_to_end(answers):
     r = analyse(answers(pregnant="yes", avoid_ingredients=["fragrance"], goals=["anti_aging", "brightening"]))
     by_title = {p.title: p for p in load_products()}
     picked = [s["product"]["product"] for s in r["routine"]["morning"] + r["routine"]["evening"]]
-    picked += [w["product"]["product"] for w in r["routine"]["masks"]]
     for title in picked:
         p = by_title[title]
         assert not (p.has("retinoid") or p.has("hydroquinone") or p.has("fragrance")), title
     assert any("Pregnancy" in a for a in r["advice"])
 
 
-def test_first_cleanser_at_night_and_sunscreen_in_the_morning_only(answers, kl_afternoon):
+def test_night_only_steps_and_morning_only_sunscreen(answers, kl_afternoon):
     r = analyse(answers(), environment=kl_afternoon)
     morning = [s["step"] for s in r["routine"]["morning"]]
     evening = [s["step"] for s in r["routine"]["evening"]]
-    assert "first_cleanser" not in morning and evening[0] == "first_cleanser"
+    assert evening[0] == "first_cleanser" and evening[-1] == "sleeping_mask"
     assert morning[-1] == "sunscreen" and "sunscreen" not in evening
-    assert not {"sheet_mask", "eye_mask", "wash_off_mask", "sleeping_mask"} & set(morning + evening)
+    assert not {"first_cleanser", "exfoliator", "sheet_mask", "eye_mask", "sleeping_mask"} & set(morning)
 
 
-def test_masks_say_when_and_how_many_times_a_week(answers, kl_afternoon):
+def test_every_step_says_how_often(answers, kl_afternoon):
     r = analyse(answers(), environment=kl_afternoon)
-    masks = {m["step"]: (m["when"], m["per_week"]) for m in r["routine"]["masks"]}
-    assert {"sheet_mask", "wash_off_mask", "sleeping_mask"} <= set(masks)
-    assert masks["sleeping_mask"] == ("Night", "1–3 times a week")
-    assert masks["sheet_mask"] == ("Morning or night", "1–3 times a week")
+    freq = {(part, s["step"]): s["frequency"] for part in ("morning", "evening") for s in r["routine"][part]}
+    assert freq[("evening", "sheet_mask")] == "Selected nights: 1–3 times a week"
+    assert freq[("evening", "sleeping_mask")].startswith("Selected nights: 2–3 times a week")
+    assert freq[("evening", "exfoliator")].startswith("Daily or 1–3 times a week")
+    assert freq[("morning", "sunscreen")].startswith("Every morning")
+    assert freq[("morning", "moisturizer")] == "Daily"
+
+
+def test_wash_off_masks_share_the_exfoliation_step():
+    from skiniq.products import load_products
+    steps = {p.step for p in load_products() if p.category == "Wash-off Mask"}
+    assert steps == {"exfoliator"}
 
 
 def test_exfoliator_notes_strength_and_sensitive_skin_warning(answers, kl_afternoon):
     normal = analyse(answers(), environment=kl_afternoon)
     sensitive = analyse(answers(sensitivity="highly"), environment=kl_afternoon)
-    for r, warning in ((normal, "If your skin is sensitive"), (sensitive, "Your skin is sensitive: do not use it daily")):
-        ex = [s for part in ("morning", "evening") for s in r["routine"][part] if s["step"] == "exfoliator"]
-        assert ex
-        for s in ex:
-            assert s["notes"][0].startswith(("Strong exfoliator", "Gentle exfoliator"))
-            assert s["notes"][1].startswith(warning)
-    for s in ex:  # sensitive skin gets a gentle exfoliator
-        assert s["notes"][0].startswith("Gentle exfoliator")
-    others = [s for s in normal["routine"]["morning"] if s["step"] != "exfoliator"]
-    assert all(s["notes"] == [] for s in others)
-
-
-def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
-    clear = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier())
-    assert "eye_mask" not in [w["step"] for w in clear["routine"]["masks"]]
-    possible = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35))
-    assert "eye_mask" not in [w["step"] for w in possible["routine"]["masks"]]
-    wrinkles = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
-    assert "eye_mask" in [w["step"] for w in wrinkles["routine"]["masks"]]
+    for r, warning in ((normal, "If your skin becomes irritated"), (sensitive, "Your skin is sensitive")):
+        ex = [s for s in r["routine"]["evening"] if s["step"] == "exfoliator"]
+        assert len(ex) == 1
+        assert ex[0]["notes"][0].startswith(("Strong exfoliator", "Gentle exfoliator"))
+        assert ex[0]["notes"][1].startswith(warning)
+    assert ex[0]["notes"][0].startswith("Gentle exfoliator")      # sensitive skin gets a gentle one
+    assert ex[0]["frequency"].startswith("1–3 times a week (not daily")
+    assert all(s["notes"] == [] for s in normal["routine"]["morning"])
 
 
 @pytest.mark.parametrize("ingredients, name, expected", [
@@ -263,3 +260,12 @@ def test_acne_routines_do_not_stack_exfoliants(answers, extra):
                         oiliness="very_oily", oil_location="t_zone", breakouts="frequently",
                         goals=["acne_control"], **extra))
     assert r["routine"]["conflicts"] == []
+
+
+def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
+    def steps(r):
+        return [s["step"] for s in r["routine"]["evening"]]
+    assert "eye_mask" not in steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier()))
+    assert "eye_mask" not in steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35)))
+    wrinkles = steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9)))
+    assert wrinkles.index("sheet_mask") < wrinkles.index("eye_mask") < wrinkles.index("moisturizer")
