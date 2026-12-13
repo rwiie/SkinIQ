@@ -1,4 +1,4 @@
-"""Trained-model photo checks (skiniq/vision/face_models.py): face parts, colour, exposure, CLIP classifiers."""
+"""Trained-model photo checks (skiniq/vision/face_models.py): face parts, colour, exposure."""
 
 import re
 
@@ -58,14 +58,6 @@ def test_highlights_measure_exposure():
     scene[:50] = 245                                      # a bright window or wall somewhere in the photo
     dark = (scene * 0.3).astype(np.uint8)
     assert fm.highlights(scene) > fm.PARTS["min_highlights"] > fm.highlights(dark)
-
-
-def test_clip_classifiers_are_well_formed():
-    for probe in ("drawing",):
-        p = fm._probes()[probe]
-        assert len(p["weights"]) == 512 and 0 < p["threshold"] < 1 and p["trained_on"] and p["validation"]
-        e = np.random.default_rng(1).normal(size=512).astype(np.float32)
-        assert 0.0 <= fm.clip_probability(e / np.linalg.norm(e), probe) <= 1.0
 
 
 def test_model_list_has_https_urls_and_checksums():

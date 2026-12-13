@@ -100,7 +100,6 @@ MESSAGES = {
     "unnatural_skin": "Your skin colour looks unnatural, as if covered by a sheet or clay mask or changed by a "
                       "filter. Remove any mask and use a photo without filters.",
     "greyscale": "This is a black-and-white photo. Use a colour photo so your skin can be analysed.",
-    "drawing": "This looks like a drawing, cartoon or illustration. Use a real photo of your face.",
     "eye_covered": "One of your eyes is covered. Move hair, hands or objects away and look at the camera.",
     "half_covered": "Part of your face is covered on one side. Move hair, hands or objects away from your face.",
     "too_dark": "The photo is too dark. Face a window or a light so your whole face is lit.",
@@ -277,9 +276,6 @@ def framing_problems(face: np.ndarray, width: int, height: int, framing: dict | 
 
 def model_problems(rgb: np.ndarray, face: np.ndarray, measures: dict[str, float]) -> list[str]:
     """Problem codes from the trained models plus the lighting measures (raises ModelsUnavailable)."""
-    embedding = fm.clip_embedding(rgb)
-    if fm.clip_probability(embedding, "drawing") >= fm.clip_threshold("drawing"):
-        return ["drawing"]
     grey = fm.is_greyscale(rgb)
     parse = fm.parse_face(rgb, face)
     parts = fm.parts_measures(parse)
@@ -318,7 +314,7 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     ``source="upload"`` relaxes the framing (UPLOAD_FRAMING: a close-up of the whole face is fine);
     ``"camera"`` (captured photos) keeps head-and-shoulders framing, as the camera guide shows.
 
-    Uses the trained models in skiniq.vision.face_models (face parts, hands, drawings); if they cannot
+    Uses the trained models in skiniq.vision.face_models (face parts, hands); if they cannot
     be downloaded, falls back to the rule-based visibility checks (face_visibility / visibility_problems).
     """
     image = ImageOps.exif_transpose(image).convert("RGB")   # phone photos store their rotation separately
@@ -355,9 +351,6 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
         visibility = model_problems(rgb, face, measures)
     except fm.ModelsUnavailable:
         visibility = visibility_problems(measures)      # rule-based fallback (offline)
-    if "drawing" in visibility:
-        return QualityReport(False, [MESSAGES["drawing"]], faces=len(faces), face_box=box, codes=["drawing"],
-                             measures={k: round(v, 4) for k, v in measures.items()})
     # something covering the face can shift the landmarks and look like a turned head: report it first
     pose = [c for c in framing if c in ("tilted", "turned")]
     codes = [c for c in framing if c not in pose] + visibility + pose

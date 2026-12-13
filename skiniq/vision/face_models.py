@@ -1,4 +1,4 @@
-"""Trained models behind the photo check: face parts, hands, and drawings.
+"""Pre-trained models behind the photo check: face parts and hands.
 
 - Face parsing (BiSeNet ResNet-18, yakhyo/face-parsing via jbrownkramer/face-parsing, MIT code; trained
   on CelebAMask-HQ, non-commercial research and education): labels every pixel of the face as skin,
@@ -8,17 +8,14 @@
 - Hands (Google MediaPipe palm detector + hand landmark model, Apache-2.0, ONNX from the OpenCV Model
   Zoo): a hand touching or covering the face. Hands are labelled as skin by face parsing, so they need
   their own detector.
-- CLIP (openai/clip-vit-base-patch32, MIT; quantized ONNX by Xenova) image embedding with two small
-  logistic-regression classifiers trained for this project (assets/clip_probes.json): drawing or
-  cartoon vs real photo, and hand on face.
 
-Models are downloaded on first use (about 150 MB) into models/photo_check/ and checked against their
+All models are published and used as they are (no training for SkinIQ). They are downloaded on first
+use (about 60 MB) into models/photo_check/ and checked against their
 SHA-256. Calibration and evaluation: docs/photo_check.md.
 """
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -41,11 +38,7 @@ MODELS = {
     "hand_landmarks": ("handpose_estimation_mediapipe_2023feb.onnx",
                        f"{_HF}/opencv/handpose_estimation_mediapipe/resolve/main/handpose_estimation_mediapipe_2023feb.onnx",
                        "db0898ae717b76b075d9bf563af315b29562e11f8df5027a1ef07b02bef6d81c"),
-    "clip_vision": ("clip_vit_b32_vision_quantized.onnx",
-                    f"{_HF}/Xenova/clip-vit-base-patch32/resolve/main/onnx/vision_model_quantized.onnx",
-                    "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299"),
 }
-PROBES_PATH = Path(__file__).resolve().parent / "assets" / "clip_probes.json"
 
 # face-parsing labels (CelebAMask-HQ order used by face-parsing.PyTorch / yakhyo)
 BG, SKIN, LBROW, RBROW, LEYE, REYE, GLASSES, LEAR, REAR, EARRING, NOSE, MOUTH, ULIP, LLIP, NECK, NECKL, CLOTH, HAIR, HAT = \
@@ -105,11 +98,6 @@ def _hand_landmarks():
     from skiniq.vision.vendor.mp_handpose import MPHandPose
 
     return MPHandPose(str(model_path("hand_landmarks")), confThreshold=0.0)
-
-
-@lru_cache(maxsize=1)
-def _probes() -> dict:
-    return json.loads(PROBES_PATH.read_text())
 
 
 def available() -> bool:
@@ -249,28 +237,3 @@ def hand_on_face(rgb: np.ndarray, face: np.ndarray) -> tuple[bool, float, float]
             if res is not None:
                 best_conf = max(best_conf, float(res[-1]))
     return best_palm >= HANDS["palm_score"] or best_conf >= HANDS["landmark_conf"], best_palm, best_conf
-
-
-# ---- CLIP classifiers ----------------------------------------------------------------------------------
-
-def clip_embedding(rgb: np.ndarray) -> np.ndarray:
-    h, w = rgb.shape[:2]
-    s = 224 / min(h, w)
-    im = cv2.resize(rgb, (max(224, round(w * s)), max(224, round(h * s))), interpolation=cv2.INTER_CUBIC)
-    y0, x0 = (im.shape[0] - 224) // 2, (im.shape[1] - 224) // 2
-    im = im[y0:y0 + 224, x0:x0 + 224]
-    mean = np.array([0.48145466, 0.4578275, 0.40821073])
-    std = np.array([0.26862954, 0.26130258, 0.27577711])
-    blob = ((im / 255.0 - mean) / std).transpose(2, 0, 1)[None].astype(np.float32)
-    e = _onnx("clip_vision").run(None, {"pixel_values": blob})[0][0]
-    return e / np.linalg.norm(e)
-
-
-def clip_probability(embedding: np.ndarray, probe: str) -> float:
-    p = _probes()[probe]
-    z = float(np.dot(embedding, np.asarray(p["weights"], np.float32)) + p["bias"])
-    return 1.0 / (1.0 + np.exp(-z))
-
-
-def clip_threshold(probe: str) -> float:
-    return float(_probes()[probe]["threshold"])

@@ -61,12 +61,12 @@ All product photos can be browsed by category in the [product photo gallery](gal
 ## Photo: guided camera and quality check
 
 - **Same checks for camera and upload** (`skiniq/vision/quality.py`, `skiniq/vision/face_models.py`; details,
-  models, licences and evaluation in [photo_check.md](photo_check.md)). A photo is accepted only if it is a real
-  colour photo (not a drawing) of exactly one face that is framed **head and shoulders** like the camera outline,
+  models, licences and evaluation in [photo_check.md](photo_check.md)). A photo is accepted only if it is a
+  colour photo of exactly one face that is framed **head and shoulders** like the camera outline,
   **straight on**, with **both eyes open**, **no glasses or sunglasses**, **no mask** (face mask, sheet or clay mask),
   **no hand** on the face, the **forehead uncovered**, **evenly lit** (not dark, blown out or half in shadow), sharp,
-  and at least 240 px. Face parts are checked with a trained face-parsing model, hands with MediaPipe's palm and hand
-  models, drawings with CLIP. Each problem has its own message telling the user what to fix.
+  and at least 240 px. Face parts are checked with a pre-trained face-parsing model and hands with MediaPipe's
+  pre-trained palm and hand models. Each problem has its own message telling the user what to fix.
 - **Guided camera** (`app/components/camera.py`, a Streamlit custom component): live video with a head-and-shoulders
   outline. Face detection runs in the browser (YuNet via ONNX Runtime Web on the CPU, no WebGL needed; bundled in
   `app/static/facedetect/` and served with `server.enableStaticServing`). Every frame runs the same checks with the
