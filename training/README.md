@@ -38,7 +38,7 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
 |---|---|---|
 | 1. Label photos (all six concerns) | [`annotate_colab.ipynb`](https://colab.research.google.com/github/rwiie/SkinIQ/blob/main/training/annotate_colab.ipynb), rules in [`docs/annotation_guidelines.md`](../docs/annotation_guidelines.md) | `My Drive/SkinIQ/labels/multilabel_labels.csv` |
 | 2. Train + evaluate per concern | [`train_multilabel_colab.ipynb`](https://colab.research.google.com/github/rwiie/SkinIQ/blob/main/training/train_multilabel_colab.ipynb) → `train_multilabel.py` | `models/skin_concerns/` |
-| 3. Whole image vs face regions | `evaluate_regions.py` (run by the same notebook) | `region_evaluation.csv` |
+| 3. Whole image vs face regions | `evaluate_regions.py` (run by the same notebook): every copy of a test photo scored and averaged per photo, as in step 2 | `region_evaluation_photo_level.csv` (earlier one-image-per-photo run: `region_evaluation.csv`) |
 
 - **Annotation:** one label set per original photo (6,079 photos; copies share labels), in the
   priority order of `data/labels/annotation_queue.csv` (8,094 photos): a stratified 300-photo

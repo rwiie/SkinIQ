@@ -5,6 +5,11 @@ Each annotated test photo is scored twice: once as a whole image, once by region
 analysis (highest score per concern across face regions). Results are reported per
 concern and overall, separately for full faces and close-ups.
 
+By default every copy of a test photo is scored and the predictions are averaged per photo,
+exactly as train_multilabel.py scores the test set, so the whole-image row matches the
+model's own test results (Table 4.4.2). --one-image-per-photo scores only the labelled
+image of each photo (the earlier method, region_evaluation.csv).
+
     python training/evaluate_regions.py --model models/skin_concerns/model.pt
 """
 
@@ -25,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skiniq.config import DATA_DIR, MODELS_DIR, SKIN_CONDITIONS  # noqa: E402
 from skiniq.vision.model import SkinClassifier  # noqa: E402
 from skiniq.vision.regions import analyse_regions  # noqa: E402
-from train_multilabel import overall_metrics, per_concern_metrics  # noqa: E402
+from train_multilabel import build_table, overall_metrics, per_concern_metrics, photo_level  # noqa: E402
 
 C = list(SKIN_CONDITIONS)
 
@@ -47,8 +52,37 @@ def evaluate(classifier, labels: pd.DataFrame, image_root: Path, include_unsure:
                      **{f"y_{c}": getattr(r, c) for c in C},
                      **{f"whole_{c}": whole[c] for c in C},
                      **{f"region_{c}": ra.condition_scores[c] for c in C}})
-    df = pd.DataFrame(rows)
+    return _report(pd.DataFrame(rows), th)
 
+
+def evaluate_photos(classifier, table: pd.DataFrame, include_unsure: bool = False) -> dict:
+    """Score every copy of each annotated test photo and average per photo (as train_multilabel.py)."""
+    test = table[(table.split == "test") & table.annotated]
+    if not include_unsure:
+        test = test[~test.unsure]
+    if test.empty:
+        raise SystemExit("No annotated test photos to evaluate.")
+    th = classifier.thresholds or {c: 0.5 for c in C}
+    whole, region, found = [], [], []
+    for path in test.path:
+        img = Image.open(path).convert("RGB")
+        w = classifier.predict(img)
+        ra = analyse_regions(img, classifier)
+        whole.append([w[c] for c in C])
+        region.append([ra.condition_scores[c] for c in C])
+        found.append(ra.face_found)
+    p_whole, y = photo_level(test, np.array(whole))
+    p_region, _ = photo_level(test, np.array(region))
+    first = test.groupby("key").agg(dataset=("dataset", "first"))   # same key order as photo_level
+    first["face_found"] = pd.Series(found, index=test.index).groupby(test.key).any()
+    df = pd.DataFrame({"dataset": first.dataset.values, "face_found": first.face_found.values,
+                       **{f"y_{c}": y[:, j] for j, c in enumerate(C)},
+                       **{f"whole_{c}": p_whole[:, j] for j, c in enumerate(C)},
+                       **{f"region_{c}": p_region[:, j] for j, c in enumerate(C)}})
+    return _report(df, th)
+
+
+def _report(df: pd.DataFrame, th: dict[str, float]) -> dict:
     report = {}
     for subset, part in [("all", df), ("full faces", df[df.dataset == "skin_type"]),
                          ("close-ups", df[df.dataset == "skin_condition"]),
@@ -89,16 +123,23 @@ def main(argv=None) -> dict:
     p.add_argument("--images", type=Path, default=DATA_DIR / "processed")
     p.add_argument("--out", type=Path, default=None, help="default: next to the model")
     p.add_argument("--include-unsure", action="store_true")
+    p.add_argument("--one-image-per-photo", action="store_true",
+                   help="score only the labelled image of each photo (earlier method) instead of all its copies")
     args = p.parse_args(argv)
 
     clf = SkinClassifier.load(args.model)
     if not clf.multilabel:
         raise SystemExit("Needs a multi-label checkpoint from train_multilabel.py")
-    report = evaluate(clf, pd.read_csv(args.labels), args.images, args.include_unsure)
+    if args.one_image_per_photo:
+        report = evaluate(clf, pd.read_csv(args.labels), args.images, args.include_unsure)
+        name = "region_evaluation"
+    else:
+        report = evaluate_photos(clf, build_table(args.images, args.labels), args.include_unsure)
+        name = "region_evaluation_photo_level"
     out = args.out or args.model.parent
-    (out / "region_evaluation.json").write_text(json.dumps(report, indent=2, default=float))
+    (out / f"{name}.json").write_text(json.dumps(report, indent=2, default=float))
     table = summary_table(report)
-    table.to_csv(out / "region_evaluation.csv", index=False)
+    table.to_csv(out / f"{name}.csv", index=False)
     print(table.to_string(index=False))
     print("faces found:", report["faces_found"])
     return report

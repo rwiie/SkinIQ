@@ -199,6 +199,33 @@ def test_region_evaluation_compares_whole_and_region(tmp_path, monkeypatch):
     assert len(ev.summary_table(report)) == 6
 
 
+def test_photo_level_region_evaluation_averages_copies(tmp_path, monkeypatch):
+    """Copies of one photo are averaged before thresholding, as in train_multilabel.py."""
+    spec = importlib.util.spec_from_file_location("evaluate_regions", ROOT / "training" / "evaluate_regions.py")
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    from skiniq.vision import regions
+
+    monkeypatch.setattr(regions, "detect_face", lambda img: None)  # whole-image fallback
+
+    class Fake:  # acne probability = red value / 255 of the image
+        multilabel, thresholds = True, {c: 0.5 for c in C}
+
+        def predict(self, img):
+            return {c: img.getpixel((0, 0))[0] / 255 if c == "acne" else 0.0 for c in C}
+
+    rows = []
+    for i, red in enumerate([255, 0]):  # two copies of the same photo: acne 1.0 and 0.0
+        Image.new("RGB", (60, 60), (red, 0, 0)).save(tmp_path / f"{i}.png")
+        rows.append({"path": str(tmp_path / f"{i}.png"), "split": "test", "key": "skin_condition:7",
+                     "dataset": "skin_condition", "annotated": True, "unsure": False,
+                     **{f"y_{c}": float(c == "acne") for c in C}})
+    report = ev.evaluate_photos(Fake(), pd.DataFrame(rows))
+    whole = report["all"]["whole"]
+    assert whole["overall"]["photos"] == 1            # two files, one photo
+    assert whole["per_concern"]["acne"]["recall"] == 1.0  # mean 0.5 >= threshold 0.5
+
+
 def test_unsure_training_photos_are_skipped_but_unsure_test_photos_kept(tmp_path):
     write_dataset(tmp_path, "skin_condition", [(0, "train", "acne")])
     write_dataset(tmp_path, "skin_type", [(0, "train", "oily"), (1, "train", "dry"), (2, "test", "normal")])
