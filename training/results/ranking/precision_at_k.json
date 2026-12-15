@@ -3,10 +3,10 @@
     "profile": "acne",
     "relevant tags": "Acne Fighting",
     "base rate": 0.429,
-    "precision@5": 1.0,
-    "precision@10": 1.0,
-    "precision@20": 0.95,
-    "lift@10": 2.33
+    "precision@5": 0.8,
+    "precision@10": 0.8,
+    "precision@20": 0.85,
+    "lift@10": 1.86
   },
   {
     "profile": "hyperpigmentation",
@@ -21,10 +21,10 @@
     "profile": "redness",
     "relevant tags": "Redness Reducing",
     "base rate": 0.654,
-    "precision@5": 0.8,
-    "precision@10": 0.8,
-    "precision@20": 0.85,
-    "lift@10": 1.22
+    "precision@5": 0.4,
+    "precision@10": 0.5,
+    "precision@20": 0.45,
+    "lift@10": 0.76
   },
   {
     "profile": "wrinkles",
@@ -32,17 +32,17 @@
     "base rate": 0.537,
     "precision@5": 0.4,
     "precision@10": 0.6,
-    "precision@20": 0.75,
+    "precision@20": 0.65,
     "lift@10": 1.12
   },
   {
     "profile": "enlarged pores",
     "relevant tags": "Reduces Large Pores",
     "base rate": 0.164,
-    "precision@5": 0.8,
-    "precision@10": 0.6,
-    "precision@20": 0.55,
-    "lift@10": 3.66
+    "precision@5": 1.0,
+    "precision@10": 0.7,
+    "precision@20": 0.6,
+    "lift@10": 4.27
   },
   {
     "profile": "blackheads",
@@ -50,7 +50,7 @@
     "base rate": 0.164,
     "precision@5": 1.0,
     "precision@10": 0.9,
-    "precision@20": 0.8,
+    "precision@20": 0.75,
     "lift@10": 5.49
   },
   {
@@ -58,9 +58,9 @@
     "relevant tags": "Hydrating",
     "base rate": 0.158,
     "precision@5": 0.0,
-    "precision@10": 0.0,
+    "precision@10": 0.1,
     "precision@20": 0.05,
-    "lift@10": 0.0
+    "lift@10": 0.63
   },
   {
     "profile": "oily skin",
@@ -75,9 +75,9 @@
     "profile": "mean",
     "relevant tags": "",
     "base rate": 0.419,
-    "precision@5": 0.75,
-    "precision@10": 0.738,
-    "precision@20": 0.744,
-    "lift@10": 2.135
+    "precision@5": 0.7,
+    "precision@10": 0.7,
+    "precision@20": 0.669,
+    "lift@10": 2.174
   }
 ]

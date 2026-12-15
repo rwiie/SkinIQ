@@ -34,21 +34,22 @@ read these tags.
 
 | Profile | Relevant tag(s) | Base rate | P@5 | P@10 | P@20 | Lift@10 |
 |---|---|---:|---:|---:|---:|---:|
-| acne | Acne Fighting | 43% | 100% | 100% | 95% | 2.33× |
+| acne | Acne Fighting | 43% | 80% | 80% | 85% | 1.86× |
 | hyperpigmentation | Brightening, Dark Spots | 70% | 100% | 100% | 100% | 1.42× |
-| redness | Redness Reducing | 65% | 80% | 80% | 85% | 1.22× |
-| wrinkles | Anti-Aging | 54% | 40% | 60% | 75% | 1.12× |
-| enlarged pores | Reduces Large Pores | 16% | 80% | 60% | 55% | 3.66× |
-| blackheads | Reduces Large Pores | 16% | 100% | 90% | 80% | 5.49× |
-| dry skin | Hydrating | 16% | 0% | 0% | 5% | 0.00× |
+| redness | Redness Reducing | 65% | 40% | 50% | 45% | 0.76× |
+| wrinkles | Anti-Aging | 54% | 40% | 60% | 65% | 1.12× |
+| enlarged pores | Reduces Large Pores | 16% | 100% | 70% | 60% | 4.27× |
+| blackheads | Reduces Large Pores | 16% | 100% | 90% | 75% | 5.49× |
+| dry skin | Hydrating | 16% | 0% | 10% | 5% | 0.63× |
 | oily skin | Good For Oily Skin | 54% | 100% | 100% | 100% | 1.84× |
-| mean |  | 42% | 75% | 74% | 74% | 2.14× |
+| mean |  | 42% | 70% | 70% | 67% | 2.17× |
 
-On average the top 10 products are relevant **74%** of the time against a
-**42%** base rate (2.14× lift).
+On average the top 10 products are relevant **70%** of the time against a
+**42%** base rate (2.17× lift).
 
 **Limitation (dry skin, wrinkles):** the "Hydrating" tag follows a few specific ingredients (e.g. sorbitol,
 *Chondrus crispus* extract, ferments): only 137 of 902 products with hyaluronic acid carry it. The ranking picks
 barrier creams with ceramides, humectants and emollients for dry skin, which fit the need but often lack the tag,
-so precision for dry skin understates the ranking. The same applies, to a lesser degree, to "Anti-Aging". A user
+so precision for dry skin understates the ranking. The same applies, to a lesser degree, to "Anti-Aging". For redness, the top products are aloe soothing gels (aloe, allantoin, propolis, green tea),
+which address redness but are rarely tagged "Redness Reducing", so redness also scores below the base rate. A user
 study or expert rating of the top products would be a stronger evaluation (future work).
