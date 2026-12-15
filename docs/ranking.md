@@ -40,12 +40,12 @@ read these tags.
 | wrinkles | Anti-Aging | 54% | 40% | 60% | 75% | 1.12× |
 | enlarged pores | Reduces Large Pores | 16% | 80% | 60% | 55% | 3.66× |
 | blackheads | Reduces Large Pores | 16% | 100% | 90% | 80% | 5.49× |
-| dry skin | Hydrating | 16% | 20% | 10% | 10% | 0.63× |
+| dry skin | Hydrating | 16% | 0% | 0% | 5% | 0.00× |
 | oily skin | Good For Oily Skin | 54% | 100% | 100% | 100% | 1.84× |
-| mean |  | 42% | 78% | 75% | 75% | 2.21× |
+| mean |  | 42% | 75% | 74% | 74% | 2.14× |
 
-On average the top 10 products are relevant **75%** of the time against a
-**42%** base rate (2.21× lift).
+On average the top 10 products are relevant **74%** of the time against a
+**42%** base rate (2.14× lift).
 
 **Limitation (dry skin, wrinkles):** the "Hydrating" tag follows a few specific ingredients (e.g. sorbitol,
 *Chondrus crispus* extract, ferments): only 137 of 902 products with hyaluronic acid carry it. The ranking picks

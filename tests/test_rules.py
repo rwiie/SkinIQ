@@ -48,6 +48,10 @@ def test_split_keeps_numbered_ingredients_together():
     ("Salicylic Acid 2%", "bha"), ("Betaine Salicylate", "bha"), ("Gluconolactone", "pha"),
     ("Ascorbic Acid", "pure_vitamin_c"), ("Parfum", "fragrance"), ("Alcohol Denat.", "drying_alcohol"),
     ("Lavandula Angustifolia Oil", "essential_oil"), ("Citrus Aurantium Bergamia Fruit Oil", "essential_oil"),
+    ("Citrus Aurantium Dulcis Peel Oil", "essential_oil"), ("Citrus Limon Peel Oil", "essential_oil"),
+    ("Rosa Damascena Flower Oil", "essential_oil"), ("Anthemis Nobilis Flower Oil", "essential_oil"),
+    ("Salvia Officinalis Oil", "essential_oil"), ("Litsea Cubeba Fruit Oil", "essential_oil"),
+    ("Geranium Macrorrhizum Flower/Leaf/Stem Oil", "essential_oil"), ("Elettaria Cardamomum Seed Oil", "essential_oil"),
     ("Ethylhexyl Methoxycinnamate", "chemical_filter"), ("Zinc Oxide", "mineral_filter"),
 ])
 def test_ingredient_groups_detected(ingredient, group):
@@ -57,6 +61,12 @@ def test_ingredient_groups_detected(ingredient, group):
 @pytest.mark.parametrize("ingredient, not_group", [
     ("Citric Acid", "aha"),                    # pH adjuster
     ("Helianthus Annuus Seed Oil", "essential_oil"),  # carrier oil
+    ("Citrus Junos Seed Oil", "essential_oil"),       # carrier oil from a citrus seed
+    ("Salvia Hispanica Seed Oil", "essential_oil"),   # chia seed oil
+    ("Pinus Koraiensis Seed Oil", "essential_oil"),   # pine nut oil
+    ("Rosa Canina Fruit Oil", "essential_oil"),       # rosehip oil
+    ("Olive Oil Peg-7 Esters", "essential_oil"),      # emollient ester
+    ("Orange Roughy Oil", "essential_oil"),           # fish oil
     ("Cetearyl Alcohol", "drying_alcohol"),     # fatty alcohol, not drying
     ("Bakuchiol", "retinoid"),                  # retinol alternative
     ("Phloretin", "retinoid"),

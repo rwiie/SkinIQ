@@ -57,10 +57,10 @@
     "profile": "dry skin",
     "relevant tags": "Hydrating",
     "base rate": 0.158,
-    "precision@5": 0.2,
-    "precision@10": 0.1,
-    "precision@20": 0.1,
-    "lift@10": 0.63
+    "precision@5": 0.0,
+    "precision@10": 0.0,
+    "precision@20": 0.05,
+    "lift@10": 0.0
   },
   {
     "profile": "oily skin",
@@ -75,9 +75,9 @@
     "profile": "mean",
     "relevant tags": "",
     "base rate": 0.419,
-    "precision@5": 0.775,
-    "precision@10": 0.75,
-    "precision@20": 0.75,
-    "lift@10": 2.214
+    "precision@5": 0.75,
+    "precision@10": 0.738,
+    "precision@20": 0.744,
+    "lift@10": 2.135
   }
 ]
