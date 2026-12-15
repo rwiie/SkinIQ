@@ -7,7 +7,7 @@ Benzoyl Peroxide,^benzoyl peroxide\b,,acne_control,acne,Schachner et al. (2023);
 "Retinol, Retinal, Retinyl Esters (retinoids)",^(retinol|retinal|retinaldehyde|retinyl \w+|hydroxypinacolone retinoate|tretinoin|adapalene)\b,retinoid,anti_aging|acne_control|collagen_support,wrinkles|acne,Hakulinen (2025); Narsa et al. (2024)
 Bakuchiol,^bakuchiol\b,,anti_aging|antioxidant,wrinkles,Not in proposal: verify (retinol alternative)
 Ascorbic Acid (pure vitamin C),^(l-)?ascorbic acid\b,pure_vitamin_c,antioxidant|brightening,hyperpigmentation|wrinkles,Hakulinen (2025); Suarantika et al. (2025)
-Vitamin C Derivatives,ascorbyl|ascorbic acid,vitamin_c,antioxidant|brightening,hyperpigmentation|wrinkles,Hakulinen (2025); Suarantika et al. (2025)
+Vitamin C Derivatives,ascorbyl|ascorbic acid|ascorbate,vitamin_c,antioxidant|brightening,hyperpigmentation|wrinkles,Hakulinen (2025); Suarantika et al. (2025)
 Niacinamide,^niacinamide\b,niacinamide,brightening|sebum_regulation|anti_inflammatory,hyperpigmentation|acne|enlarged_pores|redness|oiliness,Hakulinen (2025); Schachner et al. (2023)
 "Arbutin, Alpha-Arbutin",^(alpha-)?arbutin\b,,brightening,hyperpigmentation,Li et al. (2020) (tyrosinase inhibitors); MFDS Korea functional ingredient: verify
 Tranexamic Acid,^tranexamic acid\b,,brightening,hyperpigmentation,Not in proposal: verify

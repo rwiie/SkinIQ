@@ -46,7 +46,8 @@ def test_split_keeps_numbered_ingredients_together():
 @pytest.mark.parametrize("ingredient, group", [
     ("Retinol", "retinoid"), ("Retinyl Palmitate", "retinoid"), ("Glycolic Acid", "aha"),
     ("Salicylic Acid 2%", "bha"), ("Betaine Salicylate", "bha"), ("Gluconolactone", "pha"),
-    ("Ascorbic Acid", "pure_vitamin_c"), ("Parfum", "fragrance"), ("Alcohol Denat.", "drying_alcohol"),
+    ("Ascorbic Acid", "pure_vitamin_c"), ("Sodium Ascorbate", "vitamin_c"), ("Tetrahexyldecyl Ascorbate", "vitamin_c"),
+    ("Parfum", "fragrance"), ("Alcohol Denat.", "drying_alcohol"),
     ("Lavandula Angustifolia Oil", "essential_oil"), ("Citrus Aurantium Bergamia Fruit Oil", "essential_oil"),
     ("Citrus Aurantium Dulcis Peel Oil", "essential_oil"), ("Citrus Limon Peel Oil", "essential_oil"),
     ("Rosa Damascena Flower Oil", "essential_oil"), ("Anthemis Nobilis Flower Oil", "essential_oil"),
