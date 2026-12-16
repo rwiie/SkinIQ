@@ -1,6 +1,6 @@
 ingredient,pattern,group,functions,concerns,source
 Salicylic Acid,^(salicylic acid|capryloyl salicylic acid)\b,bha,exfoliant|acne_control|anti_inflammatory|pore_clearing,acne|blackheads|enlarged_pores,Hakulinen (2025); Li et al. (2020)
-Betaine Salicylate,^betaine salicylate\b,bha,exfoliant|acne_control|pore_clearing,acne|blackheads|enlarged_pores,[source to be added]
+Betaine Salicylate,^betaine salicylate\b,bha,exfoliant|acne_control|pore_clearing,acne|blackheads|enlarged_pores,Wang et al. (2025)
 Benzoyl Peroxide,^benzoyl peroxide\b,,acne_control,acne,Li et al. (2020); Narsa et al. (2024); Schachner et al. (2023) (may irritate skin)
 "Glycolic, Lactic, Mandelic, Tartaric Acid (AHA)",^(glycolic|lactic|mandelic|tartaric) acid\b,aha,acne_control|exfoliant|anti_aging|collagen_support|brightening,acne|wrinkles|hyperpigmentation,Hakulinen (2025); Tang & Yang; Kornhauser
 "Gluconolactone, Lactobionic Acid (PHA)",^(gluconolactone|lactobionic acid)\b,pha,gentle_exfoliant|anti_aging|hydration|antioxidant|barrier_repair,wrinkles|dryness,Hakulinen (2025); Kornhauser
@@ -18,8 +18,8 @@ Glycyrrhiza Glabra Root Extract (licorice),^glycyrrhiza (glabra|uralensis|inflat
 "Hyaluronic Acid, Sodium Hyaluronate",hyaluron,hyaluronic_acid,hydration|humectant,dryness|wrinkles,Hakulinen (2025); Pavlou et al. (2021)
 Glycerin,^glycerin$,,humectant|hydration,dryness,Pavlou et al. (2021)
 "Butylene Glycol, Propanediol, Pentylene Glycol",^(butylene glycol|propanediol|pentylene glycol|dipropylene glycol|methylpropanediol)$,,humectant|solvent,dryness,"Barnes, T. M.; Purnamawati"
-Betaine,^betaine$,,humectant|hydration,dryness,Maeda
-Trehalose,^trehalose$,,humectant|hydration,dryness,[source to be added]
+Betaine,^betaine$,,humectant|hydration,dryness,"De et al. (2026); Du, X. N."
+Trehalose,^trehalose$,,humectant|hydration,dryness,Maeda et al. (2024)
 Beta-Glucan,^beta-glucan\b,,hydration|soothing|anti_inflammatory|antioxidant|barrier_repair|anti_aging,dryness|redness|wrinkles,"Feng, X."
 Panthenol,^panthenol\b,panthenol,hydration|soothing|anti_inflammatory|barrier_repair|humectant,dryness|redness,"Crous; Gorski, J.; Barnes, T. M.; Purnamawati"
 Ceramides,^ceramide,ceramide,barrier_repair|soothing,dryness|redness|sensitivity,Schachner et al. (2023)
@@ -44,7 +44,7 @@ Charcoal Powder,charcoal,,oil_absorbing|pore_clearing,oiliness|blackheads,Zhu
 Chemical UV Filters,ethylhexyl methoxycinnamate|octinoxate|avobenzone|butyl methoxydibenzoylmethane|homosalate|octisalate|ethylhexyl salicylate|oxybenzone|benzophenone|octocrylene|bis-ethylhexyloxyphenol|diethylamino hydroxybenzoyl|ethylhexyl triazone|drometrizole|polysilicone-15|isoamyl p-methoxycinnamate|methylene bis-benzotriazolyl|diethylhexyl butamido triazone|phenylbenzimidazole sulfonic acid|terephthalylidene dicamphor,chemical_filter,uv_filter,sun_damage,WHO (2002); Rai; Salih
 Parfum (fragrance),^parfum$,fragrance,fragrance|irritant_risk,,Hakulinen (2025); Schachner et al. (2023)
 Fragrance Allergens,^(limonene|linalool|citronellol|geraniol|citral|eugenol|coumarin|benzyl alcohol|benzyl benzoate|benzyl salicylate|hexyl cinnamal|farnesol)$,,fragrance|irritant_risk,,"Sukakul; Uter; Panico; Du, X. N."
-Essential Oils,^(?:elettaria cardamomum seed oil$|daucus carota sativa seed oil$|(?!.*\b(?:seed|kernel|germ|bran) oil)(?!.*(?:unsaponifiables|esters))(?!orange roughy).*?(?:lavandula|lavender|bergamia|bergamot|citrus|\blemon|\borange|grapefruit|\blime|melaleuca|tea tree|mentha|peppermint|spearmint|eucalyptus|rosmarinus|rosemary|pelargonium|geranium|rosa [\w ]*flower|rose flower|ylang|cananga|chamomilla|matricaria|anthemis|ormenis|cinnamomum|clove|eugenia caryophyllus|juniperus|cymbopogon|lemongrass|patchouli|pogostemon|santalum|cupressus|thymus|origanum|salvia|citronella|litsea|pinus|ocimum|artemisia|amyris|aniba|achillea|cedrus|vetiveria|boswellia|jasminum|ferula|chamaecyparis|thuja|myrtus|abies|coriandrum|backhousia|foeniculum|angelica)[\w /-]*?\boil\b),essential_oil,fragrance|irritant_risk,,[source to be added]
+Essential Oils,^(?:elettaria cardamomum seed oil$|daucus carota sativa seed oil$|(?!.*\b(?:seed|kernel|germ|bran) oil)(?!.*(?:unsaponifiables|esters))(?!orange roughy).*?(?:lavandula|lavender|bergamia|bergamot|citrus|\blemon|\borange|grapefruit|\blime|melaleuca|tea tree|mentha|peppermint|spearmint|eucalyptus|rosmarinus|rosemary|pelargonium|geranium|rosa [\w ]*flower|rose flower|ylang|cananga|chamomilla|matricaria|anthemis|ormenis|cinnamomum|clove|eugenia caryophyllus|juniperus|cymbopogon|lemongrass|patchouli|pogostemon|santalum|cupressus|thymus|origanum|salvia|citronella|litsea|pinus|ocimum|artemisia|amyris|aniba|achillea|cedrus|vetiveria|boswellia|jasminum|ferula|chamaecyparis|thuja|myrtus|abies|coriandrum|backhousia|foeniculum|angelica)[\w /-]*?\boil\b),essential_oil,fragrance|irritant_risk,,Sharmeen; Uter
 "Alcohol, Alcohol Denat. (drying alcohol)",^(alcohol|alcohol denat\.?|ethanol|sd alcohol[\w\- ]*|isopropyl alcohol)$,drying_alcohol,drying|irritant_risk,,Product dataset tags (Drying); Schachner et al. (2023)
 "Fatty Alcohols (cetearyl, cetyl, stearyl)",^(cetearyl|cetyl|stearyl|behenyl) alcohol$,,emollient|thickener,dryness,"Barnes, T. M.; Purnamawati; Cheng, Y. S.; Cortes"
 Sulfate Surfactants,^(sodium lauryl sulfate|sodium laureth sulfate|ammonium lauryl sulfate)$,,cleansing|irritant_risk,,"Mijaljica; Walters, R. M.; Barnes, T. M.; Halla"
