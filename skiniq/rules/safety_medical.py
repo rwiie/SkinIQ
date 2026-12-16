@@ -76,7 +76,7 @@ RULES: list[Rule] = [
         applies=lambda u: bool(u.avoid_custom),
         matches=lambda p, u: any(p.containing(t) for t in u.avoid_custom),
         action=Action.EXCLUDE,
-        source="User preference (questionnaire Q12, 'Other'); names standardised with the ingredient alias table",
+        source="User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table",
         reason=lambda p, u: "Contains " + ", ".join(
             dict.fromkeys(i for t in u.avoid_custom for i in p.containing(t))) + ", which you asked to avoid",
     ),

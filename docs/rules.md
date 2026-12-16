@@ -19,7 +19,7 @@ Hard exclusions are used only for safety (pregnancy, ingredients the user avoids
 | `S2_avoid_retinol` | User avoids retinoids -> exclude products containing it | exclude | – | User preference (questionnaire Q12) |
 | `S2_avoid_salicylic_acid` | User avoids salicylic acid / BHA -> exclude products containing it | exclude | – | User preference (questionnaire Q12) |
 | `S2_avoid_chemical_sunscreens` | User avoids chemical UV filters -> exclude products containing it | exclude | – | User preference (questionnaire Q12) |
-| `S2_avoid_custom` | User typed other ingredients to avoid (Q12 'Other') -> exclude products containing them | exclude | – | User preference (questionnaire Q12, 'Other'); names standardised with the ingredient alias table |
+| `S2_avoid_custom` | User typed other ingredients to avoid (Q12 'Other') -> exclude products containing them | exclude | – | User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table |
 | `S3_medical_fragrance` | Rosacea, eczema, psoriasis, dermatitis or another reported condition -> exclude fragrance and essential oils | exclude | – | Hakulinen (2025); Schachner et al. (2023) |
 | `S3_medical_aggravates` | Rosacea or eczema-type condition -> caution for products flagged as aggravating it | caution | -0.25 | Product dataset tags |
 | `S4_sensitive_irritating` | Sensitive skin -> caution for products flagged as irritating | caution | -0.20 | Product dataset tags |
@@ -56,7 +56,7 @@ Hard exclusions are used only for safety (pregnancy, ingredients the user avoids
 | Rule | Condition → action | Action | Weight | Source |
 |---|---|---|---:|---|
 | `E1_uv_sunscreen` | High UV -> prefer broad-protection sunscreens | prefer | +0.30 | WHO (2002) Global Solar UV Index; Abhishek et al. (2023) |
-| `E1_uv_photosensitising` | High UV -> caution for retinoids and AHAs (increase sun sensitivity) | caution | -0.10 | FDA (2005) AHA labelling guidance |
+| `E1_uv_photosensitising` | High UV -> caution for retinoids and AHAs (increase sun sensitivity) | caution | -0.10 | FDA (2005) AHA labeling guidance |
 | `E2_humid_heavy` | Hot or humid weather -> caution for heavy products | caution | -0.10 | Abhishek et al. (2023); thresholds: design choice |
 | `E2_humid_light` | Hot or humid weather -> prefer lightweight, oil-balancing products | prefer | +0.10 | Abhishek et al. (2023); thresholds: design choice |
 | `E3_dry_air` | Dry or cold air -> prefer hydrating, barrier-repairing products | prefer | +0.15 | Abhishek et al. (2023); Lee & Lee (2025) |

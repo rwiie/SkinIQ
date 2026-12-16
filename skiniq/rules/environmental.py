@@ -27,7 +27,7 @@ RULES: list[Rule] = [
          applies=lambda u: _flag(u, "high_uv"),
          matches=lambda p, u: p.has("retinoid") or p.has("aha"),
          action=Action.CAUTION, weight=-0.1,
-         source="FDA (2005) AHA labelling guidance",
+         source="FDA (2005) AHA labeling guidance",
          reason=lambda p, u: f"Contains {ingredient_list(p, 'retinoid' if p.has('retinoid') else 'aha', 2)}, "
          "which increases sun sensitivity: use at night and wear sunscreen"),
     Rule("E2_humid_heavy", KB, "Hot or humid weather -> caution for heavy products",
