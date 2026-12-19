@@ -1,0 +1,247 @@
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { BannerContext } from './banner'
+import { enter, EASE_OUT, spring } from './motion'
+import { Pill } from './ui'
+
+/** Focus the dialog, keep Tab inside it, close on Escape and give focus back when it closes. */
+function useModal(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
+  useEffect(() => {
+    if (!open) return
+    const before = document.activeElement as HTMLElement | null
+    const node = ref.current
+    const focusables = () => [...(node?.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])') ?? [])]
+    requestAnimationFrame(() => focusables()[0]?.focus())
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); close.current() }
+      if (e.key !== 'Tab') return
+      const f = focusables()
+      if (!f.length) return
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      before?.focus?.()
+    }
+  }, [open])
+  return ref
+}
+
+const Backdrop = ({ onClick, blur = false }: { onClick: () => void; blur?: boolean }) => (
+  <motion.div aria-hidden="true" onClick={onClick} className="fixed inset-0 z-40 bg-ink/35"
+    initial={blur ? { opacity: 0, backdropFilter: 'blur(0px)' } : { opacity: 0 }}
+    animate={blur ? { opacity: 1, backdropFilter: 'blur(8px)' } : { opacity: 1 }}
+    exit={{ opacity: 0 }} transition={enter(0.35)} />
+)
+
+interface ConfirmProps {
+  open: boolean; title: string; children: ReactNode
+  confirmLabel: string; cancelLabel: string; onConfirm: () => void; onCancel: () => void
+}
+
+/** Calm confirmation: scale and fade in the middle of the screen. */
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, onConfirm, onCancel }: ConfirmProps) {
+  const ref = useModal(open, onCancel)
+  const id = useId()
+  return (
+    <AnimatePresence>
+      {open && <>
+        <Backdrop onClick={onCancel} />
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
+            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(30_42_34/0.45)]"
+            initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
+            transition={enter(0.32)}>
+            <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
+            <div className="mt-3 text-ink-soft">{children}</div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Pill onClick={onConfirm}>{confirmLabel}</Pill>
+              <Pill tone="line" onClick={onCancel}>{cancelLabel}</Pill>
+            </div>
+          </motion.div>
+        </div>
+      </>}
+    </AnimatePresence>
+  )
+}
+
+/** The button itself grows into the dialog (shared layout), and shrinks back when it closes. */
+export function MorphDialog({ label, title, children, confirmLabel, cancelLabel, onConfirm }: Omit<ConfirmProps, 'open' | 'onCancel'> & { label: string }) {
+  const [open, setOpen] = useState(false)
+  const layoutId = useId()
+  const titleId = useId()
+  const ref = useModal(open, () => setOpen(false))
+  return (
+    <>
+      <span className="inline-flex min-h-11">
+        {!open && (
+          <motion.button layoutId={layoutId} type="button" onClick={() => setOpen(true)} transition={enter(0.45)}
+            style={{ borderRadius: 999 }}
+            className="inline-flex min-h-11 items-center border border-ink/70 px-6 text-[0.95rem] font-medium hover:bg-ink hover:text-paper">
+            <motion.span layout="position">{label}</motion.span>
+          </motion.button>
+        )}
+        {open && <span className="invisible inline-flex min-h-11 items-center border px-6 text-[0.95rem]" aria-hidden="true">{label}</span>}
+      </span>
+      <AnimatePresence>
+        {open && <>
+          <Backdrop onClick={() => setOpen(false)} />
+          <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div ref={ref} layoutId={layoutId} role="dialog" aria-modal="true" aria-labelledby={titleId}
+              transition={enter(0.45)} style={{ borderRadius: 26 }}
+              className="pointer-events-auto w-full max-w-md overflow-hidden border border-ink/10 bg-card p-7 shadow-[0_24px_60px_-20px_rgb(30_42_34/0.45)]">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={enter(0.3, 0.15)}>
+                <h2 id={titleId} className="text-[1.7rem] leading-tight">{title}</h2>
+                <div className="mt-3 text-ink-soft">{children}</div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Pill onClick={() => { setOpen(false); onConfirm() }}>{confirmLabel}</Pill>
+                  <Pill tone="line" onClick={() => setOpen(false)}>{cancelLabel}</Pill>
+                </div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </>}
+      </AnimatePresence>
+    </>
+  )
+}
+
+/** Thumb-friendly actions on phones: slides up from the bottom; drag down or tap outside to close. */
+export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useModal(open, onClose)
+  const id = useId()
+  const drag = useDragControls()
+  return (
+    <AnimatePresence>
+      {open && <>
+        <Backdrop onClick={onClose} />
+        <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-card px-5 pt-3 shadow-[0_-12px_40px_-16px_rgb(30_42_34/0.4)]"
+          style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+          initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={enter(0.42)}
+          drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
+          onDragEnd={(_, info) => { if (info.offset.y > 80 || info.velocity.y > 500) onClose() }}>
+          <div onPointerDown={(e) => drag.start(e)} className="mx-auto mb-3 flex h-6 w-24 cursor-grab touch-none items-center justify-center" aria-hidden="true">
+            <span className="h-1.5 w-12 rounded-full bg-ink/20" />
+          </div>
+          <h2 id={id} className="text-[1.5rem]">{title}</h2>
+          <div className="mt-4 flex flex-col gap-3">{children}</div>
+        </motion.div>
+      </>}
+    </AnimatePresence>
+  )
+}
+
+/** Explains a browser permission before the browser asks; blurs the page in to focus the choice. */
+export function PermissionPrompt({ open, title, children, allowLabel, onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm'> & { allowLabel: string; onAllow: () => void }) {
+  const ref = useModal(open, onCancel)
+  const id = useId()
+  return (
+    <AnimatePresence>
+      {open && <>
+        <Backdrop blur onClick={onCancel} />
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
+            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(30_42_34/0.45)]"
+            initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+            exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
+            <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
+            <div className="mt-3 text-ink-soft">{children}</div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Pill onClick={onAllow}>{allowLabel}</Pill>
+              <Pill tone="line" onClick={onCancel}>Not now</Pill>
+            </div>
+          </motion.div>
+        </div>
+      </>}
+    </AnimatePresence>
+  )
+}
+
+// ---- top banner: news that must not block the screen ------------------------------------------
+
+type Banner = { id: number; text: string; tone: 'note' | 'warn' }
+
+export function BannerProvider({ children }: { children: ReactNode }) {
+  const [banner, setBanner] = useState<Banner | null>(null)
+  const show = useCallback((text: string, tone: Banner['tone'] = 'note') => setBanner({ id: Date.now(), text, tone }), [])
+  useEffect(() => {
+    if (!banner) return
+    const t = setTimeout(() => setBanner(null), 5500)
+    return () => clearTimeout(t)
+  }, [banner])
+  return (
+    <BannerContext.Provider value={show}>
+      {children}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }} role="status" aria-live="polite">
+        <AnimatePresence>
+          {banner && (
+            <motion.div key={banner.id} initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -80, opacity: 0 }}
+              transition={enter(0.4)}
+              className={`pointer-events-auto flex max-w-xl items-center gap-4 rounded-full py-2.5 pl-5 pr-2 text-[0.95rem] shadow-[0_12px_30px_-14px_rgb(30_42_34/0.5)] ${
+                banner.tone === 'warn' ? 'bg-clay text-warn' : 'bg-ink text-paper'}`}>
+              <span>{banner.text}</span>
+              <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
+                <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </BannerContext.Provider>
+  )
+}
+
+/** Success state: springs in with a small overshoot. */
+export function SpringPop({ children }: { children: ReactNode }) {
+  return (
+    <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={spring}
+      style={{ transformOrigin: 'left center' }}>
+      {children}
+    </motion.div>
+  )
+}
+
+/** A tapped photo zooms up from where it sits (shared layout) and back down when closed. */
+export function ZoomImage({ src, alt, caption, className, children }: { src: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const layoutId = useId()
+  const ref = useModal(open, () => setOpen(false))
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge photo: ${alt}`} className={className}>
+        <motion.img layoutId={layoutId} src={src} alt="" transition={enter(0.45)}
+          className="h-full w-full object-contain mix-blend-multiply" />
+        {children}
+      </button>
+      <AnimatePresence>
+        {open && <>
+          <Backdrop onClick={() => setOpen(false)} />
+          <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
+            <div ref={ref} role="dialog" aria-modal="true" aria-label={alt}
+              className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
+              <motion.div className="w-full rounded-[28px] bg-card p-8"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
+                <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
+                  className="mx-auto aspect-square w-full max-w-sm object-contain mix-blend-multiply" />
+                {caption && <div className="mt-4 text-center">{caption}</div>}
+              </motion.div>
+              <button type="button" onClick={() => setOpen(false)}
+                className="mt-4 min-h-11 rounded-full bg-card px-6 text-[0.95rem] font-medium">Close</button>
+            </div>
+          </motion.div>
+        </>}
+      </AnimatePresence>
+    </>
+  )
+}

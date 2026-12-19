@@ -1,8 +1,12 @@
+import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { getQuestions } from './api'
 import { Home } from './components/Home'
 import { Results } from './components/Results'
 import { Wizard } from './components/Wizard'
+import { enter } from './components/motion'
+import { BannerProvider } from './components/overlays'
+import { QuestionsSkeleton } from './components/Skeleton'
 import { Callout, Pill, Wordmark } from './components/ui'
 import type { Questionnaire, Result } from './types'
 
@@ -18,6 +22,8 @@ export default function App() {
   }, [])
 
   return (
+    <MotionConfig reducedMotion="user">
+    <BannerProvider>
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
         <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
@@ -37,11 +43,15 @@ export default function App() {
                   {loadError} Check that the SkinIQ server is running, then try again.
                   <div className="mt-3"><Pill tone="line" onClick={() => location.reload()}>Try again</Pill></div>
                 </Callout>
-              : <p>Loading the questions…</p>}
+              : <QuestionsSkeleton />}
           </main>)}
       {view.name === 'results' && (
-        <Results result={view.result} photo={view.photo} onRestart={() => setView({ name: 'wizard' })} />
+        <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter(0.5)}>
+          <Results result={view.result} photo={view.photo} onRestart={() => setView({ name: 'wizard' })} />
+        </motion.div>
       )}
     </div>
+    </BannerProvider>
+    </MotionConfig>
   )
 }

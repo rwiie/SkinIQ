@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { analyse } from '../api'
 import type { Answers, Location, Question, Questionnaire, Result } from '../types'
+import { ConfirmDialog } from './overlays'
 import { PhotoStep, type PhotoState } from './PhotoStep'
+import { ResultsSkeleton } from './Skeleton'
 import { QuestionField } from './QuestionField'
 import { Callout, Pill } from './ui'
 
@@ -27,6 +29,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
   const [missing, setMissing] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmSkip, setConfirmSkip] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => { headingRef.current?.focus(); window.scrollTo({ top: 0 }) }, [step])
@@ -65,6 +68,8 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       setBusy(false)
     }
   }
+
+  if (busy) return <ResultsSkeleton />
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
@@ -106,8 +111,15 @@ export function Wizard({ questionnaire, onDone, onExit }: {
         <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
         </Pill>
-        {step === 0 && <Pill tone="quiet" onClick={() => next(true)}>Skip the photo</Pill>}
+        {step === 0 && <Pill tone="quiet" onClick={() => setConfirmSkip(true)}>Skip the photo</Pill>}
       </div>
+
+      <ConfirmDialog open={confirmSkip} title="Continue without a photo?"
+        confirmLabel="Continue without a photo" cancelLabel="Add a photo"
+        onConfirm={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)}>
+        Your skin type and concerns will come from your answers only. You can come back and add a photo before you see
+        your results.
+      </ConfirmDialog>
     </main>
   )
 }

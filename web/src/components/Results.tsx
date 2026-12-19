@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { DEMO, downloadReport } from '../api'
 import type { Result } from '../types'
+import { FlipReveal } from './FlipReveal'
+import { MorphDialog } from './overlays'
+import { useBanner } from './banner'
 import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 
@@ -13,12 +16,14 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
   const a = result.skin_analysis
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
-  const [pdf, setPdf] = useState<'idle' | 'busy' | string>('idle')
+  const [pdf, setPdf] = useState<'idle' | 'busy'>('idle')
+  const banner = useBanner()
   const steps = result.routine[part]
 
   async function getPdf() {
     setPdf('busy')
-    try { await downloadReport(result, photo); setPdf('idle') } catch (e) { setPdf((e as Error).message) }
+    try { await downloadReport(result, photo) } catch (e) { banner(`The PDF could not be made: ${(e as Error).message}`, 'warn') }
+    setPdf('idle')
   }
 
   return (
@@ -31,13 +36,13 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
         </Callout></div>
       )}
       <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
-        <div>
-          <p className="text-ink-soft">Your skin type</p>
-          <h1 id="type-h" className="mt-1 text-[clamp(3.4rem,9vw,6.5rem)] leading-[0.95] tracking-[-0.03em]">
+        <FlipReveal>
+          <p>Your skin type</p>
+          <h1 id="type-h" className="mt-1 text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
           </h1>
-          {a.sensitive && <p className="mt-3 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
-        </div>
+          {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
+        </FlipReveal>
         <div className="md:pt-6">
           <p className="max-w-[60ch]">{a.skin_type_text}</p>
           {a.skin_type_reasons.length > 0 && (
@@ -128,8 +133,10 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
 
       <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
         {!DEMO && <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>}
-        <Pill tone="line" onClick={onRestart}>Start a new analysis</Pill>
-        {pdf !== 'idle' && pdf !== 'busy' && <p role="alert" className="text-sm text-warn">The PDF could not be made: {pdf}</p>}
+        <MorphDialog label="Start a new analysis" title="Start a new analysis?" confirmLabel="Start again"
+          cancelLabel="Keep my results" onConfirm={onRestart}>
+          {DEMO ? 'Your current results will be cleared.' : 'Your current results will be cleared. Download the PDF report first if you want to keep them.'}
+        </MorphDialog>
       </div>
       <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>
     </main>

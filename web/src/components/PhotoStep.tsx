@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { checkPhoto, DEMO } from '../api'
 import type { Location } from '../types'
 import { FaceCamera } from './FaceCamera'
+import { BottomSheet, PermissionPrompt, SpringPop } from './overlays'
+import { useBanner } from './banner'
 import { Callout, Pill } from './ui'
 
 export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 'ok' | 'rejected' | 'error'; problems: string[] }
+
+const PHONE = '(max-width: 639px)'
+const usePhone = () => useSyncExternalStore(
+  (cb) => { const m = matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+  () => matchMedia(PHONE).matches,
+)
 
 export function PhotoStep({ photo, setPhoto, location, setLocation }: {
   photo: PhotoState; setPhoto: (p: PhotoState) => void
@@ -14,6 +22,14 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
   const [mode, setMode] = useState<'upload' | 'camera'>('upload')
   const preview = useMemo(() => (photo.blob ? URL.createObjectURL(photo.blob) : null), [photo.blob])
   const [locating, setLocating] = useState(false)
+  const [ask, setAsk] = useState<'camera' | 'location' | null>(null)   // permission explained before the browser asks
+  const [sheet, setSheet] = useState(false)
+  const phone = usePhone()
+  const banner = useBanner()
+
+  function openCamera() { setSheet(false); setAsk('camera') }
+  function startCamera() { setAsk(null); setPhoto({ blob: null, status: 'empty', problems: [] }); setMode('camera') }
+  function upload() { setSheet(false); uploadRef.current?.click() }
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
@@ -32,8 +48,15 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
     if (!('geolocation' in navigator)) return setLocation({ status: 'unavailable' })
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLocation({ status: 'ok', lat: p.coords.latitude, lon: p.coords.longitude }); setLocating(false) },
-      (e) => { setLocation({ status: e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable' }); setLocating(false) },
+      (p) => {
+        setLocation({ status: 'ok', lat: p.coords.latitude, lon: p.coords.longitude }); setLocating(false)
+        banner("Location found. Your routine will match today's weather.")
+      },
+      (e) => {
+        const denied = e.code === e.PERMISSION_DENIED
+        setLocation({ status: denied ? 'denied' : 'unavailable' }); setLocating(false)
+        banner(denied ? 'Location blocked. Your routine will skip weather adjustments.' : 'Your location could not be found. Your routine will skip weather adjustments.', 'warn')
+      },
       { timeout: 10000, maximumAge: 600000 },
     )
   }
@@ -69,13 +92,13 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
               <div className="flex flex-col items-start gap-3">
                 <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
                   onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
-                <Pill onClick={() => uploadRef.current?.click()}>{photo.blob ? 'Choose another photo' : 'Upload a photo'}</Pill>
+                {phone && !DEMO
+                  ? <Pill onClick={() => setSheet(true)}>{photo.blob ? 'Change photo' : 'Add a photo'}</Pill>
+                  : <Pill onClick={upload}>{photo.blob ? 'Choose another photo' : 'Upload a photo'}</Pill>}
                 {DEMO
                   ? <p className="text-sm text-ink-soft">This preview only shows your photo. In the full app it is checked and analyzed, and you can take a selfie with the live camera guide.</p>
                   : <>
-                      <Pill tone="line" onClick={() => { setPhoto({ blob: null, status: 'empty', problems: [] }); setMode('camera') }}>
-                        Take a selfie
-                      </Pill>
+                      {!phone && <Pill tone="line" onClick={openCamera}>Take a selfie</Pill>}
                       <p className="text-sm text-ink-soft">The camera guide shows you how to frame your face.</p>
                     </>}
                 <div aria-live="polite" className="w-full"><Verdict photo={photo} /></div>
@@ -95,19 +118,40 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
             : location?.status === 'ok'
             ? <p className="font-mono text-sm tabular">Location found: {location.lat.toFixed(3)}, {location.lon.toFixed(3)}</p>
             : <>
-                <Pill tone="line" onClick={locate} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
+                <Pill tone="line" onClick={() => setAsk('location')} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
                 {location?.status === 'denied' && <p className="mt-3 text-sm">Location access was blocked. The routine will skip weather adjustments.</p>}
                 {location?.status === 'unavailable' && <p className="mt-3 text-sm">Your location could not be found. The routine will skip weather adjustments.</p>}
               </>}
         </div>
       </section>
+
+      <BottomSheet open={sheet} title="Add a photo" onClose={() => setSheet(false)}>
+        <Pill className="w-full" onClick={openCamera}>Take a selfie</Pill>
+        <Pill tone="line" className="w-full" onClick={upload}>Upload a photo</Pill>
+        <Pill tone="quiet" className="self-center" onClick={() => setSheet(false)}>Cancel</Pill>
+      </BottomSheet>
+
+      <PermissionPrompt open={ask === 'camera'} title="Use your camera?" allowLabel="Continue to the camera"
+        onAllow={startCamera} onCancel={() => setAsk(null)}>
+        Your browser will ask to use the camera next. The picture stays on screen while the guide checks your
+        framing; only the photo you take is sent for analysis, and it is never stored.
+      </PermissionPrompt>
+      <PermissionPrompt open={ask === 'location'} title="Share your location?" allowLabel="Continue"
+        onAllow={() => { setAsk(null); locate() }} onCancel={() => setAsk(null)}>
+        Your browser will ask for your location next. SkinIQ uses it only to look up today's UV index, humidity and
+        temperature there, and does not keep it.
+      </PermissionPrompt>
     </div>
   )
 }
 
 function Verdict({ photo }: { photo: PhotoState }) {
   if (photo.status === 'checking') return <p className="text-sm">Checking your photo…</p>
-  if (photo.status === 'ok') return <Callout tone="note" title="Photo accepted">Your face is clear and well lit.</Callout>
+  if (photo.status === 'ok') {
+    return <SpringPop><Callout tone="note" title={DEMO ? 'Photo added' : 'Photo accepted'}>
+      {DEMO ? 'In the full app it is checked and analyzed.' : 'Your face is clear and well lit.'}
+    </Callout></SpringPop>
+  }
   if (photo.status === 'rejected' || photo.status === 'error') {
     return (
       <Callout tone="warn" title={photo.status === 'rejected' ? 'Photo not accepted' : 'The photo could not be checked'}>

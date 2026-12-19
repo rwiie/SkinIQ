@@ -1,4 +1,9 @@
+import { VelocityMarquee } from './Marquee'
 import { Pill, Wordmark } from './ui'
+
+// Ingredients SkinIQ's knowledge base looks for (data/knowledge/ingredient_functions.csv)
+const actives = ['Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Ceramides', 'Salicylic Acid', 'Panthenol',
+  'Tranexamic Acid', 'Snail Secretion Filtrate', 'Beta-Glucan', 'Azelaic Acid', 'Propolis', 'Zinc Oxide', 'Green Tea', 'Adenosine']
 
 const inputs = [
   {
@@ -39,7 +44,11 @@ export function Home({ onStart }: { onStart: () => void }) {
         </div>
       </section>
 
-      <section aria-labelledby="inputs" className="mt-20 sm:mt-28">
+      <div className="-mx-4 mt-20 sm:-mx-8 sm:mt-24">
+        <VelocityMarquee items={actives} label="Some of the ingredients SkinIQ looks for" />
+      </div>
+
+      <section aria-labelledby="inputs" className="mt-16 sm:mt-20">
         <h2 id="inputs" className="mb-6 text-[1.75rem]">What SkinIQ looks at</h2>
         <ul className="grid gap-4 md:grid-cols-3">
           {inputs.map((i) => (
