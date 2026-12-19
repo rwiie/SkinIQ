@@ -30,6 +30,7 @@ export interface Result {
   skin_analysis: SkinAnalysis; advice: string[]
   routine: { morning: RoutineStep[]; evening: RoutineStep[]; conflicts: Conflict[] }
   notes: string[]; disclaimer: string; photo_source_name: string
+  demo?: { id: string; title: string }   // static preview: the sample profile shown
 }
 export type Location =
   | { status: 'ok'; lat: number; lon: number }

@@ -89,6 +89,18 @@ For front-end work, run `npm run dev` in `web/` as well; Vite (http://localhost:
 server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` environment variable, so the
 key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
+A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`) answers with the
+closest of a set of sample profiles that the real pipeline ran beforehand; the skin type is the viewer's own.
+The sample data and photos are generated, not committed:
+
+```bash
+python tools/make_web_demo.py path/to/profiles.json
+```
+
+```bash
+cd web && npm run build:demo
+```
+
 ## Test
 
 ```bash

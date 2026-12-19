@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkPhoto } from '../api'
+import { checkPhoto, DEMO } from '../api'
 import type { Location } from '../types'
 import { FaceCamera } from './FaceCamera'
 import { Callout, Pill } from './ui'
@@ -70,10 +70,14 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
                 <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
                   onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
                 <Pill onClick={() => uploadRef.current?.click()}>{photo.blob ? 'Choose another photo' : 'Upload a photo'}</Pill>
-                <Pill tone="line" onClick={() => { setPhoto({ blob: null, status: 'empty', problems: [] }); setMode('camera') }}>
-                  Take a selfie
-                </Pill>
-                <p className="text-sm text-ink-soft">The camera guide shows you how to frame your face.</p>
+                {DEMO
+                  ? <p className="text-sm text-ink-soft">This preview only shows your photo. In the full app it is checked and analyzed, and you can take a selfie with the live camera guide.</p>
+                  : <>
+                      <Pill tone="line" onClick={() => { setPhoto({ blob: null, status: 'empty', problems: [] }); setMode('camera') }}>
+                        Take a selfie
+                      </Pill>
+                      <p className="text-sm text-ink-soft">The camera guide shows you how to frame your face.</p>
+                    </>}
                 <div aria-live="polite" className="w-full"><Verdict photo={photo} /></div>
               </div>
             </div>}
@@ -86,7 +90,9 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
           for that point is looked up.
         </p>
         <div className="mt-auto pt-6" aria-live="polite">
-          {location?.status === 'ok'
+          {DEMO
+            ? <p className="text-sm">This preview can't use your location. Your results show the weather saved with the sample profile.</p>
+            : location?.status === 'ok'
             ? <p className="font-mono text-sm tabular">Location found: {location.lat.toFixed(3)}, {location.lon.toFixed(3)}</p>
             : <>
                 <Pill tone="line" onClick={locate} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>

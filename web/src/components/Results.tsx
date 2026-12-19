@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { downloadReport } from '../api'
+import { DEMO, downloadReport } from '../api'
 import type { Result } from '../types'
 import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
@@ -23,6 +23,13 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+      {result.demo && (
+        <div className="mt-6"><Callout tone="note" title="Preview result">
+          This preview has no server. Your skin type comes from your own answers. The concerns, weather, advice and routine
+          come from the closest sample profile, {result.demo.id} ({result.demo.title}), which SkinIQ computed from that
+          profile's answers and weather, without a photo. The full app builds all of it from your own answers, photo and weather.
+        </Callout></div>
+      )}
       <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
         <div>
           <p className="text-ink-soft">Your skin type</p>
@@ -120,7 +127,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       )}
 
       <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
-        <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
+        {!DEMO && <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>}
         <Pill tone="line" onClick={onRestart}>Start a new analysis</Pill>
         {pdf !== 'idle' && pdf !== 'busy' && <p role="alert" className="text-sm text-warn">The PDF could not be made: {pdf}</p>}
       </div>

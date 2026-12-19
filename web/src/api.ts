@@ -1,4 +1,8 @@
+import * as demo from '@demo'
 import type { Answers, Location, Questionnaire, Result } from './types'
+
+/** Static preview build (npm run build:demo): no server; see demo.ts. */
+export const DEMO = import.meta.env.VITE_DEMO === '1'
 
 async function fail(r: Response): Promise<never> {
   let message = `The server answered ${r.status}.`
@@ -10,11 +14,13 @@ async function fail(r: Response): Promise<never> {
 }
 
 export async function getQuestions(): Promise<Questionnaire> {
+  if (DEMO) return demo.getQuestions()
   const r = await fetch('/api/questions')
   return r.ok ? r.json() : fail(r)
 }
 
 export async function checkPhoto(photo: Blob, source: 'camera' | 'upload'): Promise<{ ok: boolean; problems: string[] }> {
+  if (DEMO) return demo.checkPhoto()
   const form = new FormData()
   form.append('photo', photo, 'photo.jpg')
   form.append('source', source)
@@ -23,6 +29,7 @@ export async function checkPhoto(photo: Blob, source: 'camera' | 'upload'): Prom
 }
 
 export async function analyse(answers: Answers, photo: Blob | null, location: Location): Promise<Result> {
+  if (DEMO) return demo.analyse(answers)
   const form = new FormData()
   form.append('answers', JSON.stringify(answers))
   if (photo) form.append('photo', photo, 'photo.jpg')
@@ -36,7 +43,7 @@ export async function analyse(answers: Answers, photo: Blob | null, location: Lo
   return r.ok ? r.json() : fail(r)
 }
 
-export const productPhotoUrl = (url: string) => `/api/product-photo?url=${encodeURIComponent(url)}`
+export const productPhotoUrl = (url: string) => (DEMO ? demo.productPhotoUrl(url) : `/api/product-photo?url=${encodeURIComponent(url)}`)
 
 async function toBase64(blob: Blob): Promise<string> {
   const data = await blob.arrayBuffer()
