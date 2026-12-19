@@ -1,0 +1,62 @@
+// Static preview (npm run build:demo): no Python server, so answers are matched to the closest of the
+// sample profiles that tools/make_web_demo.py ran through the real pipeline (answers + weather, no photo).
+import data from '../../demo/samples.json'
+import questionnaire from '../../demo/questions.json'
+import type { Answers, Questionnaire, Result } from '../types'
+
+interface Sample { id: string; title: string; answers: Answers; result: Result }
+const samples = (data as unknown as { samples: Sample[] }).samples
+const photos = (data as { photos: Record<string, string | null> }).photos
+type SkinType = Pick<Result['skin_analysis'], 'skin_type' | 'skin_type_text' | 'skin_type_reasons'>
+const skinKeys = (data as { skin_type_keys: string[] }).skin_type_keys
+const skinTypes = (data as unknown as { skin_types: Record<string, SkinType> }).skin_types
+
+// Pregnancy must match; then skin-type questions (6-9) and skin conditions count most, as they change the routine most.
+const WEIGHT: Record<string, number> = {
+  tightness: 3, oiliness: 3, oil_location: 3, flakiness: 3, known_conditions: 4, gender: 3,
+  pregnant: 50,   // never show pregnancy advice to someone who is not pregnant, or leave it out for someone who is
+  sensitivity: 2, reacts_to_products: 2, breakouts: 2, goals: 2, avoid_ingredients: 2,
+}
+
+function similarity(a: Answers, b: Answers): number {
+  let score = 0
+  for (const q of (questionnaire as Questionnaire).questions) {
+    const w = WEIGHT[q.id] ?? 1
+    const x = a[q.id], y = b[q.id]
+    if (Array.isArray(x) || Array.isArray(y)) {
+      const sx = new Set(Array.isArray(x) ? x : x ? [x] : []), sy = new Set(Array.isArray(y) ? y : y ? [y] : [])
+      const union = new Set([...sx, ...sy]).size
+      score += w * (union ? [...sx].filter((v) => sy.has(v)).length / union : 1)
+    } else if (x === y) {
+      score += w
+    }
+  }
+  return score
+}
+
+export async function getQuestions(): Promise<Questionnaire> {
+  return questionnaire as Questionnaire
+}
+
+export async function checkPhoto(): Promise<{ ok: boolean; problems: string[] }> {
+  return { ok: true, problems: [] }
+}
+
+export async function analyse(answers: Answers): Promise<Result> {
+  const a = { ...answers, pregnant: answers.gender === 'female' ? answers.pregnant : 'no' }
+  // The viewer's own skin type, as the pipeline scores it (precomputed for every Q6-9 combination)
+  const own = skinTypes[skinKeys.map((k) => a[k]).join('|')]
+  // Pregnancy must match; then the same skin type; then the closest answers
+  const pool = [samples.filter((s) => s.answers.pregnant === a.pregnant)].map((p) => (p.length ? p : samples))[0]
+  const sameType = pool.filter((s) => s.result.skin_analysis.skin_type === own?.skin_type)
+  const best = (sameType.length ? sameType : pool)
+    .reduce((top, s) => (similarity(a, s.answers) > similarity(a, top.answers) ? s : top))
+  await new Promise((r) => setTimeout(r, 500))
+  return {
+    ...best.result,
+    skin_analysis: { ...best.result.skin_analysis, ...own },
+    demo: { id: best.id, title: best.title },
+  }
+}
+
+export const productPhotoUrl = (url: string) => (photos[url] ? `demo/photos/${photos[url]}` : '')
