@@ -43,13 +43,6 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The glaucous band: light through shallow water (an original texture made by tools/water/water.html).
-   A soft shade on the left keeps the white wordmark readable over the bright caustics. */
-.water {
-  background-color: var(--color-glaucous);
-  background-image: linear-gradient(100deg, rgb(54 87 140 / 0.5) 0%, rgb(54 87 140 / 0.16) 55%, rgb(54 87 140 / 0) 100%), url("./assets/water.jpg");
-  background-size: cover; background-position: center;
-}
 
 /* The one orchestrated moment: the wordmark rises into place on first load. */
 @keyframes rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -82,5 +75,16 @@
 /* Skeleton screens: a slow, low-contrast sweep. */
 .skeleton { background: linear-gradient(100deg, rgb(23 35 58 / 0.07) 30%, rgb(23 35 58 / 0.12) 50%, rgb(23 35 58 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
-/* A soft halo lifts the white wordmark where it crosses a bright line of light. */
-.water h1 { text-shadow: 0 0 28px rgb(23 35 58 / 0.22); }
+
+/* Home hero (water texture: tools/water/water.html): the haze runs from pale fog (top left) to deep glaucous (bottom right), with the water light on top. */
+.hero-bg {
+  background-color: var(--color-glaucous);
+  background-image: url("./assets/water.jpg"), linear-gradient(135deg, #EEF1F6 0%, #C3D1E5 26%, #8DA9D5 56%, #5C80BC 82%, #4A6EAA 100%);
+  background-size: cover, cover; background-position: center;
+  background-blend-mode: soft-light, normal;
+}
+/* Below the hero the haze settles into the page's pale water. */
+.home-bg { background-image: linear-gradient(180deg, rgb(140 168 212 / 0.55), rgb(231 236 243 / 0) 38rem); }
+
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.scroll-hint { animation: nudge 2.2s ease-in-out infinite; }

@@ -89,6 +89,12 @@ For front-end work, run `npm run dev` in `web/` as well; Vite (http://localhost:
 server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` environment variable, so the
 key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
+The home page (a full-screen bottle pouring its essence, a band of catalogue products, and tabs for About
+SkinIQ, Skin Types and Skincare Routine) reads its content from `GET /api/showcase` (`skiniq/showcase.py`), so it
+uses the same skin-type texts, routine steps and product photos as the results. Its backgrounds are original
+procedural art: `tools/water/` (the water light) and `python tools/textures/make_skin_textures.py` (one
+texture per skin type).
+
 A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`) answers with the
 closest of a set of sample profiles that the real pipeline ran beforehand; the skin type is the viewer's own.
 The sample data and photos are generated, not committed:

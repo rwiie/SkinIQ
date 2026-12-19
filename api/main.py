@@ -43,6 +43,7 @@ from skiniq.product_images import SOURCE_NAME, tidy_photo
 from skiniq.questionnaire import QUESTIONS, SECTIONS
 from skiniq.recommender import default_index
 from skiniq.report import build_pdf
+from skiniq.showcase import showcase as home_showcase
 
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 PHOTO_HOSTS = {"incidecoder-content.storage.googleapis.com", "inkeedecoder.com", "incidecoder.com"}
@@ -139,6 +140,12 @@ def questions() -> QuestionnaireOut:
                                shown_if={"gender": "female"} if q.id == "pregnant" else None)
                    for q in QUESTIONS],
     )
+
+
+@app.get("/api/showcase")
+def showcase() -> dict[str, Any]:
+    """Home page content: skin types, routine steps and some catalogue products with photos."""
+    return home_showcase()
 
 
 def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:

@@ -34,6 +34,20 @@ STEP_LABELS = {
     "moisturizer": "Moisturizer", "sunscreen": "Sunscreen", "sheet_mask": "Sheet mask", "eye_mask": "Eye mask",
     "sleeping_mask": "Sleeping mask",
 }
+# What each routine step is for (general skincare guidance, shown on the home page).
+STEP_PURPOSE = {
+    "first_cleanser": "An oil or balm cleanser that melts away sunscreen, makeup and excess oil.",
+    "cleanser": "A gentle water-based cleanser that washes off sweat, oil and what the first cleanser loosened.",
+    "exfoliator": "Clears dead skin cells so pores stay clear and the next steps absorb evenly.",
+    "toner": "Rebalances the skin after cleansing and adds a first light layer of hydration.",
+    "essence": "A thin, hydrating layer that preps the skin for the treatment step.",
+    "treatment": "A concentrated serum, ampoule or spot treatment aimed at your main concerns.",
+    "sheet_mask": "A soaked sheet that gives an extra boost of hydration on selected nights.",
+    "eye_mask": "Patches that hydrate the thin skin under the eyes.",
+    "moisturizer": "Locks in the layers underneath and supports the skin barrier.",
+    "sunscreen": "Protects against UV rays, which cause sunburn, dark spots and early lines.",
+    "sleeping_mask": "A final overnight layer that seals in moisture while you sleep.",
+}
 DISCLAIMER = ("SkinIQ gives general skincare guidance, not a medical diagnosis. For persistent or severe "
               "skin problems, or before using new actives while pregnant, consult a dermatologist.")
 

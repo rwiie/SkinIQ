@@ -1,5 +1,5 @@
 import * as demo from '@demo'
-import type { Answers, Location, Questionnaire, Result } from './types'
+import type { Answers, Location, Questionnaire, Result, Showcase } from './types'
 
 /** Static preview build (npm run build:demo): no server; see demo.ts. */
 export const DEMO = import.meta.env.VITE_DEMO === '1'
@@ -16,6 +16,12 @@ async function fail(r: Response): Promise<never> {
 export async function getQuestions(): Promise<Questionnaire> {
   if (DEMO) return demo.getQuestions()
   const r = await fetch('/api/questions')
+  return r.ok ? r.json() : fail(r)
+}
+
+export async function getShowcase(): Promise<Showcase> {
+  if (DEMO) return demo.getShowcase()
+  const r = await fetch('/api/showcase')
   return r.ok ? r.json() : fail(r)
 }
 

@@ -142,3 +142,11 @@ def test_only_browser_models_are_served(tmp_path, monkeypatch):
     assert client.get("/app/static/photo_check/palm.onnx").content == b"x"
     assert client.get("/app/static/photo_check/clip.onnx").status_code == 404
     assert client.get("/app/static/photo_check/..%2Fapi.log").status_code == 404
+
+
+def test_showcase_endpoint():
+    r = client.get("/api/showcase")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["skin_types"]) == 4
+    assert body["products"] and body["routine"]["morning"]

@@ -2,7 +2,8 @@
 // sample profiles that tools/make_web_demo.py ran through the real pipeline (answers + weather, no photo).
 import data from '../../demo/samples.json'
 import questionnaire from '../../demo/questions.json'
-import type { Answers, Questionnaire, Result } from '../types'
+import showcase from '../../demo/showcase.json'
+import type { Answers, Questionnaire, Result, Showcase } from '../types'
 
 interface Sample { id: string; title: string; answers: Answers; result: Result }
 const samples = (data as unknown as { samples: Sample[] }).samples
@@ -60,3 +61,7 @@ export async function analyse(answers: Answers): Promise<Result> {
 }
 
 export const productPhotoUrl = (url: string) => (photos[url] ? `demo/photos/${photos[url]}` : '')
+
+export async function getShowcase(): Promise<Showcase> {
+  return showcase as Showcase
+}

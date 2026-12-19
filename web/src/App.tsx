@@ -1,7 +1,7 @@
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { getQuestions } from './api'
-import { Home, HomeHero } from './components/Home'
+import { Home } from './components/Home'
 import { Results } from './components/Results'
 import { Wizard } from './components/Wizard'
 import { enter } from './components/motion'
@@ -25,18 +25,14 @@ export default function App() {
     <MotionConfig reducedMotion="user">
     <BannerProvider>
     <div className="min-h-dvh">
-      <div className={view.name === 'home' ? 'water' : ''}>
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
-          <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
-            className={`text-[1.7rem] leading-none ${view.name === 'home' ? 'invisible' : ''}`}>
-            <Wordmark />
-          </button>
-          <span className={`text-sm ${view.name === 'home' ? 'text-ink' : 'text-ink-soft'}`}>Personalized Korean skincare</span>
-        </header>
-        {view.name === 'home' && <HomeHero onStart={() => setView({ name: 'wizard' })} />}
-      </div>
-
-      {view.name === 'home' && <Home />}
+      {view.name === 'home'
+        ? <Home onStart={() => setView({ name: 'wizard' })} />
+        : <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
+            <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home" className="text-[1.7rem] leading-none">
+              <Wordmark />
+            </button>
+            <span className="text-sm text-ink-soft">Personalized Korean skincare</span>
+          </header>}
       {view.name === 'wizard' && (questionnaire
         ? <Wizard questionnaire={questionnaire} onExit={() => setView({ name: 'home' })}
             onDone={(result, photo) => { setView({ name: 'results', result, photo }); window.scrollTo({ top: 0 }) }} />

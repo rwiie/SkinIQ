@@ -182,7 +182,7 @@ SKIN_TYPE_MEANING = {
     "oily": "Oily skin produces more sebum than it needs, so it does best with gentle cleansing and light, "
             "oil-free hydration that won't clog pores.",
     "dry": "Dry skin makes too little oil to hold in moisture, so it needs gentle cleansing and richer, "
-           "barrier-repairing moisturisers.",
+           "barrier-repairing moisturizers.",
     "combination": "Combination skin is oily in some areas but normal or dry in others, so it needs oil control "
                    "where it shines and extra hydration where it feels tight.",
 }
