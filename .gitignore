@@ -24,3 +24,6 @@ app/static/photo_check/
 # Notebooks / OS
 .ipynb_checkpoints/
 .DS_Store
+
+# Large agent skill (122 MB of example assets); restore with: npx skills install
+.claude/skills/design-taste-frontend/
