@@ -4,7 +4,9 @@ import { useRef } from 'react'
 const wrap = (min: number, max: number, v: number) => { const r = max - min; return ((((v - min) % r) + r) % r) + min }
 
 /** A band that drifts on its own and speeds up (and turns around) with the reader's scrolling. */
-export function VelocityMarquee({ items, baseVelocity = 2.4, label }: { items: string[]; baseVelocity?: number; label: string }) {
+export function VelocityMarquee({ items, baseVelocity = 2.4, label, className = 'border-y border-ink/80', sepClass = 'text-ink-soft' }: {
+  items: string[]; baseVelocity?: number; label: string; className?: string; sepClass?: string
+}) {
   const reduce = useReducedMotion()
   const baseX = useMotionValue(0)
   const { scrollY } = useScroll()
@@ -28,13 +30,13 @@ export function VelocityMarquee({ items, baseVelocity = 2.4, label }: { items: s
       {items.map((t) => (
         <span key={`${copy}-${t}`} className="flex items-center">
           <span className="whitespace-nowrap px-6 font-display text-[clamp(2rem,5vw,3.6rem)] leading-none">{t}</span>
-          <span className="font-mono text-sm text-ink-soft">/</span>
+          <span className={`font-mono text-sm ${sepClass}`}>/</span>
         </span>
       ))}
     </span>
   )
   return (
-    <section aria-label={label} className="overflow-hidden border-y border-ink/80 py-6">
+    <section aria-label={label} className={`overflow-hidden py-6 ${className}`}>
       {reduce
         ? <p className="flex flex-wrap gap-y-2 px-4 sm:px-8">{row(0)}</p>
         : <motion.div className="flex w-max" style={{ x }}>{[0, 1, 2, 3].map(row)}</motion.div>}

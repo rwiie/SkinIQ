@@ -4,8 +4,8 @@ type PillProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'ink' | 'lin
 
 export function Pill({ tone = 'ink', className = '', ...rest }: PillProps) {
   const tones = {
-    ink: 'bg-ink text-paper hover:bg-ink/90 disabled:bg-ink/40',
-    line: 'border border-ink/70 text-ink hover:bg-ink hover:text-paper disabled:opacity-40',
+    ink: 'bg-deep text-white hover:bg-ink disabled:bg-deep/40',
+    line: 'border border-deep/70 text-ink hover:bg-deep hover:text-white disabled:opacity-40',
     quiet: 'text-ink-soft underline underline-offset-4 decoration-ink/30 hover:decoration-ink px-1!',
   }
   return (
@@ -26,7 +26,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
 }
 
 export function Callout({ tone, title, children }: { tone: 'note' | 'warn'; title?: string; children: ReactNode }) {
-  const style = tone === 'warn' ? 'bg-clay text-warn' : 'bg-mist/70 text-ink'
+  const style = tone === 'warn' ? 'bg-clay text-warn' : 'bg-fog text-ink'
   return (
     <div role={tone === 'warn' ? 'alert' : 'status'} className={`rounded-2xl px-5 py-4 text-[0.95rem] ${style}`}>
       {title && <p className="mb-1 font-semibold">{title}</p>}

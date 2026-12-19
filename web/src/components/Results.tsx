@@ -8,8 +8,8 @@ import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 
 const concernTile: Record<string, string> = {
-  acne: 'bg-lilac', blackheads: 'bg-mist', hyperpigmentation: 'bg-sage',
-  redness: 'bg-lilac', pores: 'bg-mist', wrinkles: 'bg-sage',
+  acne: 'bg-bloom', blackheads: 'bg-fog', hyperpigmentation: 'bg-seaglass',
+  redness: 'bg-bloom', pores: 'bg-fog', wrinkles: 'bg-seaglass',
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -36,13 +36,13 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
         </Callout></div>
       )}
       <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
-        <FlipReveal>
-          <p>Your skin type</p>
-          <h1 id="type-h" className="mt-1 text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
+        <div className="self-start"><FlipReveal>
+          <p className="text-ink">Your skin type</p>
+          <h1 id="type-h" className="mt-1 text-white text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
           </h1>
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
-        </FlipReveal>
+        </FlipReveal></div>
         <div className="md:pt-6">
           <p className="max-w-[60ch]">{a.skin_type_text}</p>
           {a.skin_type_reasons.length > 0 && (
@@ -61,7 +61,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
           : <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {a.concerns.map((c) => (
-                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-mist'} rounded-[24px] p-6`}>
+                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-fog'} rounded-[24px] p-6`}>
                   <p className="text-sm">{c.status === 'detected' ? 'Detected' : 'Possible'}</p>
                   <h3 className="mt-1 text-[1.8rem] leading-tight">{cap(c.label)}</h3>
                   <p className="mt-4 text-[0.95rem]">{c.text}</p>
@@ -71,10 +71,10 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       </section>
 
       <section className="mt-12 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] bg-ink p-7 text-paper">
+        <div className="rounded-[24px] bg-glaucous p-7 text-ink">
           <h2 className="text-[1.6rem]">Today's weather</h2>
-          {a.location?.date_label && <p className="mt-1 text-sm text-paper/70">{a.location.date_label}</p>}
-          <p className="mt-3 text-paper/85">{a.environment_text}</p>
+          {a.location?.date_label && <p className="mt-1 text-sm">{a.location.date_label}</p>}
+          <p className="mt-3">{a.environment_text}</p>
         </div>
         {a.age_guidance && (
           <div className="rounded-[24px] bg-card p-7">
@@ -104,7 +104,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
             {(['morning', 'evening'] as const).map((k) => (
               <button key={k} role="tab" type="button" aria-selected={part === k} aria-controls="routine-panel"
                 onClick={() => setPart(k)}
-                className={`min-h-10 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-ink text-paper' : 'hover:bg-ink/5'}`}>
+                className={`min-h-10 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-deep text-white' : 'hover:bg-ink/5'}`}>
                 {k === 'morning' ? 'Morning' : 'Night'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
               </button>
             ))}

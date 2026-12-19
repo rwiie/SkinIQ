@@ -7,47 +7,54 @@ const actives = ['Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Ceramid
 
 const inputs = [
   {
-    tile: 'bg-lilac',
+    tile: 'bg-bloom',
     title: 'Your answers',
     text: 'Twelve short questions about how your skin behaves, your goals and the ingredients you avoid. They decide your skin type.',
   },
   {
-    tile: 'bg-sage',
+    tile: 'bg-seaglass',
     title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.',
   },
   {
-    tile: 'bg-mist',
+    tile: 'bg-fog',
     title: "Today's weather",
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.',
   },
 ]
 
-export function Home({ onStart }: { onStart: () => void }) {
+/** The glaucous band at the top of the home page (App puts the site header inside it). */
+export function HomeHero({ onStart }: { onStart: () => void }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
-      <section className="pt-10 sm:pt-16">
-        <h1 className="wordmark-rise font-display text-[clamp(5.5rem,22vw,17rem)] leading-[0.82] font-normal tracking-[-0.05em]">
+    <>
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-8 sm:pt-10">
+        <h1 className="wordmark-rise font-display text-[clamp(5.5rem,22vw,17rem)] leading-[0.82] font-normal tracking-[-0.05em] text-white">
           <Wordmark />
         </h1>
-        <div className="mt-12 grid gap-8 border-t border-ink/80 pt-6 sm:mt-20 md:grid-cols-[1.3fr_1fr] md:gap-16">
+        <div className="mt-12 grid gap-8 border-t border-ink/70 pt-6 sm:mt-20 md:grid-cols-[1.3fr_1fr] md:gap-16">
           <p className="max-w-[34ch] font-display text-[clamp(1.6rem,3.2vw,2.4rem)] leading-[1.15]">
             A Korean skincare routine, morning and night, chosen for your skin and today's weather.
           </p>
           <div className="flex flex-col items-start gap-5 md:pt-2">
-            <p className="max-w-[46ch] text-ink-soft">
+            <p className="max-w-[46ch]">
               Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
               with. It takes about five minutes.
             </p>
-            <Pill onClick={onStart} className="min-h-13 px-8 text-base">Start your analysis</Pill>
+            <Pill onClick={onStart} className="min-h-13 bg-ink! px-8 text-base hover:bg-deep!">Start your analysis</Pill>
           </div>
         </div>
       </section>
-
-      <div className="-mx-4 mt-20 sm:-mx-8 sm:mt-24">
-        <VelocityMarquee items={actives} label="Some of the ingredients SkinIQ looks for" />
+      <div className="mt-16 sm:mt-20">
+        <VelocityMarquee items={actives} label="Some of the ingredients SkinIQ looks for"
+          className="border-t border-white/45 text-white" sepClass="text-white/70" />
       </div>
+    </>
+  )
+}
 
+export function Home() {
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
       <section aria-labelledby="inputs" className="mt-16 sm:mt-20">
         <h2 id="inputs" className="mb-6 text-[1.75rem]">What SkinIQ looks at</h2>
         <ul className="grid gap-4 md:grid-cols-3">
