@@ -11,7 +11,7 @@
   --color-line: #C6D0DE;
   --color-bloom: #D6D0EA;     /* plum bloom */
   --color-seaglass: #CDE0E0;  /* sea glass */
-  --color-fog: #D2DEEF;       /* glaucous fog */
+  --color-fog: #C4D4EC;       /* glaucous fog */
   --color-clay: #F1DCCF;      /* cautions only */
   --color-warn: #8A3A1C;
 
@@ -22,6 +22,8 @@
 
 @layer base {
   html { background: var(--color-paper); color: var(--color-ink); }
+  /* The page sits on a pale wash of the same water light. A fixed layer, since phones ignore background-attachment: fixed. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./assets/water-pale.jpg") center / cover; }
   body {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -41,8 +43,13 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The foggy sheen on the glaucous band: a lighter haze of the same blue from the top left. */
-.sheen { background-image: radial-gradient(120% 90% at 12% 0%, #8CABDB 0%, rgb(140 171 219 / 0) 62%); }
+/* The glaucous band: light through shallow water (an original texture made by tools/water/water.html).
+   A soft shade on the left keeps the white wordmark readable over the bright caustics. */
+.water {
+  background-color: var(--color-glaucous);
+  background-image: linear-gradient(100deg, rgb(54 87 140 / 0.5) 0%, rgb(54 87 140 / 0.16) 55%, rgb(54 87 140 / 0) 100%), url("./assets/water.jpg");
+  background-size: cover; background-position: center;
+}
 
 /* The one orchestrated moment: the wordmark rises into place on first load. */
 @keyframes rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -75,3 +82,5 @@
 /* Skeleton screens: a slow, low-contrast sweep. */
 .skeleton { background: linear-gradient(100deg, rgb(23 35 58 / 0.07) 30%, rgb(23 35 58 / 0.12) 50%, rgb(23 35 58 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* A soft halo lifts the white wordmark where it crosses a bright line of light. */
+.water h1 { text-shadow: 0 0 28px rgb(23 35 58 / 0.22); }

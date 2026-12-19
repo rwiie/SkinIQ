@@ -25,7 +25,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
     <BannerProvider>
     <div className="min-h-dvh">
-      <div className={view.name === 'home' ? 'sheen bg-glaucous' : ''}>
+      <div className={view.name === 'home' ? 'water' : ''}>
         <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
           <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
             className={`text-[1.7rem] leading-none ${view.name === 'home' ? 'invisible' : ''}`}>
