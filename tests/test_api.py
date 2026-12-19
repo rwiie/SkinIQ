@@ -116,3 +116,29 @@ def test_report_pdf(monkeypatch):
     r = client.post("/api/report", json={"result": result})
     assert r.status_code == 200 and r.content[:4] == b"%PDF"
     assert client.post("/api/report", json={"result": {"x": 1}}).status_code == 422
+
+
+def test_camera_config_shares_the_photo_check_thresholds(monkeypatch):
+    from skiniq.vision.quality import settings
+
+    monkeypatch.setattr(api, "_browser_model_paths", lambda download: None)
+    monkeypatch.setattr(api, "_download_models", lambda: None)
+    body = client.get("/api/camera-config").json()
+    assert body["settings"] == json.loads(json.dumps(settings()))
+    assert body["parts_models"] is None and body["static_base"] == "app/static/facedetect/"
+
+
+def test_camera_guide_files_are_served():
+    r = client.get("/app/static/facedetect/camera_guide.js")
+    assert r.status_code == 200 and "javascript" in r.headers["content-type"]
+    assert "export default function" in r.text
+    assert client.get("/app/static/facedetect/ort-wasm-simd-threaded.wasm").headers["content-type"] == "application/wasm"
+
+
+def test_only_browser_models_are_served(tmp_path, monkeypatch):
+    model = tmp_path / "palm.onnx"
+    model.write_bytes(b"x")
+    monkeypatch.setattr(api, "_browser_model_paths", lambda download: {"palm": model})
+    assert client.get("/app/static/photo_check/palm.onnx").content == b"x"
+    assert client.get("/app/static/photo_check/clip.onnx").status_code == 404
+    assert client.get("/app/static/photo_check/..%2Fapi.log").status_code == 404

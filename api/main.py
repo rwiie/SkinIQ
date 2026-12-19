@@ -6,6 +6,10 @@ Endpoints (all under /api):
   POST /analyse         run skiniq.pipeline.analyse on answers + optional photo + location
   GET  /product-photo   a routine product's photo, background removed (INKEEDecoder hosts only)
   POST /report          the PDF report of a result
+  GET  /camera-config   thresholds and model files for the live camera guide
+
+The camera guide's browser code and detector (app/static/facedetect/, shared with the Streamlit app)
+are served at /app/static/facedetect/, and its two face-part models at /app/static/photo_check/.
 
 The built React app in web/dist is served at / when present. Run with `fastapi dev` (see
 [tool.fastapi] in pyproject.toml). The OpenWeatherMap key stays on the server
@@ -18,6 +22,7 @@ import base64
 import io
 import json
 import os
+import threading
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -27,6 +32,8 @@ from urllib.parse import urlparse
 import requests
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 
@@ -39,7 +46,10 @@ from skiniq.report import build_pdf
 
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 PHOTO_HOSTS = {"incidecoder-content.storage.googleapis.com", "inkeedecoder.com", "incidecoder.com"}
-DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "web" / "dist"
+FACEDETECT = ROOT / "app" / "static" / "facedetect"
+BROWSER_MODELS = ("face_parsing", "palm")   # the camera guide's trained models (as app/services.py)
 
 app = FastAPI(title="SkinIQ API", max_body_size=MAX_PHOTO_BYTES + 1024 * 1024)
 app.add_middleware(  # the Vite dev server (npm run dev) runs on another port
@@ -244,6 +254,61 @@ def report(body: ReportIn) -> Response:
         raise HTTPException(422, f"Not a SkinIQ result ({e}).")
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="SkinIQ_report.pdf"'})
+
+
+# ---- live camera guide ----------------------------------------------------------------------
+
+_models_lock = threading.Lock()
+
+
+def _browser_model_paths(download: bool) -> dict[str, Path] | None:
+    from skiniq.vision import face_models
+
+    try:
+        paths = {name: face_models.model_path(name, download=download) for name in BROWSER_MODELS}
+    except face_models.ModelsUnavailable:
+        return None
+    return paths if all(p.is_file() for p in paths.values()) else None
+
+
+def _download_models() -> None:
+    if _models_lock.acquire(blocking=False):  # one download at a time
+        try:
+            _browser_model_paths(download=True)
+        finally:
+            _models_lock.release()
+
+
+class CameraConfigOut(BaseModel):
+    static_base: str
+    settings: dict[str, Any]
+    parts_models: dict[str, str] | None
+
+
+@app.get("/api/camera-config")
+def camera_config() -> CameraConfigOut:
+    """Settings for the camera guide. Without the face-part models (about 60 MB, downloaded in the
+    background on first use) the guide uses its rule-based checks; the server check still decides."""
+    from skiniq.vision.quality import settings
+
+    paths = _browser_model_paths(download=False)
+    if paths is None:
+        threading.Thread(target=_download_models, daemon=True).start()
+    return CameraConfigOut(static_base="app/static/facedetect/", settings=settings(),
+                           parts_models={k: p.name for k, p in paths.items()} if paths else None)
+
+
+@app.get("/app/static/photo_check/{filename}", include_in_schema=False)
+def browser_model(filename: str) -> FileResponse:
+    paths = _browser_model_paths(download=False) or {}
+    for p in paths.values():
+        if p.name == filename:
+            return FileResponse(p, media_type="application/octet-stream",
+                                headers={"Cache-Control": "public, max-age=604800"})
+    raise HTTPException(404, "Not found.")
+
+
+app.mount("/app/static/facedetect", StaticFiles(directory=FACEDETECT), name="facedetect")
 
 
 # ---- built front end -------------------------------------------------------------------------

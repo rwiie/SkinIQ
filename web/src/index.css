@@ -41,3 +41,27 @@
 /* The one orchestrated moment: the wordmark rises into place on first load. */
 @keyframes rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
 .wordmark-rise { animation: rise 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+
+/* Live camera guide (FaceCamera.tsx; class names are fixed by camera_guide.js). */
+.face-camera .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--color-ink); }
+.face-camera video, .face-camera .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.face-camera video { transform: scaleX(-1); }
+.face-camera [hidden] { display: none; }
+.face-camera .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.face-camera .shade { fill: rgb(30 42 34 / 0.5); }
+.face-camera .outline { outline: none; fill: none; stroke: var(--color-paper); stroke-opacity: 0.8; stroke-width: 4; stroke-dasharray: 12 9; transition: stroke 0.2s; }
+.face-camera .cam.red .outline { stroke: #E0614A; stroke-opacity: 1; stroke-dasharray: none; }
+.face-camera .cam.green .outline { stroke: #8FD19E; stroke-opacity: 1; stroke-dasharray: none; }
+.face-camera .cam.captured .guide { display: none; }
+.face-camera .status { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 0.55rem 1rem; border-radius: 999px;
+  text-align: center; font-size: 0.92rem; line-height: 1.35; color: var(--color-paper); background: rgb(30 42 34 / 0.78); }
+.face-camera .cam.red .status { background: rgb(122 40 22 / 0.88); }
+.face-camera .cam.green .status { background: rgb(36 92 56 / 0.9); }
+.face-camera .controls { display: flex; gap: 0.6rem; margin-top: 1rem; }
+.face-camera button { min-height: 2.75rem; padding: 0 1.5rem; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer;
+  border: 1px solid rgb(30 42 34 / 0.7); background: transparent; color: var(--color-ink); }
+.face-camera button.shoot:not(:disabled) { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+.face-camera button:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 480px) {
+  .face-camera .status { left: 8px; right: 8px; bottom: 8px; padding: 0.4rem 0.75rem; font-size: 0.8rem; border-radius: 14px; }
+}
