@@ -40,6 +40,8 @@ OpenWeatherMap (temp/humidity/UV) ─┘
 | `docs/figures/`, `tools/make_figures.py` | Report figures 4.4.1 and 4.4.3, drawn from the saved results in `training/results/` | 4.4 |
 | `docs/gallery/`, `tools/make_gallery.py` | [Product photo gallery](docs/gallery/README.md) (all products, by category) | 3.7 |
 | `app/streamlit_app.py` | Streamlit prototype | 3.7 |
+| `api/main.py` | FastAPI server for the React front end (wraps `skiniq.pipeline`) | 3.7 |
+| `web/` | React front end (Vite, TypeScript, Tailwind) | 3.7 |
 | `training/` | Data preparation and model training | 3.5, 3.6.1 |
 | `tests/` | Rule validation, recommender and pipeline tests | 3.8 |
 | `data/` | Datasets (raw images are not committed) | 3.5 |
@@ -66,9 +68,26 @@ See `data/README.md` for where the raw datasets go.
 
 ## Run
 
+Streamlit prototype:
+
 ```bash
 streamlit run app/streamlit_app.py
 ```
+
+React front end with the FastAPI server. Build the front end once (Node 20+), then start the server; it serves
+the app and the API at http://127.0.0.1:8000:
+
+```bash
+cd web && npm install && npm run build && cd ..
+```
+
+```bash
+fastapi dev
+```
+
+For front-end work, run `npm run dev` in `web/` as well; Vite (http://localhost:5173) forwards `/api` to the
+server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` environment variable, so the
+key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
 ## Test
 

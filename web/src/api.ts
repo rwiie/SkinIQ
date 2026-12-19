@@ -1,0 +1,60 @@
+import type { Answers, Location, Questionnaire, Result } from './types'
+
+async function fail(r: Response): Promise<never> {
+  let message = `The server answered ${r.status}.`
+  try {
+    const body = await r.json()
+    if (typeof body.detail === 'string') message = body.detail
+  } catch { /* not JSON */ }
+  throw new Error(message)
+}
+
+export async function getQuestions(): Promise<Questionnaire> {
+  const r = await fetch('/api/questions')
+  return r.ok ? r.json() : fail(r)
+}
+
+export async function checkPhoto(photo: Blob, source: 'camera' | 'upload'): Promise<{ ok: boolean; problems: string[] }> {
+  const form = new FormData()
+  form.append('photo', photo, 'photo.jpg')
+  form.append('source', source)
+  const r = await fetch('/api/photo-check', { method: 'POST', body: form })
+  return r.ok ? r.json() : fail(r)
+}
+
+export async function analyse(answers: Answers, photo: Blob | null, location: Location): Promise<Result> {
+  const form = new FormData()
+  form.append('answers', JSON.stringify(answers))
+  if (photo) form.append('photo', photo, 'photo.jpg')
+  if (location?.status === 'ok') {
+    form.append('lat', String(location.lat))
+    form.append('lon', String(location.lon))
+  } else if (location) {
+    form.append('location_status', location.status)
+  }
+  const r = await fetch('/api/analyse', { method: 'POST', body: form })
+  return r.ok ? r.json() : fail(r)
+}
+
+export const productPhotoUrl = (url: string) => `/api/product-photo?url=${encodeURIComponent(url)}`
+
+async function toBase64(blob: Blob): Promise<string> {
+  const data = await blob.arrayBuffer()
+  let s = ''
+  const bytes = new Uint8Array(data)
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+
+export async function downloadReport(result: Result, photo: Blob | null): Promise<void> {
+  const r = await fetch('/api/report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ result, photo_base64: photo ? await toBase64(photo) : null }),
+  })
+  if (!r.ok) await fail(r)
+  const url = URL.createObjectURL(await r.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'SkinIQ_report.pdf' })
+  a.click()
+  URL.revokeObjectURL(url)
+}

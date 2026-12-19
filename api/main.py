@@ -1,0 +1,252 @@
+"""FastAPI server for the SkinIQ React front end.
+
+Endpoints (all under /api):
+  GET  /questions       the questionnaire (sections A-D)
+  POST /photo-check     photo quality check (face found, sharp, well lit, framed)
+  POST /analyse         run skiniq.pipeline.analyse on answers + optional photo + location
+  GET  /product-photo   a routine product's photo, background removed (INKEEDecoder hosts only)
+  POST /report          the PDF report of a result
+
+The built React app in web/dist is served at / when present. Run with `fastapi dev` (see
+[tool.fastapi] in pyproject.toml). The OpenWeatherMap key stays on the server
+(OPENWEATHER_API_KEY env var); the browser never sees it.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+from dataclasses import replace
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Any
+from urllib.parse import urlparse
+
+import requests
+from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel
+
+from skiniq.environment import EnvironmentData, WeatherError, coordinates_label, fetch_weather_at
+from skiniq.pipeline import analyse, load_classifier
+from skiniq.product_images import SOURCE_NAME, tidy_photo
+from skiniq.questionnaire import QUESTIONS, SECTIONS
+from skiniq.recommender import default_index
+from skiniq.report import build_pdf
+
+MAX_PHOTO_BYTES = 15 * 1024 * 1024
+PHOTO_HOSTS = {"incidecoder-content.storage.googleapis.com", "inkeedecoder.com", "incidecoder.com"}
+DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+
+app = FastAPI(title="SkinIQ API", max_body_size=MAX_PHOTO_BYTES + 1024 * 1024)
+app.add_middleware(  # the Vite dev server (npm run dev) runs on another port
+    CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST"], allow_headers=["*"],
+)
+
+
+# ---- cached resources ------------------------------------------------------------------------
+
+_classifier: list = []
+
+
+def get_classifier():
+    """The skin-concern model, loaded once (None if it cannot be loaded; retried next time)."""
+    if not _classifier:
+        clf = load_classifier()
+        if clf is None:
+            return None
+        _classifier.append(clf)
+    return _classifier[0]
+
+
+def openweather_key() -> str | None:
+    return os.environ.get("OPENWEATHER_API_KEY") or None
+
+
+@lru_cache(maxsize=500)
+def _weather(lat: float, lon: float, place: str | None) -> EnvironmentData:
+    return fetch_weather_at(lat, lon, place, openweather_key())
+
+
+def weather_at(lat: float, lon: float, place: str | None = None) -> EnvironmentData:
+    """Cached on a ~100 m grid, but the exact position is reported (as in the Streamlit app)."""
+    w = _weather(round(lat, 3), round(lon, 3), place)
+    location = w.location if place or w.location != coordinates_label(round(lat, 3), round(lon, 3)) \
+        else coordinates_label(lat, lon)
+    return replace(w, latitude=round(lat, 5), longitude=round(lon, 5), location=location)
+
+
+@lru_cache(maxsize=512)
+def product_photo_bytes(url: str) -> bytes | None:
+    try:
+        r = requests.get(url, timeout=8)
+        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            return None
+        return tidy_photo(r.content)
+    except (requests.RequestException, ValueError):
+        return None
+
+
+def read_photo(data: bytes) -> Image.Image:
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "The photo is too large (15 MB at most).")
+    try:
+        return Image.open(io.BytesIO(data)).convert("RGB")
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(422, "That file is not an image we can read.")
+
+
+# ---- questionnaire ---------------------------------------------------------------------------
+
+class QuestionOut(BaseModel):
+    id: str
+    section: str
+    number: str
+    text: str
+    options: list[dict[str, str]]
+    multi: bool
+    help: str
+    other_id: str
+    shown_if: dict[str, str] | None = None
+
+
+class QuestionnaireOut(BaseModel):
+    sections: list[str]
+    questions: list[QuestionOut]
+
+
+@app.get("/api/questions")
+def questions() -> QuestionnaireOut:
+    return QuestionnaireOut(
+        sections=list(SECTIONS),
+        questions=[QuestionOut(id=q.id, section=q.section, number=q.number, text=q.text,
+                               options=[{"key": k, "label": v} for k, v in q.options.items()],
+                               multi=q.multi, help=q.help, other_id=q.other_id,
+                               shown_if={"gender": "female"} if q.id == "pregnant" else None)
+                   for q in QUESTIONS],
+    )
+
+
+def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:
+    """Validate answers against QUESTIONS and fill the defaults the Streamlit wizard uses."""
+    out: dict[str, Any] = {}
+    missing = []
+    for q in QUESTIONS:
+        v = raw.get(q.id)
+        if q.id == "pregnant" and raw.get("gender") != "female":
+            out[q.id] = "no"
+            continue
+        if q.multi:
+            v = [x for x in (v or []) if x in q.options]
+            if q.id in ("known_conditions", "avoid_ingredients"):
+                v = [x for x in v if x != "none"] or ["none"]
+            out[q.id] = v
+        else:
+            if v not in q.options:
+                missing.append(q.number or "the pregnancy question")
+            out[q.id] = v
+        if q.other_id:
+            out[q.other_id] = str(raw.get(q.other_id) or "").strip()[:200]
+    if missing:
+        raise HTTPException(422, f"Please answer question {', '.join(missing)}.")
+    return out
+
+
+# ---- photo check -----------------------------------------------------------------------------
+
+class PhotoCheckOut(BaseModel):
+    ok: bool
+    problems: list[str]
+
+
+@app.post("/api/photo-check")
+def photo_check(photo: Annotated[UploadFile, File()],
+                source: Annotated[str, Form(pattern="^(camera|upload)$")] = "upload") -> PhotoCheckOut:
+    from skiniq.vision.quality import check_photo
+
+    report = check_photo(read_photo(photo.file.read()), source=source)
+    return PhotoCheckOut(ok=report.ok, problems=report.problems)
+
+
+# ---- analysis --------------------------------------------------------------------------------
+
+@app.post("/api/analyse")
+def run_analysis(answers: Annotated[str, Form(description="JSON object of answers keyed by question id")],
+                 photo: Annotated[UploadFile | None, File()] = None,
+                 lat: Annotated[float | None, Form(ge=-90, le=90)] = None,
+                 lon: Annotated[float | None, Form(ge=-180, le=180)] = None,
+                 place: Annotated[str | None, Form(max_length=120)] = None,
+                 location_status: Annotated[str | None, Form(max_length=40)] = None) -> dict[str, Any]:
+    try:
+        raw = json.loads(answers)
+    except json.JSONDecodeError:
+        raise HTTPException(422, "answers must be JSON")
+    if not isinstance(raw, dict):
+        raise HTTPException(422, "answers must be a JSON object")
+    clean = clean_answers(raw)
+
+    environment, weather_error = None, None
+    if lat is not None and lon is not None:
+        try:
+            environment = weather_at(lat, lon, place or None)
+        except WeatherError as e:
+            weather_error = str(e)
+    elif location_status == "denied":
+        weather_error = "location access was not available"
+    else:
+        weather_error = "your location could not be detected"
+
+    image = read_photo(photo.file.read()) if photo is not None else None
+    default_index()
+    result = analyse(clean, image=image, environment=environment,
+                     classifier=get_classifier() if image is not None else None)
+    if weather_error:  # replace the pipeline's generic note with the specific reason
+        result["notes"] = [n for n in result["notes"] if not n.startswith("Weather data")]
+        result["notes"].insert(0, f"Weather unavailable ({weather_error}), so no weather adjustments were made.")
+    result["photo_source_name"] = SOURCE_NAME
+    return result
+
+
+@app.get("/api/product-photo")
+def product_photo(url: Annotated[str, Query(max_length=500)]) -> Response:
+    u = urlparse(url)
+    if u.scheme != "https" or u.hostname not in PHOTO_HOSTS:
+        raise HTTPException(400, "Only INKEEDecoder product photos can be loaded.")
+    data = product_photo_bytes(url)
+    if data is None:
+        raise HTTPException(404, "Photo unavailable.")
+    return Response(data, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
+
+
+class ReportIn(BaseModel):
+    result: dict[str, Any]
+    photo_base64: str | None = None
+
+
+@app.post("/api/report")
+def report(body: ReportIn) -> Response:
+    photo = base64.b64decode(body.photo_base64) if body.photo_base64 else None
+    steps = [s for part in ("morning", "evening") for s in body.result.get("routine", {}).get(part, [])]
+    photos = {}
+    for s in steps:
+        url = s.get("product", {}).get("image_url")
+        if url and (urlparse(url).hostname in PHOTO_HOSTS):
+            data = product_photo_bytes(url)
+            if data:
+                photos[s["product"]["product"]] = data
+    try:
+        pdf = build_pdf(body.result, photo, product_photos=photos)
+    except (KeyError, TypeError) as e:
+        raise HTTPException(422, f"Not a SkinIQ result ({e}).")
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="SkinIQ_report.pdf"'})
+
+
+# ---- built front end -------------------------------------------------------------------------
+
+if DIST.is_dir():
+    app.frontend("/", directory=str(DIST))

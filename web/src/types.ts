@@ -1,0 +1,37 @@
+export interface Option { key: string; label: string }
+export interface Question {
+  id: string; section: string; number: string; text: string; options: Option[]
+  multi: boolean; help: string; other_id: string; shown_if: Record<string, string> | null
+}
+export interface Questionnaire { sections: string[]; questions: Question[] }
+export type Answers = Record<string, string | string[] | undefined>
+
+export interface Product {
+  product: string; brand: string; name: string; category: string; step: string
+  score: number; match: number; rule_score: number; summary: string
+  key_ingredients: string[]; why: string[]; cautions: string[]
+  image_url?: string | null; image_source?: string | null
+}
+export interface RoutineStep {
+  step: string; label: string; frequency: string; product: Product
+  alternatives: { product: string; score: number }[]; notes: string[]
+}
+export interface Concern { concern: string; label: string; status: string; confidence?: number; text: string }
+export interface SkinAnalysis {
+  skin_type: string; skin_type_text: string; skin_type_reasons: string[]
+  concerns: Concern[]; no_concerns_text: string | null; sensitive: boolean
+  environment_text: string
+  location: { place: string; latitude: number | null; longitude: number | null; date_label?: string } | null
+  age_guidance: { label: string; common_concerns: string; skin_changes: string; care_focus: string } | null
+  photo_used: boolean
+}
+export interface Conflict { reason: string; advice: string; products: string[]; [k: string]: unknown }
+export interface Result {
+  skin_analysis: SkinAnalysis; advice: string[]
+  routine: { morning: RoutineStep[]; evening: RoutineStep[]; conflicts: Conflict[] }
+  notes: string[]; disclaimer: string; photo_source_name: string
+}
+export type Location =
+  | { status: 'ok'; lat: number; lon: number }
+  | { status: 'denied' | 'unavailable' }
+  | null

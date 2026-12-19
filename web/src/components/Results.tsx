@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import { downloadReport } from '../api'
+import type { Result } from '../types'
+import { RoutineCard } from './RoutineCard'
+import { Callout, Pill } from './ui'
+
+const concernTile: Record<string, string> = {
+  acne: 'bg-lilac', blackheads: 'bg-mist', hyperpigmentation: 'bg-sage',
+  redness: 'bg-lilac', pores: 'bg-mist', wrinkles: 'bg-sage',
+}
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
+  const a = result.skin_analysis
+  const [part, setPart] = useState<'morning' | 'evening'>('morning')
+  const [pdf, setPdf] = useState<'idle' | 'busy' | string>('idle')
+  const steps = result.routine[part]
+
+  async function getPdf() {
+    setPdf('busy')
+    try { await downloadReport(result, photo); setPdf('idle') } catch (e) { setPdf((e as Error).message) }
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+      <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
+        <div>
+          <p className="text-ink-soft">Your skin type</p>
+          <h1 id="type-h" className="mt-1 text-[clamp(3.4rem,9vw,6.5rem)] leading-[0.95] tracking-[-0.03em]">
+            {cap(a.skin_type)}
+          </h1>
+          {a.sensitive && <p className="mt-3 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
+        </div>
+        <div className="md:pt-6">
+          <p className="max-w-[60ch]">{a.skin_type_text}</p>
+          {a.skin_type_reasons.length > 0 && (
+            <ul className="mt-4 space-y-1 text-sm text-ink-soft">{a.skin_type_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          )}
+        </div>
+      </section>
+
+      {result.notes.length > 0 && (
+        <div className="mt-8 space-y-3">{result.notes.map((n) => <Callout key={n} tone="note">{n}</Callout>)}</div>
+      )}
+
+      <section aria-labelledby="concern-h" className="mt-12">
+        <h2 id="concern-h" className="text-[2rem]">Skin concerns</h2>
+        {a.concerns.length === 0
+          ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
+          : <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {a.concerns.map((c) => (
+                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-mist'} rounded-[24px] p-6`}>
+                  <p className="text-sm">{c.status === 'detected' ? 'Detected' : 'Possible'}</p>
+                  <h3 className="mt-1 text-[1.8rem] leading-tight">{cap(c.label)}</h3>
+                  <p className="mt-4 text-[0.95rem]">{c.text}</p>
+                </li>
+              ))}
+            </ul>}
+      </section>
+
+      <section className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="rounded-[24px] bg-ink p-7 text-paper">
+          <h2 className="text-[1.6rem]">Today's weather</h2>
+          {a.location?.date_label && <p className="mt-1 text-sm text-paper/70">{a.location.date_label}</p>}
+          <p className="mt-3 text-paper/85">{a.environment_text}</p>
+        </div>
+        {a.age_guidance && (
+          <div className="rounded-[24px] bg-card p-7">
+            <h2 className="text-[1.6rem]">{a.age_guidance.label}</h2>
+            <p className="mt-3 text-[0.95rem]">{a.age_guidance.care_focus}</p>
+            <p className="mt-2 text-sm text-ink-soft">{a.age_guidance.common_concerns}</p>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="advice-h" className="mt-12">
+        <h2 id="advice-h" className="text-[2rem]">Advice for you</h2>
+        <ol className="mt-4 max-w-[75ch] divide-y divide-line border-y border-line">
+          {result.advice.map((t, i) => (
+            <li key={t} className="flex gap-4 py-3">
+              <span className="tabular w-7 shrink-0 font-mono text-sm text-ink-soft">{String(i + 1).padStart(2, '0')}</span>
+              <span>{t}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="routine-h" className="mt-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="routine-h" className="text-[clamp(2.4rem,6vw,4rem)] leading-none">Your routine</h2>
+          <div role="tablist" aria-label="Routine" className="inline-flex rounded-full border border-ink/30 p-1">
+            {(['morning', 'evening'] as const).map((k) => (
+              <button key={k} role="tab" type="button" aria-selected={part === k} aria-controls="routine-panel"
+                onClick={() => setPart(k)}
+                className={`min-h-10 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-ink text-paper' : 'hover:bg-ink/5'}`}>
+                {k === 'morning' ? 'Morning' : 'Night'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-3 text-ink-soft">Use the steps in this order.</p>
+        <div id="routine-panel" role="tabpanel" className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((s, i) => (
+            <RoutineCard key={`${part}-${s.step}`} s={s} index={i} part={part} sourceName={result.photo_source_name} />
+          ))}
+        </div>
+      </section>
+
+      {result.routine.conflicts.length > 0 && (
+        <section aria-labelledby="conf-h" className="mt-12">
+          <h2 id="conf-h" className="text-[1.8rem]">Products to keep apart</h2>
+          <ul className="mt-4 space-y-3">
+            {result.routine.conflicts.map((c) => (
+              <li key={c.products.join('|')}>
+                <Callout tone="warn" title={c.reason}>{c.advice} ({c.products.join(' + ')})</Callout>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
+        <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
+        <Pill tone="line" onClick={onRestart}>Start a new analysis</Pill>
+        {pdf !== 'idle' && pdf !== 'busy' && <p role="alert" className="text-sm text-warn">The PDF could not be made: {pdf}</p>}
+      </div>
+      <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>
+    </main>
+  )
+}

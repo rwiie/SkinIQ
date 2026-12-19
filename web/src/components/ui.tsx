@@ -1,0 +1,36 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+
+type PillProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'ink' | 'line' | 'quiet' }
+
+export function Pill({ tone = 'ink', className = '', ...rest }: PillProps) {
+  const tones = {
+    ink: 'bg-ink text-paper hover:bg-ink/90 disabled:bg-ink/40',
+    line: 'border border-ink/70 text-ink hover:bg-ink hover:text-paper disabled:opacity-40',
+    quiet: 'text-ink-soft underline underline-offset-4 decoration-ink/30 hover:decoration-ink px-1!',
+  }
+  return (
+    <button
+      type="button"
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-medium transition-colors disabled:cursor-not-allowed ${tones[tone]} ${className}`}
+      {...rest}
+    />
+  )
+}
+
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`font-display font-normal tracking-[-0.035em] ${className}`}>
+      SkinIQ
+    </span>
+  )
+}
+
+export function Callout({ tone, title, children }: { tone: 'note' | 'warn'; title?: string; children: ReactNode }) {
+  const style = tone === 'warn' ? 'bg-clay text-warn' : 'bg-mist/70 text-ink'
+  return (
+    <div role={tone === 'warn' ? 'alert' : 'status'} className={`rounded-2xl px-5 py-4 text-[0.95rem] ${style}`}>
+      {title && <p className="mb-1 font-semibold">{title}</p>}
+      {children}
+    </div>
+  )
+}

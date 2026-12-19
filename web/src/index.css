@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #E8E6E1;     /* cool stone, the page */
+  --color-card: #F4F3F0;      /* raised surfaces */
+  --color-ink: #1E2A22;       /* moss black: text, hero panel, primary buttons */
+  --color-ink-soft: #4E5A52;  /* secondary text (7:1 on paper) */
+  --color-line: #CFCCC5;
+  --color-lilac: #D8D2E8;
+  --color-sage: #CDD8C6;
+  --color-mist: #CBD8E2;
+  --color-clay: #E6D3C4;      /* cautions only */
+  --color-warn: #7A3B1D;
+
+  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    font-feature-settings: "kern", "liga";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; letter-spacing: -0.01em; }
+  p, li { text-wrap: pretty; }
+  ::selection { background: var(--color-lilac); }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* The one orchestrated moment: the wordmark rises into place on first load. */
+@keyframes rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
+.wordmark-rise { animation: rise 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }

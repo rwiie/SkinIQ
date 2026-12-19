@@ -1,0 +1,113 @@
+import { useEffect, useRef, useState } from 'react'
+import { analyse } from '../api'
+import type { Answers, Location, Question, Questionnaire, Result } from '../types'
+import { PhotoStep, type PhotoState } from './PhotoStep'
+import { QuestionField } from './QuestionField'
+import { Callout, Pill } from './ui'
+
+// Steps mirror the Streamlit wizard: photo, then sections A, B and C & D.
+const STEPS = [
+  { title: 'Your photo', sections: [] as number[] },
+  { title: 'About you', sections: [0] },
+  { title: 'Your skin', sections: [1] },
+  { title: 'Goals and ingredients', sections: [2, 3] },
+]
+
+const shown = (q: Question, answers: Answers) =>
+  !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
+
+export function Wizard({ questionnaire, onDone, onExit }: {
+  questionnaire: Questionnaire; onDone: (r: Result, photo: Blob | null) => void; onExit: () => void
+}) {
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState<Answers>({})
+  const [photo, setPhoto] = useState<PhotoState>({ blob: null, status: 'empty', problems: [] })
+  const [skipPhoto, setSkipPhoto] = useState(false)
+  const [location, setLocation] = useState<Location>(null)
+  const [missing, setMissing] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => { headingRef.current?.focus(); window.scrollTo({ top: 0 }) }, [step])
+
+  const questions = (i: number) => questionnaire.questions.filter((q) =>
+    STEPS[i].sections.some((s) => q.section === questionnaire.sections[s]) && shown(q, answers))
+  const last = step === STEPS.length - 1
+
+  function change(id: string, value: string | string[]) {
+    setAnswers((a) => ({ ...a, [id]: value }))
+    setMissing((m) => m.filter((x) => x !== id))
+  }
+
+  async function next(skip = false) {
+    setError(null)
+    if (step === 0) {
+      if (skip) setSkipPhoto(true)
+      else if (photo.status !== 'ok') return setError('Add a photo that passes the check, or skip the photo to continue without one.')
+      else setSkipPhoto(false)
+      return setStep(1)
+    }
+    const gaps = questions(step).filter((q) => !q.multi && !answers[q.id]).map((q) => q.id)
+    setMissing(gaps)
+    if (gaps.length) {
+      document.getElementById(`q-${gaps[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    if (!last) return setStep(step + 1)
+    setBusy(true)
+    try {
+      const usePhoto = skipPhoto ? null : photo.blob
+      onDone(await analyse(answers, usePhoto, location), usePhoto)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+      <ol aria-label="Progress" className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
+        {STEPS.map((s, i) => (
+          <li key={s.title} aria-current={i === step ? 'step' : undefined}
+            className={`border-t-2 pt-2 text-xs sm:text-sm ${i <= step ? 'border-ink' : 'border-ink/20 text-ink-soft'}`}>
+            <span className="tabular font-mono">{String(i + 1).padStart(2, '0')}</span>
+            <span className="ml-2 hidden sm:inline">{s.title}</span>
+          </li>
+        ))}
+      </ol>
+
+      <h1 ref={headingRef} tabIndex={-1} className="mt-10 text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.03em] focus:outline-none">
+        {STEPS[step].title}
+      </h1>
+
+      <div className="mt-8">
+        {step === 0
+          ? <PhotoStep photo={photo} setPhoto={(p) => { setPhoto(p); setError(null) }} location={location} setLocation={setLocation} />
+          : <div className="max-w-3xl">
+              {questions(step).map((q) => (
+                <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
+                  <QuestionField q={q} answers={answers} onChange={change} invalid={missing.includes(q.id)} />
+                </div>
+              ))}
+            </div>}
+      </div>
+
+      {error && <div className="mt-6 max-w-3xl"><Callout tone="warn">{error}</Callout></div>}
+      {missing.length > 0 && (
+        <p role="alert" className="mt-6 text-sm font-semibold text-warn">
+          Answer the marked {missing.length === 1 ? 'question' : 'questions'} to continue.
+        </p>
+      )}
+
+      <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-6">
+        <Pill tone="line" onClick={() => (step === 0 ? onExit() : setStep(step - 1))} disabled={busy}>Back</Pill>
+        <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
+          {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
+        </Pill>
+        {step === 0 && <Pill tone="quiet" onClick={() => next(true)}>Skip the photo</Pill>}
+      </div>
+    </main>
+  )
+}
