@@ -92,7 +92,7 @@ def weather_at(lat: float, lon: float, place: str | None = None) -> EnvironmentD
     return replace(w, latitude=round(lat, 5), longitude=round(lon, 5), location=location)
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=256)   # tidied 600 px PNGs, a few hundred KB each
 def product_photo_bytes(url: str) -> bytes | None:
     try:
         r = requests.get(url, timeout=8)

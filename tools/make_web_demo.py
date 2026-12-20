@@ -10,7 +10,7 @@ the tidied product photos they show. The preview answers with the closest sample
 profiles.json: a list of {"id", "title", "answers", "environment"} (environment = EnvironmentData
 fields). Writes web/demo/samples.json, web/demo/showcase.json, web/demo/questions.json and web/demo/photos/*.png,
 plus web/demo/catalogue.json and web/demo/catalogue/sheet-N.webp for the products tab: the catalogue's
-~1,300 photos as small thumbnails, 100 to a sprite sheet, so the preview needs a few files, not thousands.
+~1,300 photos as thumbnails, 16 to a sprite sheet, so the preview needs a few files, not thousands.
 samples.json also holds the real skin-type result (type, text, reasons) for every combination of
 the skin-type questions (Q6-9), so the preview shows the viewer's own skin type and picks a sample
 with that type.
@@ -36,8 +36,9 @@ from skiniq.pipeline import analyse  # noqa: E402
 from skiniq.product_images import SOURCE_NAME  # noqa: E402
 
 OUT = ROOT / "web" / "demo"
-TILE = 200          # thumbnail size in px (cards show them at about 120-250 css px)
-SHEET = 10          # tiles per row and column of a sprite sheet
+TILE = 440          # thumbnail px: cards are up to ~230 css px, so ~460 px on high-density screens
+SHEET = 4           # tiles per row and column of a sprite sheet (16 a sheet, so a page of products
+                    # loads a few small sheets rather than huge ones)
 
 
 SKIN_KEYS = list(SKIN_TYPE_EVIDENCE)
@@ -116,7 +117,7 @@ def write_catalogue() -> None:
             continue
         if n % per == 0:
             if sheet:
-                sheet.save(folder / f"sheet-{n // per - 1}.webp", quality=80, method=6)
+                sheet.save(folder / f"sheet-{n // per - 1}.webp", quality=85, method=6)
             # On white, not transparent: browsers blend the colour of transparent pixels into the
             # edges when they scale a sprite, which drew dark fringes round the products
             sheet = Image.new("RGB", (TILE * SHEET, TILE * SHEET), "white")
@@ -126,7 +127,7 @@ def write_catalogue() -> None:
         r["sprite"] = [n // per, cell]
         n += 1
     if sheet:
-        sheet.save(folder / f"sheet-{(n - 1) // per}.webp", quality=80, method=6)
+        sheet.save(folder / f"sheet-{(n - 1) // per}.webp", quality=85, method=6)
     (OUT / "catalogue.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     print(len(rows), "products,", n, "thumbnails,", (n + per - 1) // per, "sheets")
 

@@ -35,7 +35,8 @@ def product_image(brand: str, name: str) -> dict[str, str] | None:
 
 # ---- tidy product photo: remove the plain background, trim, centre on a square ----------------
 
-PHOTO_SIZE = 320          # output square, px
+PHOTO_SIZE = 600          # output square, px: the catalogue photos are at most 600 px, and cards on
+                          # high-density screens draw about 460 px, so smaller output looked blurry
 PHOTO_FILL = 0.86         # product's longer side as a share of the square (even margins)
 _LIGHT = 232              # background pixels: every channel at least this bright...
 _CHROMA = 18              # ...and nearly grey (max - min channel)

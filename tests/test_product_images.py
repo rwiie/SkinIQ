@@ -105,12 +105,14 @@ def test_white_background_becomes_transparent_and_product_is_kept():
     out, a = _tidy(_bottle(body=(40, 120, 200)))
     assert out.mode == "RGBA" and out.size == (pi.PHOTO_SIZE, pi.PHOTO_SIZE)
     assert a[0, 0, 3] == 0 and a[-1, -1, 3] == 0          # corners: background removed
-    assert a[160, 160, 3] == 255                           # centre: product
+    c = pi.PHOTO_SIZE // 2
+    assert a[c, c, 3] == 255                               # centre: product
 
 
 def test_white_product_on_white_background_is_not_erased():
     _, a = _tidy(_bottle(body=(252, 252, 252)))
-    assert a[160, 160, 3] == 255  # the outline stops the background fill
+    c = pi.PHOTO_SIZE // 2
+    assert a[c, c, 3] == 255  # the outline stops the background fill
 
 
 def test_product_is_trimmed_and_centred_with_even_margins():

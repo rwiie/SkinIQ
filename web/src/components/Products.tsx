@@ -5,7 +5,7 @@ import { Bone } from './Skeleton'
 import { Pill } from './ui'
 
 const PAGE = 24
-const SHEET = 10   // tiles per row of a preview sprite sheet (tools/make_web_demo.py)
+const SHEET = 4    // tiles per row of a preview sprite sheet (tools/make_web_demo.py)
 const ALL = ''
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' })
