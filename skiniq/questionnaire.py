@@ -194,14 +194,6 @@ SKIN_TYPE_MEANING = {
                    "where it shines and extra hydration where it feels tight.",
 }
 
-# One line for each type, for the home page's skin-type bands
-SKIN_TYPE_SUMMARY = {
-    "oily": "Makes extra sebum, so it looks shiny and its pores look larger",
-    "dry": "Short on oil and moisture, so it feels tight and may flake",
-    "combination": "Oily in the T-zone, normal or dry everywhere else",
-    "normal": "Balanced, comfortable and even, neither oily nor tight",
-}
-
 
 def explain_skin_type(answers: dict, label: str) -> str:
     """Two or three sentences explaining the skin type from the user's answers (no question text)."""

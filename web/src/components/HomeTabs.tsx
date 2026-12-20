@@ -129,38 +129,26 @@ function About({ onStart }: { onStart: () => void }) {
   )
 }
 
-// Close-up skin bands, one per type, with the text centred on the skin. A warm shade behind the
-// text (about 5:1 for white on the typical pixel, with the text shadow for the bright specks)
-// fades out towards the edges, so the skin stays light around it.
-const SCRIM = 'radial-gradient(ellipse 60% 70% at 50% 50%, rgb(46 24 14 / 0.42), rgb(46 24 14 / 0.12))'
-const onSkin = { textShadow: '0 1px 14px rgb(46 24 14 / 0.55)' }
-
 function SkinTypes({ showcase, onStart }: { showcase: Showcase; onStart: () => void }) {
   return (
-    <section aria-labelledby="skin-types-title" className="text-center text-white">
+    <section aria-label="Skin types">
+      <p className="mx-auto mb-8 max-w-6xl px-4 text-ink-soft sm:px-8">
+        SkinIQ works out your skin type from how your skin feels during the day: how oily it gets, where, and whether it
+        feels tight or flaky.
+      </p>
       <ul>
-        {showcase.skin_types.map((t, i) => (
-          <li key={t.key} className="bg-cover bg-center" style={{ backgroundImage: `${SCRIM}, url(${backgrounds[t.key]})` }}>
-            <div className={`mx-auto flex max-w-3xl flex-col items-center justify-center px-5 ${i === 0 ? 'min-h-[25rem] py-14 sm:min-h-[30rem]' : 'min-h-[15rem] py-12 sm:min-h-[18rem]'}`}
-              style={onSkin}>
-              {i === 0 && (
-                <>
-                  <h2 id="skin-types-title" className="font-sans text-[clamp(2.6rem,7vw,4.6rem)] font-bold uppercase leading-none tracking-[0.02em]">
-                    Skin types
-                  </h2>
-                  <p className="mt-4 mb-14 max-w-[46ch] text-[1rem] text-white/90 sm:mb-16">
-                    SkinIQ works out yours from how your skin feels during the day: how oily it gets, where, and whether
-                    it feels tight or flaky.
-                  </p>
-                </>
-              )}
-              <h3 className="font-sans text-[clamp(2rem,5vw,3.2rem)] font-bold uppercase leading-none tracking-[0.03em]">{t.label}</h3>
-              <p className="mt-3 max-w-[34ch] text-[1.08rem] leading-snug sm:text-[1.2rem]">{t.summary}</p>
+        {showcase.skin_types.map((t) => (
+          <li key={t.key} className="bg-cover bg-center" style={{ backgroundImage: `url(${backgrounds[t.key]})` }}>
+            <div className="mx-auto grid min-h-[22rem] max-w-6xl items-center gap-6 px-4 py-14 sm:px-8 md:grid-cols-[1fr_1.1fr] md:gap-16">
+              <h3 className="font-display text-[clamp(3.2rem,9vw,7.5rem)] leading-[0.9] tracking-[-0.03em]">{t.label}</h3>
+              <p className="max-w-[44ch] rounded-[28px] border border-white/70 bg-white/65 p-7 text-[1.05rem] leading-relaxed backdrop-blur-md md:justify-self-end">
+                {t.text}
+              </p>
             </div>
           </li>
         ))}
       </ul>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-5 px-4 py-12 text-ink sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-4 py-12 sm:px-8">
         <p className="font-display text-[1.6rem]">Not sure which is yours?</p>
         <Pill onClick={onStart}>Find out with the analysis</Pill>
       </div>

@@ -15,17 +15,12 @@ from skiniq.recommender import FORMULATION_FUNCTIONS
 from skiniq.pipeline import EVENING, FREQUENCY, MORNING
 from skiniq.product_images import SOURCE_NAME, product_image
 from skiniq.products import ingredient_info, load_products
-from skiniq.questionnaire import SKIN_TYPE_MEANING, SKIN_TYPE_SUMMARY
-
-
-# Order of the home page's bands: from the oiliest to the most balanced
-SKIN_TYPE_ORDER = ("oily", "dry", "combination", "normal")
+from skiniq.questionnaire import SKIN_TYPE_MEANING
 
 
 def skin_types() -> list[dict]:
-    """Each skin type with a one-line summary and what it means for a routine."""
-    return [{"key": k, "label": k.capitalize(), "summary": SKIN_TYPE_SUMMARY[k], "text": SKIN_TYPE_MEANING[k]}
-            for k in SKIN_TYPE_ORDER]
+    """Each skin type with what it means for a routine."""
+    return [{"key": k, "label": k.capitalize(), "text": SKIN_TYPE_MEANING[k]} for k in SKIN_TYPES]
 
 
 def routine_steps(routine: str) -> list[dict]:

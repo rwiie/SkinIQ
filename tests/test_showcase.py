@@ -9,9 +9,8 @@ from skiniq.showcase import BASE_INGREDIENTS, CATEGORY_LABELS, catalogue, routin
 
 def test_every_skin_type_has_text():
     types = skin_types()
-    assert sorted(t["key"] for t in types) == sorted(SKIN_TYPES)
-    assert [t["key"] for t in types] == ["oily", "dry", "combination", "normal"]
-    assert all(t["text"] and t["label"] and t["summary"] for t in types)
+    assert [t["key"] for t in types] == list(SKIN_TYPES)
+    assert all(t["text"] and t["label"] for t in types)
 
 
 def test_every_step_has_a_purpose():
