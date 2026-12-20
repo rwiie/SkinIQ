@@ -46,11 +46,12 @@ AGE_ORDER = ("18_25", "26_35", "36_49", "50_plus")
 
 GOALS = tuple(QUESTIONS_BY_ID["goals"].options)
 AVOIDABLE = tuple(k for k in QUESTIONS_BY_ID["avoid_ingredients"].options if k not in ("none", "other"))
+PREFERABLE = tuple(k for k in QUESTIONS_BY_ID["prefer_ingredients"].options if k not in ("none", "other"))
 OTHER_CONDITION_FALLBACK = "another skin condition"  # "Other" ticked but nothing typed
 ENV_FLAGS = ("high_uv", "humid", "dry_air", "hot", "cold")
 
 REQUIRED_SINGLE = ("age_group", "gender", "pregnant", "sensitivity", "reacts_to_products", "breakouts")
-MULTI_SELECT = ("known_conditions", "goals", "avoid_ingredients")
+MULTI_SELECT = ("known_conditions", "goals", "prefer_ingredients", "avoid_ingredients")
 
 
 @dataclass(frozen=True)
@@ -108,7 +109,9 @@ class USCE:
     has_photo: bool
     gender: str = ""
     other_conditions: list[str] = field(default_factory=list)  # typed under "Other" (Q4)
-    avoid_custom: list[str] = field(default_factory=list)      # typed under "Other" (Q12), standardised names
+    avoid_custom: list[str] = field(default_factory=list)      # typed under "Other" (Q13), standardised names
+    prefer_ingredients: list[str] = field(default_factory=list)  # Q12 options (PREFERABLE)
+    prefer_custom: list[str] = field(default_factory=list)     # typed under "Other" (Q12), standardised names
     skin_type_text: str = ""                                   # 2-3 sentence explanation for the results
 
     @property
@@ -136,6 +139,7 @@ class USCE:
             "pregnant",
             "age",
             *(f"goal:{g}" for g in GOALS),
+            *(f"prefer:{a}" for a in PREFERABLE),
             *(f"avoid:{a}" for a in AVOIDABLE),
             "env:temperature",
             "env:humidity",
@@ -154,6 +158,7 @@ class USCE:
             float(self.pregnant),
             AGE_ORDER.index(self.age_group) / (len(AGE_ORDER) - 1),
             *(float(g in self.goals) for g in GOALS),
+            *(float(a in self.prefer_ingredients) for a in PREFERABLE),
             *(float(a in self.avoid_ingredients) for a in AVOIDABLE),
             _clip01(env.temperature_c / 40) if env else 0.0,
             env.humidity_pct / 100 if env else 0.0,
@@ -238,10 +243,8 @@ def build_usce(
     if "other" in answers["known_conditions"]:
         other_conditions = _split_free_text(answers.get("known_conditions_other")) or [OTHER_CONDITION_FALLBACK]
     medical = [k for k in answers["known_conditions"] if k in MEDICAL_CONDITIONS] + other_conditions
-    avoid_custom = []
-    if "other" in answers["avoid_ingredients"]:
-        names = (standardize(t) for t in _split_free_text(answers.get("avoid_other")))
-        avoid_custom = list(dict.fromkeys(n.title() if n.islower() else n for n in names))
+    avoid_custom = _typed_ingredients(answers, "avoid_ingredients", "avoid_other")
+    prefer_custom = _typed_ingredients(answers, "prefer_ingredients", "prefer_other")
     level = SENSITIVITY_LEVEL[answers["sensitivity"]]
     sensitivity = max(level / 3, REACTION_SCORE[answers["reacts_to_products"]])
     is_sensitive = level >= 2 or answers["reacts_to_products"] == "yes" or bool(medical)
@@ -264,6 +267,8 @@ def build_usce(
         gender=answers["gender"],
         other_conditions=other_conditions,
         avoid_custom=avoid_custom,
+        prefer_ingredients=[a for a in answers["prefer_ingredients"] if a != "other"],
+        prefer_custom=prefer_custom,
         skin_type_text=explain_skin_type(answers, skin_type),
     )
 
@@ -301,6 +306,14 @@ def _split_free_text(text: str | None) -> list[str]:
         return []
     parts = re.split(r"[,;/\n]+|\band\b|&", str(text))
     return [p.strip(" .") for p in parts if len(p.strip(" .")) >= 3][:10]
+
+
+def _typed_ingredients(answers: dict, qid: str, other_id: str) -> list[str]:
+    """Ingredients typed under "Other", standardised with the alias table (e.g. 'vitamin C' -> 'Ascorbic Acid')."""
+    if "other" not in answers[qid]:
+        return []
+    names = (standardize(t) for t in _split_free_text(answers.get(other_id)))
+    return list(dict.fromkeys(n.title() if n.islower() else n for n in names))
 
 
 def _validate_answers(answers: dict) -> dict:

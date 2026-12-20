@@ -12,7 +12,8 @@ from skiniq.age_guidance import age_guidance
 from skiniq.fusion import USCE
 from skiniq.product_images import product_image
 from skiniq.products import Product, ingredient_info
-from skiniq.recommender import FORMULATION_FUNCTIONS, Recommendation, query_terms
+from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
+from skiniq.rules.safety_medical import PREFER_LABELS
 
 CONCERN_LABELS = {
     "acne": "acne", "blackheads": "blackheads", "hyperpigmentation": "dark spots / hyperpigmentation",
@@ -48,6 +49,19 @@ STEP_PURPOSE = {
     "sunscreen": "Protects against UV rays, which cause sunburn, dark spots and early lines.",
     "sleeping_mask": "A final overnight layer that seals in moisture while you sleep.",
 }
+# Labels that differ by routine: the morning has only one cleanser
+ROUTINE_STEP_LABELS = {("morning", "cleanser"): "Cleanser"}
+
+# Steps added for one concern only, and explained by that concern alone (pipeline.analyse)
+STEP_FOCUS = {"eye_mask": "wrinkles"}  # eye masks only when wrinkles are detected
+FOCUS_TEXT = {"wrinkles": "eye patches hydrate and smooth the thin skin under the eyes, where fine lines show first"}
+
+
+def step_label(routine: str, step: str) -> str:
+    """'Cleanser' in the morning (the only cleanse), 'Second cleanser' at night (after the oil cleanser)."""
+    return ROUTINE_STEP_LABELS.get((routine, step), STEP_LABELS[step])
+
+
 DISCLAIMER = ("SkinIQ gives general skincare guidance, not a medical diagnosis. For persistent or severe "
               "skin problems, or before using new actives while pregnant, consult a dermatologist.")
 
@@ -127,6 +141,9 @@ def personalised_advice(usce: USCE) -> list[str]:
     if usce.other_conditions:
         tips.append("SkinIQ has no specific rules for " + ", ".join(usce.other_conditions)
                     + ", so gentle products were chosen. Check with a dermatologist before starting new actives.")
+    preferred = [PREFER_LABELS[p] for p in usce.prefer_ingredients] + usce.prefer_custom
+    if preferred:
+        tips.append("Products containing " + ", ".join(preferred) + " were ranked higher, as you asked.")
     if usce.avoid_custom:
         tips.append("Products containing " + ", ".join(usce.avoid_custom) + " were left out, as you asked.")
     detected = set(usce.detected_conditions)
@@ -143,13 +160,14 @@ def personalised_advice(usce: USCE) -> list[str]:
 
 # ---- products ------------------------------------------------------------------------------
 
-def key_ingredients(product: Product, usce: USCE, limit: int = 3) -> list[dict]:
+def key_ingredients(product: Product, usce: USCE, limit: int = 3, focus: str | None = None) -> list[dict]:
     """Active ingredients of this product that serve this user's needs, most relevant first.
 
     Relevance = sum of the user's query weights for the ingredient's functions and concerns,
-    scaled by list position (earlier = higher concentration), as in the ranking.
+    scaled by list position (earlier = higher concentration), as in the ranking. With `focus`
+    (a concern), only what addresses that concern counts.
     """
-    needs = query_terms(usce)
+    needs = {f"concern:{focus}": 1.0, **CONCERN_EXTRA.get(focus, {})} if focus else query_terms(usce)
     found, seen = [], set()
     for pos, ingredient in enumerate(product.ingredients):
         for row in ingredient_info(ingredient):
@@ -168,7 +186,8 @@ def key_ingredients(product: Product, usce: USCE, limit: int = 3) -> list[dict]:
 
 def explain_product(rec: Recommendation, usce: USCE) -> dict:
     """Section 4: why this product, with its key ingredients, rule reasons and cautions."""
-    keys = key_ingredients(rec.product, usce)
+    focus = STEP_FOCUS.get(rec.product.step)
+    keys = key_ingredients(rec.product, usce, focus=focus)
     reasons = []
     for k in keys:
         does = ", ".join(FUNCTION_LABELS.get(f, f.replace("_", " ")) for f in k["functions"])
@@ -185,13 +204,21 @@ def explain_product(rec: Recommendation, usce: USCE) -> dict:
         "score": rec.score,
         "match": rec.similarity,
         "rule_score": rec.rule_score,
-        "summary": _summary(keys, benefits),
+        "summary": _focus_summary(keys, focus) if focus else _summary(keys, benefits),
         "key_ingredients": reasons,
         "why": benefits,
         "cautions": rec.assessment.cautions,
         "image_url": photo.get("image_url"),   # INKEEDecoder product photo (None if not found)
         "image_source": photo.get("page_url"),
     }
+
+
+def _focus_summary(keys: list[dict], focus: str) -> str:
+    """Why a single-concern step (the eye mask) was added: that concern, never the others."""
+    helping = [k["ingredient"] for k in keys if focus in k["helps_with"]] or [k["ingredient"] for k in keys]
+    if helping:
+        return f"Chosen for your {_label(focus)}, mainly thanks to {', '.join(helping[:2])}."
+    return f"Added because {_label(focus)} were detected: {FOCUS_TEXT[focus]}."
 
 
 def _summary(keys: list[dict], benefits: list[str]) -> str:

@@ -159,7 +159,7 @@ def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:
             continue
         if q.multi:
             v = [x for x in (v or []) if x in q.options]
-            if q.id in ("known_conditions", "avoid_ingredients"):
+            if q.id in ("known_conditions", "prefer_ingredients", "avoid_ingredients"):
                 v = [x for x in v if x != "none"] or ["none"]
             out[q.id] = v
         else:

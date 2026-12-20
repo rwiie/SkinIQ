@@ -1,7 +1,9 @@
 """Safety & Medical Constraint KB (proposal Table 3.6.3).
 
 Hard exclusions for pregnancy, ingredients the user asked to avoid, and known medical
-skin conditions; cautions for sensitive skin.
+skin conditions; cautions for sensitive skin. The S2 rules follow questionnaire Section D
+(ingredient preferences & restrictions): avoided ingredients are excluded, preferred ones
+only raise a product's score, so a safety exclusion always wins over a preference.
 """
 
 from __future__ import annotations
@@ -10,7 +12,7 @@ from skiniq.rules.base import Action, Rule, ingredient_list
 
 KB = "safety_medical"
 
-# Questionnaire Q12 option -> ingredient group
+# Questionnaire Q13 option -> ingredient group
 AVOID_GROUPS = {
     "fragrance": "fragrance",
     "alcohol": "drying_alcohol",
@@ -23,6 +25,24 @@ AVOID_LABELS = {
     "fragrance": "fragrance", "alcohol": "drying alcohol", "essential_oils": "essential oils",
     "retinol": "retinoids", "salicylic_acid": "salicylic acid / BHA", "chemical_sunscreens": "chemical UV filters",
 }
+# Questionnaire Q12 option -> ingredient names (matched within each ingredient, after standardizing)
+PREFER_TERMS = {
+    "niacinamide": ("niacinamide",),
+    "hyaluronic_acid": ("hyaluron",),
+    "centella": ("centella", "madecassoside", "asiaticoside"),
+    "ceramides": ("ceramide",),
+    "vitamin_c": ("ascorbic acid", "ascorbyl", "ascorbate"),
+    "snail_mucin": ("snail secretion filtrate", "snail mucin"),
+    "green_tea": ("camellia sinensis leaf", "green tea"),
+    "panthenol": ("panthenol",),
+    "propolis": ("propolis",),
+}
+PREFER_LABELS = {
+    "niacinamide": "niacinamide", "hyaluronic_acid": "hyaluronic acid", "centella": "centella asiatica (cica)",
+    "ceramides": "ceramides", "vitamin_c": "vitamin C", "snail_mucin": "snail mucin", "green_tea": "green tea",
+    "panthenol": "panthenol", "propolis": "propolis",
+}
+PREFER_WEIGHT = 0.25  # per preferred ingredient found; adds 0.125 to the ranking score (RULE_SCORE_WEIGHT 0.5)
 ECZEMA_LIKE = ("eczema", "dermatitis", "seborrheic_dermatitis", "psoriasis")
 
 
@@ -35,9 +55,28 @@ def _avoid_rule(option: str) -> Rule:
         applies=lambda u, o=option: o in u.avoid_ingredients,
         matches=lambda p, u, g=group: p.has(g),
         action=Action.EXCLUDE,
-        source="User preference (questionnaire Q12)",
+        source="User preference (questionnaire Q13)",
         reason=lambda p, u, o=option, g=group: (
             f"Contains {AVOID_LABELS[o]} ({ingredient_list(p, g)}), which you asked to avoid"),
+    )
+
+
+def _found(p, terms) -> list[str]:
+    return list(dict.fromkeys(i for t in terms for i in p.containing(t)))
+
+
+def _prefer_rule(option: str) -> Rule:
+    terms = PREFER_TERMS[option]
+    return Rule(
+        id=f"S2_prefer_{option}",
+        kb=KB,
+        description=f"User prefers {PREFER_LABELS[option]} -> rank products containing it higher",
+        applies=lambda u, o=option: o in u.prefer_ingredients,
+        matches=lambda p, u, t=terms: bool(_found(p, t)),
+        action=Action.PREFER, weight=PREFER_WEIGHT,
+        source="User preference (questionnaire Q12)",
+        reason=lambda p, u, o=option, t=terms: (
+            f"Contains {', '.join(_found(p, t))}: you asked for {PREFER_LABELS[o]}"),
     )
 
 
@@ -72,13 +111,23 @@ RULES: list[Rule] = [
     *[_avoid_rule(o) for o in AVOID_GROUPS],
     Rule(
         "S2_avoid_custom", KB,
-        "User typed other ingredients to avoid (Q12 'Other') -> exclude products containing them",
+        "User typed other ingredients to avoid (Q13 'Other') -> exclude products containing them",
         applies=lambda u: bool(u.avoid_custom),
         matches=lambda p, u: any(p.containing(t) for t in u.avoid_custom),
         action=Action.EXCLUDE,
-        source="User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table",
+        source="User preference (questionnaire Q13, 'Other'); names standardized with the ingredient alias table",
         reason=lambda p, u: "Contains " + ", ".join(
             dict.fromkeys(i for t in u.avoid_custom for i in p.containing(t))) + ", which you asked to avoid",
+    ),
+    *[_prefer_rule(o) for o in PREFER_TERMS],
+    Rule(
+        "S2_prefer_custom", KB,
+        "User typed ingredients they prefer (Q12 'Other') -> rank products containing them higher",
+        applies=lambda u: bool(u.prefer_custom),
+        matches=lambda p, u: bool(_found(p, u.prefer_custom)),
+        action=Action.PREFER, weight=PREFER_WEIGHT,
+        source="User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table",
+        reason=lambda p, u: f"Contains {', '.join(_found(p, u.prefer_custom))}, which you asked for",
     ),
     Rule(
         "S3_medical_fragrance", KB,

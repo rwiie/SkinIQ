@@ -27,12 +27,13 @@ Open it at **http://localhost:8501**: the camera and location need a secure page
 | Analyse my skin | Step-by-step pages with **Back** (bottom left) and **Next** (bottom right): 1. Photo (upload or guided camera; a **Skip** button sits left of Next) and automatic location · 2. Section A · 3. Section B · 4. Sections C & D, then **Analyse my skin** · 5. **Your results** (one scrolling page) |
 | About | How SkinIQ works, data sources, limitations and disclaimer |
 
-The questions come from the updated questionnaire in `skiniq/questionnaire.py` (Q1–12, sections A–D).
+The questions come from the updated questionnaire in `skiniq/questionnaire.py` (Q1–13, sections A–D).
 Single-choice questions are required: "Next" lists any that are missing by number. Answers are kept when going
 Back (`persist_state="session"`). The pregnancy question appears under Q2 only when the answer is Female (it is an unnumbered follow-up, so known conditions is Q3). Choosing "Other" in Q3
-(known conditions) or Q12 (ingredients to avoid) shows a text box: a typed condition gets the same precautions as
-the listed medical conditions, and typed ingredients are standardised and excluded from the routine (rule
-`S2_avoid_custom`).
+(known conditions), Q12 (preferred ingredients) or Q13 (ingredients to avoid) shows a text box: a typed condition
+gets the same precautions as the listed medical conditions; typed ingredients are standardised, then products
+with a preferred one are ranked higher (rules `S2_prefer_*`, `S2_prefer_custom`) and products with an avoided one
+are excluded (rule `S2_avoid_custom`). Avoiding always wins over preferring.
 
 **Your results:** skin type explained in plain sentences (not the questions), skin concerns, skin care for your
 age group, your location with today's date, the weather boxes with their source, advice, the routine in Morning / Night /

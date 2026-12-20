@@ -71,6 +71,7 @@ def answers() -> dict:
         out["pregnant"] = "no"
     out["known_conditions"] = out["known_conditions"] or ["none"]
     out["goals"] = out["goals"] or []
+    out["prefer_ingredients"] = out["prefer_ingredients"] or ["none"]
     out["avoid_ingredients"] = out["avoid_ingredients"] or ["none"]
     return out
 

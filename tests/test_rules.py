@@ -144,6 +144,37 @@ def test_typed_other_ingredient_excludes_product(user, typed, ingredient):
     assert fired(u, product("Water", "Glycerin"), "S2_avoid_custom") is None
 
 
+@pytest.mark.parametrize("option, ingredient", [
+    ("niacinamide", "Niacinamide"), ("hyaluronic_acid", "Sodium Hyaluronate"), ("centella", "Madecassoside"),
+    ("ceramides", "Ceramide NP"), ("vitamin_c", "3-O-Ethyl Ascorbic Acid"), ("snail_mucin", "Snail Secretion Filtrate"),
+    ("green_tea", "Camellia Sinensis Leaf Extract"), ("panthenol", "Panthenol"), ("propolis", "Propolis Extract"),
+])
+def test_preferred_ingredient_ranks_product_higher(user, option, ingredient):
+    u = user(prefer_ingredients=[option])
+    f = fired(u, product("Water", ingredient), f"S2_prefer_{option}")
+    assert f.action is Action.PREFER and f.weight > 0 and ingredient in f.reason
+    assert fired(u, product("Water", "Glycerin"), f"S2_prefer_{option}") is None
+    assert fired(user(), product("Water", ingredient), f"S2_prefer_{option}") is None   # no preference given
+
+
+@pytest.mark.parametrize("typed, ingredient", [
+    ("bakuchiol", "Bakuchiol"),
+    ("Vitamin C", "Ascorbic Acid"),          # common name standardised with the alias table
+    ("mugwort, rice", "Artemisia Princeps Leaf Extract"),  # common names via the alias table
+])
+def test_typed_preferred_ingredient_ranks_product_higher(user, typed, ingredient):
+    u = user(prefer_ingredients=["other"], prefer_other=typed)
+    f = fired(u, product("Water", ingredient), "S2_prefer_custom")
+    assert f is not None and f.action is Action.PREFER and ingredient in f.reason
+    assert fired(u, product("Water", "Glycerin"), "S2_prefer_custom") is None
+
+
+def test_avoiding_still_wins_over_preferring(user):
+    u = user(prefer_ingredients=["other"], prefer_other="retinol", avoid_ingredients=["retinol"])
+    a = assess(product("Water", "Retinol"), u, ALL_RULES)
+    assert not a.eligible and any("asked for" in b for b in a.benefits)
+
+
 @pytest.mark.parametrize("typed", ["", None, "  ,  ", "ab"])
 def test_other_ticked_but_nothing_usable_typed_excludes_nothing(user, typed):
     u = user(avoid_ingredients=["other"], avoid_other=typed)

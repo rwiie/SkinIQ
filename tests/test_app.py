@@ -93,7 +93,7 @@ def test_each_section_is_its_own_step():
     keys = {w.key for w in [*at.segmented_control, *at.pills, *at.radio]}
     assert keys == {f"q_{k}" for k in SECTION_B}
     nxt(answer(at, SECTION_B))
-    assert {w.key for w in at.pills} == {"q_goals", "q_avoid_ingredients"}
+    assert {w.key for w in at.pills} == {"q_goals", "q_prefer_ingredients", "q_avoid_ingredients"}
     assert at.button(key="next").label == "Analyse my skin"
 
 

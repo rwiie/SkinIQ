@@ -31,7 +31,7 @@ some condition first. On 240 held-out test images it was ≥ 50% confident for 2
 of those were correct; below 50% the top prediction was right only half the time. Only
 confident predictions are therefore reported as detected.
 
-## Embedding (36 features, all scaled 0–1)
+## Embedding (45 features, all scaled 0–1)
 
 | Features | Count |
 |---|---:|
@@ -39,7 +39,8 @@ confident predictions are therefore reported as detected.
 | `concern:<condition>` (concern score) | 6 |
 | `sensitivity`, `pregnant`, `age` (age group 0–1) | 3 |
 | `goal:<goal>` (multi-hot) | 8 |
-| `avoid:<ingredient>` (multi-hot) | 6 |
+| `prefer:<ingredient>` (multi-hot, question 12) | 9 |
+| `avoid:<ingredient>` (multi-hot, question 13) | 6 |
 | `env:temperature` (/40 °C), `env:humidity` (/100), `env:uv_index` (/11) | 3 |
 | `env:high_uv / humid / dry_air / hot / cold`, `env:known` | 6 |
 

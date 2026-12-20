@@ -15,10 +15,12 @@ from skiniq.questionnaire import (
 
 def test_appendix_a_questions_present():
     numbers = [q.number for q in QUESTIONS]
-    assert numbers == ["1", "2", "", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]  # "" = pregnancy follow-up
+    assert numbers == ["1", "2", "", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"]  # "" = pregnancy follow-up
     assert QUESTIONS_BY_ID["pregnant"].number == "" and QUESTIONS_BY_ID["oil_location"].number == "8"
     assert len(QUESTIONS_BY_ID) == len(QUESTIONS)
-    assert [len([q for q in QUESTIONS if q.section == s]) for s in SECTIONS] == [5, 6, 1, 1]
+    assert [len([q for q in QUESTIONS if q.section == s]) for s in SECTIONS] == [5, 6, 1, 2]
+    assert QUESTIONS_BY_ID["prefer_ingredients"].number == "12" and QUESTIONS_BY_ID["avoid_ingredients"].number == "13"
+    assert "other" in QUESTIONS_BY_ID["prefer_ingredients"].options and QUESTIONS_BY_ID["prefer_ingredients"].other_id
     assert list(QUESTIONS_BY_ID["age_group"].options.values()) == ["18–25", "26–35", "36–49", "50 and above"]
     assert "other" in QUESTIONS_BY_ID["known_conditions"].options and QUESTIONS_BY_ID["known_conditions"].other_id
     assert "other" in QUESTIONS_BY_ID["avoid_ingredients"].options and QUESTIONS_BY_ID["avoid_ingredients"].other_id

@@ -21,7 +21,7 @@ type TabId = (typeof TABS)[number]['id']
 
 const inputs = [
   { tile: 'bg-bloom/75', title: 'Your answers',
-    text: 'Twelve short questions about how your skin behaves, your goals and the ingredients you avoid. They decide your skin type.' },
+    text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
   { tile: 'bg-seaglass/75', title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
   { tile: 'bg-fog/75', title: "Today's weather",
@@ -230,4 +230,4 @@ function Routine({ showcase }: { showcase: Showcase }) {
 }
 
 // Ring labels need to be short; the full name shows in the middle
-const short = (s: StepInfo) => ({ exfoliator: 'Exfoliator', treatment: 'Serum', cleanser: 'Cleanser', first_cleanser: 'Oil cleanser' } as Record<string, string>)[s.step] ?? s.label
+const short = (s: StepInfo) => ({ exfoliator: 'Exfoliator', treatment: 'Serum', first_cleanser: 'Oil cleanser' } as Record<string, string>)[s.step] ?? s.label

@@ -269,3 +269,40 @@ def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
     assert "eye_mask" not in steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35)))
     wrinkles = steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9)))
     assert wrinkles.index("sheet_mask") < wrinkles.index("eye_mask") < wrinkles.index("moisturizer")
+
+
+def test_cleanser_is_named_for_its_routine(answers, kl_afternoon):
+    r = analyse(answers(), environment=kl_afternoon)
+    label = {(part, s["step"]): s["label"] for part in ("morning", "evening") for s in r["routine"][part]}
+    assert label[("morning", "cleanser")] == "Cleanser"          # the only cleanse of the morning
+    assert label[("evening", "cleanser")] == "Second cleanser"   # after the oil cleanser at night
+
+
+def test_eye_mask_is_explained_by_wrinkles_only(answers, selfie, kl_afternoon):
+    r = analyse(answers(), image=selfie, environment=kl_afternoon,
+                classifier=FakeClassifier(acne=0.9, redness=0.8, wrinkles=0.9))
+    eye = [s for s in r["routine"]["evening"] if s["step"] == "eye_mask"]
+    assert len(eye) == 1
+    summary = eye[0]["product"]["summary"]
+    assert "wrinkles" in summary and "acne" not in summary and "redness" not in summary
+    from skiniq.pipeline import addresses_wrinkles
+    from skiniq.products import load_products
+    chosen = next(p for p in load_products() if p.title == eye[0]["product"]["product"])
+    assert addresses_wrinkles(chosen)   # an eye mask with an anti-wrinkle ingredient comes first
+
+
+def test_no_eye_mask_without_wrinkles(answers, selfie, kl_afternoon):
+    r = analyse(answers(), image=selfie, environment=kl_afternoon, classifier=FakeClassifier(acne=0.9))
+    assert "eye_mask" not in {s["step"] for s in r["routine"]["evening"]}
+
+
+def test_preferred_ingredient_moves_up_the_routine(answers, kl_afternoon):
+    def snail_steps(r):
+        from skiniq.products import load_products
+        by_title = {p.title: p for p in load_products()}
+        return sum(bool(by_title[s["product"]["product"]].containing("Snail Secretion Filtrate"))
+                   for part in ("morning", "evening") for s in r["routine"][part])
+    plain = analyse(answers(), environment=kl_afternoon)
+    typed = analyse(answers(prefer_ingredients=["other"], prefer_other="snail mucin"), environment=kl_afternoon)
+    assert snail_steps(typed) > snail_steps(plain)
+    assert any("ranked higher" in tip and "Snail Secretion Filtrate" in tip for tip in typed["advice"])

@@ -160,7 +160,7 @@ def test_multi_select_accepts_single_string(answers):
 def test_vector_matches_feature_names_and_is_scaled(answers, image, kl_afternoon):
     usce = build_usce(answers(avoid_ingredients=["fragrance"]), image(acne=0.9), kl_afternoon)
     vec = usce.vector()
-    assert len(vec) == len(USCE.feature_names()) == 36
+    assert len(vec) == len(USCE.feature_names()) == 45
     assert all(0 <= v <= 1 for v in vec)
     named = dict(zip(USCE.feature_names(), vec))
     assert named["concern:acne"] == pytest.approx(0.9)
@@ -252,7 +252,20 @@ def test_gender_is_required(answers):
 def test_other_is_not_part_of_the_fixed_avoid_features(answers):
     usce = build_usce(answers(avoid_ingredients=["fragrance", "other"], avoid_other="Niacinamide"))
     assert usce.avoid_ingredients == ["fragrance"] and usce.avoid_custom == ["Niacinamide"]
-    assert len(usce.vector()) == len(USCE.feature_names()) == 36
+    assert len(usce.vector()) == len(USCE.feature_names()) == 45
+
+
+def test_preferred_ingredients_are_read_and_typed_ones_standardized(answers):
+    usce = build_usce(answers(prefer_ingredients=["niacinamide", "other"], prefer_other="vitamin C, snail"))
+    assert usce.prefer_ingredients == ["niacinamide"]
+    assert usce.prefer_custom[0] == "Ascorbic Acid" and len(usce.prefer_custom) == 2
+    named = dict(zip(USCE.feature_names(), usce.vector()))
+    assert named["prefer:niacinamide"] == 1.0 and named["prefer:ceramides"] == 0.0
+
+
+def test_no_preference_is_empty(answers):
+    assert build_usce(answers(prefer_ingredients=["none"])).prefer_ingredients == []
+    assert build_usce(answers()).prefer_custom == []   # older answers without question 12
 
 
 def test_removed_condition_options_are_rejected(answers):

@@ -17,7 +17,7 @@ const skinTypes = (data as unknown as { skin_types: Record<string, SkinType> }).
 const WEIGHT: Record<string, number> = {
   tightness: 3, oiliness: 3, oil_location: 3, flakiness: 3, known_conditions: 4, gender: 3,
   pregnant: 50,   // never show pregnancy advice to someone who is not pregnant, or leave it out for someone who is
-  sensitivity: 2, reacts_to_products: 2, breakouts: 2, goals: 2, avoid_ingredients: 2,
+  sensitivity: 2, reacts_to_products: 2, breakouts: 2, goals: 2, prefer_ingredients: 2, avoid_ingredients: 2,
 }
 
 function similarity(a: Answers, b: Answers): number {

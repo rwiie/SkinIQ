@@ -10,7 +10,7 @@ import hashlib
 from functools import lru_cache
 
 from skiniq.config import SKIN_TYPES
-from skiniq.explain import STEP_LABELS, STEP_PURPOSE
+from skiniq.explain import STEP_PURPOSE, step_label
 from skiniq.pipeline import EVENING, FREQUENCY, MORNING
 from skiniq.product_images import product_image
 from skiniq.products import load_products
@@ -25,7 +25,7 @@ def skin_types() -> list[dict]:
 def routine_steps(routine: str) -> list[dict]:
     """The steps of the morning or evening routine, in order, with what each is for."""
     steps = {"morning": MORNING, "evening": EVENING}[routine]
-    return [{"step": s, "label": STEP_LABELS[s], "purpose": STEP_PURPOSE[s], "frequency": FREQUENCY[(routine, s)]}
+    return [{"step": s, "label": step_label(routine, s), "purpose": STEP_PURPOSE[s], "frequency": FREQUENCY[(routine, s)]}
             for s in steps]
 
 
@@ -49,7 +49,7 @@ def sample_products(per_step: int = 2, steps: tuple[str, ...] = MORNING) -> tupl
             if not image or p.brand in brands:
                 continue
             brands.add(p.brand)
-            out.append({"brand": p.brand, "name": p.name, "step": step, "step_label": STEP_LABELS[step],
+            out.append({"brand": p.brand, "name": p.name, "step": step, "step_label": step_label("morning", step),
                         "photo_url": image["image_url"], "page_url": image["page_url"]})
             picked += 1
     return tuple(out)

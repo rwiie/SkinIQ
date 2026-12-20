@@ -17,7 +17,7 @@ from PIL import Image
 
 from skiniq.vision.weights import SKIN_CONCERN_MODEL
 from skiniq.environment import EnvironmentData
-from skiniq.explain import DISCLAIMER, STEP_LABELS, explain_product, explain_skin_analysis, personalised_advice
+from skiniq.explain import DISCLAIMER, explain_product, explain_skin_analysis, personalised_advice, step_label
 from skiniq.fusion import USCE, ImageAnalysis, build_usce
 from skiniq.products import Product, exfoliation_strength
 from skiniq.recommender import Recommendation, rank_products
@@ -126,6 +126,14 @@ def build_routine(ranked: dict[str, list[Recommendation]], steps: tuple[str, ...
     return chosen, conflicts
 
 
+WRINKLE_FUNCTIONS = ("anti_aging", "collagen_support")
+
+
+def addresses_wrinkles(product: Product) -> bool:
+    """Has an ingredient that targets fine lines and wrinkles (ingredient_functions.csv)."""
+    return "wrinkles" in product.concerns or any(f in product.functions for f in WRINKLE_FUNCTIONS)
+
+
 def exfoliator_notes(product: Product, usce: USCE) -> list[str]:
     """How strong the exfoliator is, and not to use it daily on sensitive skin."""
     strength, why = exfoliation_strength(product)
@@ -146,7 +154,7 @@ def frequency(routine: str, step: str, usce: USCE) -> str:
 def _routine_json(steps: list[RoutineStep], usce: USCE, routine: str) -> list[dict]:
     return [{
         "step": s.step,
-        "label": STEP_LABELS[s.step],
+        "label": step_label(routine, s.step),
         "frequency": frequency(routine, s.step, usce),
         "product": explain_product(s.pick, usce),
         "alternatives": [{"product": a.product.title, "score": a.score} for a in s.alternatives],
@@ -180,6 +188,8 @@ def analyse(answers: dict, image: Image.Image | None = None, environment: Enviro
     if usce.is_sensitive:  # sensitive skin: gentle exfoliators first (stable sort keeps the ranking within each)
         ranked["exfoliator"] = sorted(ranked.get("exfoliator", []),
                                       key=lambda r: exfoliation_strength(r.product)[0] != "gentle")
+    # Eye masks are added for wrinkles only, so those that address wrinkles come first
+    ranked["eye_mask"] = sorted(ranked.get("eye_mask", []), key=lambda r: not addresses_wrinkles(r.product))
     morning, am_conflicts = build_routine(ranked, MORNING, "morning")
     evening_steps = EVENING if usce.concerns["wrinkles"].status == "detected" else \
         tuple(s for s in EVENING if s != "eye_mask")  # eye masks only when wrinkles are detected
