@@ -131,6 +131,12 @@ class QuestionnaireOut(BaseModel):
     questions: list[QuestionOut]
 
 
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    """For the host's health check (Render): the server is up and answering."""
+    return {"status": "ok"}
+
+
 @app.get("/api/questions")
 def questions() -> QuestionnaireOut:
     return QuestionnaireOut(

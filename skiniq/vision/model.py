@@ -95,9 +95,11 @@ class SkinClassifier:
     @classmethod
     def load(cls, path: str | Path, device: str | None = None) -> "SkinClassifier":
         dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        ckpt = torch.load(path, map_location=dev, weights_only=False)
+        # mmap + assign: the weights are read from the file in place rather than copied twice,
+        # which keeps the server inside a small (512 MB) memory limit
+        ckpt = torch.load(path, map_location=dev, weights_only=False, mmap=True)
         model = build_model(len(ckpt["labels"]), ckpt["model_name"], pretrained=False)
-        model.load_state_dict(ckpt["state_dict"])
+        model.load_state_dict(ckpt["state_dict"], assign=True)
         model.to(dev).eval()
         return cls(model=model, labels=ckpt["labels"], image_size=ckpt["image_size"], device=dev,
                    multilabel=bool(ckpt.get("multilabel", False)), thresholds=ckpt.get("thresholds"))
@@ -111,7 +113,8 @@ class SkinClassifier:
         """
         image = image.convert("RGB")
         views = [image, image.transpose(Image.FLIP_LEFT_RIGHT)] if self.tta else [image]
-        x = torch.stack([eval_transform(self.image_size)(v) for v in views]).to(self.device)
-        logits = self.model(x)
+        # One view at a time (same result as a batch in eval mode, about half the peak memory)
+        to_tensor = eval_transform(self.image_size)
+        logits = torch.cat([self.model(to_tensor(v).unsqueeze(0).to(self.device)) for v in views])
         probs = (logits.sigmoid() if self.multilabel else logits.softmax(dim=1)).mean(dim=0).tolist()
         return dict(sorted(zip(self.labels, probs), key=lambda kv: kv[1], reverse=True))

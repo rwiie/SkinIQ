@@ -1,0 +1,17 @@
+.git
+.claude
+.streamlit/secrets.toml
+.env
+**/__pycache__
+**/.pytest_cache
+.venv
+venv
+models/*
+data/raw/*
+!data/raw/products.csv
+data/processed*
+training
+web/node_modules
+web/dist
+web/dist-demo
+web/demo

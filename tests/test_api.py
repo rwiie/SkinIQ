@@ -152,6 +152,11 @@ def test_showcase_endpoint():
     assert body["products"] and body["routine"]["morning"]
 
 
+def test_health_endpoint():
+    r = client.get("/api/health")
+    assert r.status_code == 200 and r.json() == {"status": "ok"}
+
+
 def test_catalogue_endpoint():
     r = client.get("/api/catalogue")
     assert r.status_code == 200

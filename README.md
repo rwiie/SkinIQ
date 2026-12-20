@@ -111,6 +111,33 @@ python tools/make_web_demo.py path/to/profiles.json
 cd web && npm run build:demo
 ```
 
+## Put it online (Render)
+
+The repository deploys to [Render](https://render.com) as one Docker web service (`Dockerfile`,
+`render.yaml`): the image builds the React UI, installs the server's packages (`requirements-server.txt`,
+CPU-only PyTorch) and downloads the trained models, then runs the FastAPI server, which serves the UI too.
+
+One-time setup:
+
+1. Sign in to Render with GitHub and allow it to read this repository.
+2. In the Render dashboard choose **New > Blueprint**, pick this repository and the `main` branch. Render reads
+   `render.yaml` and creates the `skiniq` web service.
+3. When it asks for `OPENWEATHER_API_KEY`, paste the key there (it stays in Render, never in git). Without
+   it the app still works, with no weather step.
+4. Wait for the first build (about 10-15 minutes: PyTorch and the models are large). The site is then at
+   the `onrender.com` address Render shows.
+
+After that, every push to `main` (UI or server) rebuilds and redeploys automatically: the new version
+is live a few minutes after the push, once its build passes the health check (`/api/health`); until
+then the previous version stays up. On the free plan the service sleeps after a while without visitors
+and the first request after that takes about a minute.
+
+Memory: answers without a photo use about 140 MB, but once a photo has been analyzed the server holds
+the skin-concern model and the photo-check models and sits at about 500 MB (measured in the Docker image).
+Render's free plan has 512 MB, so photo analysis can run out of memory and restart the service. For a
+reliable demo with photos, change `plan:` in `render.yaml` (or the instance type in the dashboard) to one
+with at least 1 GB.
+
 ## Test
 
 ```bash
