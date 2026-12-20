@@ -1,9 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import combination from '../assets/skin-combination.jpg'
-import dry from '../assets/skin-dry.jpg'
-import normal from '../assets/skin-normal.jpg'
-import oily from '../assets/skin-oily.jpg'
+import skinTypesImage from '../assets/skin-types.jpg'
 import type { Showcase, StepInfo } from '../types'
 import { enter } from './motion'
 import { Bone } from './Skeleton'
@@ -11,7 +8,10 @@ import { StepIcon } from './StepIcon'
 import { Products } from './Products'
 import { Pill } from './ui'
 
-const backgrounds: Record<string, string> = { normal, oily, dry, combination }
+// The words in the image, for screen readers
+const SKIN_TYPES_ALT = 'Close-ups of four skin types. Oily: produces excess sebum, looks shiny and has enlarged pores. '
+  + 'Dry: lacks moisture, feels tight and may flake. Combination: oily in some areas (T-zone) and dry or normal in others. '
+  + 'Normal: well-balanced, comfortable and healthy-looking skin.'
 
 // short: the label on phones, where four full labels don't fit
 const TABS = [
@@ -80,7 +80,7 @@ export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onS
           initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={enter(0.38)}
           className="pt-10 sm:pt-14">
           {tab === 'about' && <About onStart={onStart} />}
-          {tab === 'types' && <Panel data={showcase}>{(s) => <SkinTypes showcase={s} onStart={onStart} />}</Panel>}
+          {tab === 'types' && <SkinTypes onStart={onStart} />}
           {tab === 'routine' && <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>}
           {tab === 'products' && <Panel data={showcase}>{(s) => <Products showcase={s} />}</Panel>}
         </motion.div>
@@ -129,26 +129,16 @@ function About({ onStart }: { onStart: () => void }) {
   )
 }
 
-function SkinTypes({ showcase, onStart }: { showcase: Showcase; onStart: () => void }) {
+function SkinTypes({ onStart }: { onStart: () => void }) {
   return (
-    <section aria-label="Skin types">
-      <p className="mx-auto mb-8 max-w-6xl px-4 text-ink-soft sm:px-8">
+    <section aria-label="Skin types" className="mx-auto max-w-6xl px-4 sm:px-8">
+      <p className="mb-8 text-ink-soft">
         SkinIQ works out your skin type from how your skin feels during the day: how oily it gets, where, and whether it
         feels tight or flaky.
       </p>
-      <ul>
-        {showcase.skin_types.map((t) => (
-          <li key={t.key} className="bg-cover bg-center" style={{ backgroundImage: `url(${backgrounds[t.key]})` }}>
-            <div className="mx-auto grid min-h-[22rem] max-w-6xl items-center gap-6 px-4 py-14 sm:px-8 md:grid-cols-[1fr_1.1fr] md:gap-16">
-              <h3 className="font-display text-[clamp(3.2rem,9vw,7.5rem)] leading-[0.9] tracking-[-0.03em]">{t.label}</h3>
-              <p className="max-w-[44ch] rounded-[28px] border border-white/70 bg-white/65 p-7 text-[1.05rem] leading-relaxed backdrop-blur-md md:justify-self-end">
-                {t.text}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-4 py-12 sm:px-8">
+      {/* Shown exactly as supplied: no crop, filter or rounding; never wider than its own 731 px */}
+      <img src={skinTypesImage} alt={SKIN_TYPES_ALT} width={731} height={813} className="mx-auto block h-auto w-full max-w-[731px]" />
+      <div className="flex flex-wrap items-center gap-5 py-12">
         <p className="font-display text-[1.6rem]">Not sure which is yours?</p>
         <Pill onClick={onStart}>Find out with the analysis</Pill>
       </div>
