@@ -2,18 +2,17 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { getShowcase } from '../api'
 import type { Showcase } from '../types'
-import { HomeTabs, type TabId } from './HomeTabs'
-import { ProductMarquee } from './Marquee'
+import { HomeSections, type SectionId } from './HomeSections'
 import { enter } from './motion'
 
-const NAV: { tab: TabId; label: string }[] = [
+const NAV: { tab: SectionId; label: string }[] = [
   { tab: 'about', label: 'About' },
   { tab: 'routine', label: 'Routines' },
   { tab: 'products', label: 'Products' },
 ]
 
 /** Full-screen opening: the serum-swatch photo, the navigation bar and the headline. */
-function Hero({ onNav }: { onNav: (t: TabId) => void }) {
+function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () => void }) {
   const reduce = useReducedMotion()
   const down = () => document.getElementById('home-content')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
   return (
@@ -38,6 +37,10 @@ function Hero({ onNav }: { onNav: (t: TabId) => void }) {
         <h1 id="hero-title" className="mx-auto mt-2 max-w-[18ch] font-sans text-[clamp(2.6rem,5.6vw,6.2rem)] font-normal leading-[1.05] tracking-[-0.02em] sm:max-w-none">
           Discover Your Skin. Define Your Glow.
         </h1>
+        <button type="button" onClick={onStart}
+          className="mt-8 min-h-13 rounded-full bg-deep px-9 text-base font-medium text-white shadow-[0_10px_30px_-12px_rgb(43_30_24/0.55)] transition-colors hover:bg-ink sm:mt-10 sm:min-h-14 sm:px-11 sm:text-lg">
+          Start the analysis
+        </button>
       </div>
 
       <motion.button type="button" onClick={down} aria-label="Scroll to learn about SkinIQ"
@@ -53,22 +56,16 @@ function Hero({ onNav }: { onNav: (t: TabId) => void }) {
 
 export function Home({ onStart }: { onStart: () => void }) {
   const [showcase, setShowcase] = useState<Showcase | null>(null)
-  const [tab, setTab] = useState<TabId>('about')
   const reduce = useReducedMotion()
-  // A link in the hero opens its tab and scrolls to it
-  const go = (t: TabId) => {
-    setTab(t)
-    requestAnimationFrame(() => document.getElementById('discover')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }))
-  }
+  // A link in the hero scrolls to its section
+  const go = (id: SectionId) => document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
   useEffect(() => { getShowcase().then(setShowcase).catch(() => setShowcase(null)) }, [])
 
   return (
     <>
-      <Hero onNav={go} />
+      <Hero onNav={go} onStart={onStart} />
       <div id="home-content" className="home-bg pb-20">
-        {showcase && showcase.products.length > 0 &&
-          <ProductMarquee products={showcase.products} label="Some of the products SkinIQ chooses from" />}
-        <HomeTabs showcase={showcase} onStart={onStart} tab={tab} setTab={setTab} />
+        <HomeSections showcase={showcase} onStart={onStart} />
         <p className="mx-auto mt-16 max-w-6xl px-4 text-sm text-ink-soft sm:px-8">
           SkinIQ gives general skincare guidance from a Final Year Project prototype. It is not a medical diagnosis. See a
           dermatologist for persistent or severe skin problems.

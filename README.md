@@ -89,8 +89,9 @@ For front-end work, run `npm run dev` in `web/` as well; Vite (http://localhost:
 server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` environment variable, so the
 key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
-The home page (a full-screen photo of serum and lotion swatches with a navigation bar for About, Routines and
-Products, a band of catalogue products, and tabs for About SkinIQ, Skincare Routine and Skincare Products) reads
+The home page is one scrolling page: a full-screen photo of serum and lotion swatches with links to About, Routines
+and Products, then those three sections in that order (the products section opens with a band of catalogue
+photos). It reads
 its content from `GET /api/showcase` and `GET /api/catalogue` (`skiniq/showcase.py`), so it uses the same routine
 steps and product photos as the results. The Skincare Products tab lists the whole catalogue (1,676 products) with
 filters for category, brand and a name or ingredient search. The UI's colors (peach, cream, honey, rose and a warm

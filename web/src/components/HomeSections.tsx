@@ -1,19 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Showcase, StepInfo } from '../types'
 import { enter } from './motion'
 import { Bone } from './Skeleton'
 import { StepIcon } from './StepIcon'
+import { ProductMarquee } from './Marquee'
 import { Products } from './Products'
 import { Pill } from './ui'
 
-// short: the label on phones, where the full labels don't fit
-const TABS = [
-  { id: 'about', label: 'About SkinIQ', short: 'About' },
-  { id: 'routine', label: 'Skincare Routine', short: 'Routine' },
-  { id: 'products', label: 'Skincare Products', short: 'Products' },
-] as const
-export type TabId = (typeof TABS)[number]['id']
+export type SectionId = 'about' | 'routine' | 'products'
 
 const inputs = [
   { tile: 'bg-rose/75', title: 'Your answers',
@@ -24,62 +19,24 @@ const inputs = [
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
 ]
 
-/** The sticky segmented bar and its three panels: About SkinIQ, Skincare Routine, Skincare Products.
- *  The hero's navigation bar picks a tab too, so the chosen tab lives in Home. */
-export function HomeTabs({ showcase, onStart, tab, setTab }: {
-  showcase: Showcase | null; onStart: () => void; tab: TabId; setTab: (t: TabId) => void
-}) {
-  const top = useRef<HTMLDivElement>(null)
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const base = useId()
-
-  const choose = (id: TabId) => {
-    setTab(id)
-    // Bring the start of the new panel into view if the reader had scrolled past it
-    const el = top.current
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-  const onKey = (e: KeyboardEvent) => {
-    const i = TABS.findIndex((t) => t.id === tab)
-    const next = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length
-      : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1
-    if (next < 0) return
-    e.preventDefault()
-    choose(TABS[next].id)
-    refs.current[TABS[next].id]?.focus()
-  }
-
+/** The home page below the hero, one section after another: About SkinIQ, Skincare Routine, Skincare Products.
+ *  The hero's links scroll to the section ids. */
+export function HomeSections({ showcase, onStart }: { showcase: Showcase | null; onStart: () => void }) {
   return (
-    <div ref={top} id="discover" className="scroll-mt-0">
-      <div className="sticky top-3 z-30 px-3 sm:top-5">
-        <div role="tablist" aria-label="Learn about SkinIQ" onKeyDown={onKey}
-          className="mx-auto grid max-w-3xl grid-cols-3 rounded-full border border-white/80 bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(43_30_24/0.35)] backdrop-blur-md">
-          {TABS.map((t) => (
-            <button key={t.id} ref={(el) => { refs.current[t.id] = el }} type="button" role="tab" id={`${base}-${t.id}`}
-              aria-selected={tab === t.id} aria-controls={`${base}-${t.id}-panel`} tabIndex={tab === t.id ? 0 : -1}
-              onClick={() => choose(t.id)}
-              className={`relative min-h-11 rounded-full px-1.5 text-[0.82rem] leading-tight font-medium transition-colors sm:text-[0.98rem] ${tab === t.id ? 'text-white' : 'text-ink hover:text-deep'}`}>
-              {tab === t.id && (
-                <motion.span layoutId={`${base}-pill`} className="absolute inset-0 rounded-full bg-ink"
-                  transition={{ type: 'spring', stiffness: 480, damping: 38 }} />
-              )}
-              <span className="relative sm:hidden">{t.short}</span>
-              <span className="relative hidden sm:inline">{t.label}</span>
-            </button>
-          ))}
-        </div>
+    <>
+      <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About onStart={onStart} /></div>
+      <div id="routine" className="scroll-mt-6 pt-24 sm:pt-32">
+        <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
-
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} role="tabpanel" id={`${base}-${tab}-panel`} aria-labelledby={`${base}-${tab}`} tabIndex={-1}
-          initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={enter(0.38)}
-          className="pt-10 sm:pt-14">
-          {tab === 'about' && <About onStart={onStart} />}
-          {tab === 'routine' && <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>}
-          {tab === 'products' && <Panel data={showcase}>{(s) => <Products showcase={s} />}</Panel>}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+      <div id="products" className="scroll-mt-6 pt-24 sm:pt-32">
+        <Panel data={showcase}>{(s) => (
+          <>
+            {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products SkinIQ chooses from" />}
+            <Products showcase={s} />
+          </>
+        )}</Panel>
+      </div>
+    </>
   )
 }
 

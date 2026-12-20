@@ -1,4 +1,5 @@
-import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
+import { useInView } from 'motion/react'
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DEMO, getCatalogue, productPhotoUrl } from '../api'
 import type { CatalogueProduct, Showcase } from '../types'
 import { Bone } from './Skeleton'
@@ -21,12 +22,16 @@ export function Products({ showcase }: { showcase: Showcase }) {
   const [shown, setShown] = useState(PAGE)
   const search = useDeferredValue(query.trim().toLowerCase())
   const id = useId()
+  const box = useRef<HTMLElement>(null)
+  // The full list is large: fetch it only when the section is about a screen away
+  const near = useInView(box, { once: true, margin: '0px 0px 900px 0px' })
 
   useEffect(() => {
+    if (!near) return
     let live = true
     getCatalogue().then((c) => live && setItems(c), () => live && setFailed(true))
     return () => { live = false }
-  }, [])
+  }, [near])
 
   // Counts follow the other filters, so each choice says how many products it would show
   const { list, brands, categoryCounts, total } = useMemo(() => {
@@ -57,7 +62,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
   const brandTotal = new Set(items?.map((p) => p.brand)).size
 
   return (
-    <section aria-label="Skincare products" className="mx-auto max-w-6xl px-4 sm:px-8">
+    <section ref={box} aria-label="Skincare products" className="mx-auto max-w-6xl px-4 sm:px-8">
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-16">
         <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products SkinIQ chooses from</h2>
         <p className="max-w-[50ch] text-ink-soft">
