@@ -81,7 +81,7 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
               <Pill tone="quiet" className="mt-2" onClick={() => setMode('upload')}>Upload a photo instead</Pill>
             </div>
           : <div className="mt-6 grid gap-5 sm:grid-cols-[180px_1fr] sm:items-start">
-              <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-[22px] bg-seaglass">
+              <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-[22px] bg-cream">
                 {preview
                   ? <img src={preview} alt="Your selected photo" className="h-full w-full object-cover" />
                   : <svg viewBox="0 0 120 160" className="w-2/3 text-ink/35" aria-hidden="true">
@@ -106,7 +106,7 @@ export function PhotoStep({ photo, setPhoto, location, setLocation }: {
             </div>}
       </section>
 
-      <section aria-labelledby="loc-h" className="flex flex-col rounded-[28px] bg-fog p-6 sm:p-8">
+      <section aria-labelledby="loc-h" className="flex flex-col rounded-[28px] bg-honey p-6 sm:p-8">
         <h2 id="loc-h" className="text-[1.9rem]">Today's weather</h2>
         <p className="mt-2 max-w-[44ch]">
           Share your location to adjust the routine for today's UV index, humidity and temperature. Only the weather

@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  /* Glaucous palette: hazy grayish-blue, like the foggy bloom on plums and grapes. */
-  --color-glaucous: #668DC6;  /* main color: hero band, weather card, skin-type card (ink text, or white at 24px+) */
-  --color-deep: #36578C;      /* primary buttons and selected answers (white text, 7.2:1) */
-  --color-paper: #E7ECF3;     /* foggy page */
-  --color-card: #F5F7FA;      /* raised surfaces */
-  --color-ink: #17233A;       /* text (13:1 on paper) */
-  --color-ink-soft: #46546B;  /* secondary text (6.4:1 on paper) */
-  --color-line: #C6D0DE;
-  --color-bloom: #D6D0EA;     /* plum bloom */
-  --color-seaglass: #CDE0E0;  /* sea glass */
-  --color-fog: #C4D4EC;       /* glaucous fog */
-  --color-clay: #F1DCCF;      /* cautions only */
+  /* Serum palette, taken from the hero photo: peach surface, cream lotion, honey serum, rose gel. */
+  --color-peach: #EBC3AB;     /* main color: weather card, highlights (ink text; ink-soft 4.5:1) */
+  --color-deep: #8A4B35;      /* primary buttons and selected answers: warm cocoa (white text, 6.7:1) */
+  --color-paper: #F7EEE8;     /* page */
+  --color-card: #FDF9F6;      /* raised surfaces */
+  --color-ink: #2B1E18;       /* text (14:1 on paper) */
+  --color-ink-soft: #6A5045;  /* secondary text (6.4:1 on paper) */
+  --color-line: #E6D3C7;
+  --color-rose: #F2D3CE;      /* rose gel */
+  --color-cream: #F4EBDD;     /* cream lotion */
+  --color-honey: #EFD9B9;     /* honey serum */
+  --color-clay: #F6D2C2;      /* cautions only */
   --color-warn: #8A3A1C;
 
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
@@ -22,8 +22,8 @@
 
 @layer base {
   html { background: var(--color-paper); color: var(--color-ink); }
-  /* The page sits on a pale wash of the same water light. A fixed layer, since phones ignore background-attachment: fixed. */
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./assets/water-pale.jpg") center / cover; }
+  /* The page sits on a pale, blurred wash of the hero photo. A fixed layer, since phones ignore background-attachment: fixed. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("./assets/hero-pale.jpg") center / cover; }
   body {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -34,7 +34,7 @@
   }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; letter-spacing: -0.01em; }
   p, li { text-wrap: pretty; }
-  ::selection { background: var(--color-lilac); }
+  ::selection { background: var(--color-rose); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
@@ -44,7 +44,7 @@
 }
 
 
-/* The one orchestrated moment: the wordmark rises into place on first load. */
+/* The one orchestrated moment: the hero headline rises into place on first load. */
 @keyframes rise { from { transform: translateY(0.35em); opacity: 0; } to { transform: none; opacity: 1; } }
 .wordmark-rise { animation: rise 900ms cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 
@@ -54,18 +54,18 @@
 .face-camera video { transform: scaleX(-1); }
 .face-camera [hidden] { display: none; }
 .face-camera .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.face-camera .shade { fill: rgb(23 35 58 / 0.5); }
+.face-camera .shade { fill: rgb(43 30 24 / 0.5); }
 .face-camera .outline { outline: none; fill: none; stroke: var(--color-paper); stroke-opacity: 0.8; stroke-width: 4; stroke-dasharray: 12 9; transition: stroke 0.2s; }
 .face-camera .cam.red .outline { stroke: #E0614A; stroke-opacity: 1; stroke-dasharray: none; }
 .face-camera .cam.green .outline { stroke: #9FE0B4; stroke-opacity: 1; stroke-dasharray: none; }
 .face-camera .cam.captured .guide { display: none; }
 .face-camera .status { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 0.55rem 1rem; border-radius: 999px;
-  text-align: center; font-size: 0.92rem; line-height: 1.35; color: var(--color-paper); background: rgb(23 35 58 / 0.78); }
+  text-align: center; font-size: 0.92rem; line-height: 1.35; color: var(--color-paper); background: rgb(43 30 24 / 0.78); }
 .face-camera .cam.red .status { background: rgb(122 40 22 / 0.88); }
 .face-camera .cam.green .status { background: rgb(36 92 56 / 0.9); }
 .face-camera .controls { display: flex; gap: 0.6rem; margin-top: 1rem; }
 .face-camera button { min-height: 2.75rem; padding: 0 1.5rem; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer;
-  border: 1px solid rgb(23 35 58 / 0.7); background: transparent; color: var(--color-ink); }
+  border: 1px solid rgb(43 30 24 / 0.7); background: transparent; color: var(--color-ink); }
 .face-camera button.shoot:not(:disabled) { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
 .face-camera button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (max-width: 480px) {
@@ -73,18 +73,13 @@
 }
 
 /* Skeleton screens: a slow, low-contrast sweep. */
-.skeleton { background: linear-gradient(100deg, rgb(23 35 58 / 0.07) 30%, rgb(23 35 58 / 0.12) 50%, rgb(23 35 58 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
+.skeleton { background: linear-gradient(100deg, rgb(43 30 24 / 0.07) 30%, rgb(43 30 24 / 0.12) 50%, rgb(43 30 24 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Home hero (water texture: tools/water/water.html): the haze runs from pale fog (top left) to deep glaucous (bottom right), with the water light on top. */
-.hero-bg {
-  background-color: var(--color-glaucous);
-  background-image: url("./assets/water.jpg"), linear-gradient(135deg, #EEF1F6 0%, #C3D1E5 26%, #8DA9D5 56%, #5C80BC 82%, #4A6EAA 100%);
-  background-size: cover, cover; background-position: center;
-  background-blend-mode: soft-light, normal;
-}
-/* Below the hero the haze settles into the page's pale water. */
-.home-bg { background-image: linear-gradient(180deg, rgb(140 168 212 / 0.55), rgb(231 236 243 / 0) 38rem); }
+/* Home hero: the serum-swatch photo, full screen. */
+.hero-bg { background: var(--color-peach) url("./assets/hero.jpg") center / cover no-repeat; }
+/* Below the hero the peach settles into the page. */
+.home-bg { background-image: linear-gradient(180deg, rgb(235 195 171 / 0.55), rgb(247 238 232 / 0) 38rem); }
 
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 .scroll-hint { animation: nudge 2.2s ease-in-out infinite; }

@@ -2,35 +2,49 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { getShowcase } from '../api'
 import type { Showcase } from '../types'
-import { HomeTabs } from './HomeTabs'
+import { HomeTabs, type TabId } from './HomeTabs'
 import { ProductMarquee } from './Marquee'
 import { enter } from './motion'
-import { PouringBottle } from './PouringBottle'
-import { Wordmark } from './ui'
 
-/** Full-screen opening: the SkinIQ bottle pours its essence across the wordmark. */
-function Hero({ onStart }: { onStart: () => void }) {
+const NAV: { tab: TabId; label: string }[] = [
+  { tab: 'about', label: 'About' },
+  { tab: 'routine', label: 'Routines' },
+  { tab: 'products', label: 'Products' },
+]
+
+/** Full-screen opening: the serum-swatch photo, the navigation bar and the headline. */
+function Hero({ onNav }: { onNav: (t: TabId) => void }) {
   const reduce = useReducedMotion()
   const down = () => document.getElementById('home-content')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
   return (
-    <section className="hero-bg relative h-svh min-h-[34rem] overflow-hidden" aria-labelledby="hero-title">
-      <h1 id="hero-title"
-        className="wordmark-rise absolute inset-x-0 top-[24%] -translate-y-1/2 sm:top-[47%] text-center text-[clamp(5.5rem,24vw,22rem)] leading-none text-ink">
-        <Wordmark />
-      </h1>
-      <PouringBottle />
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-4 py-5 sm:px-8 sm:py-7">
-        <span className="text-[0.95rem] sm:text-lg">Personalized Korean skincare</span>
-        <button type="button" onClick={onStart}
-          className="min-h-12 shrink-0 rounded-full border border-white/70 bg-white/35 px-6 text-[0.95rem] font-medium shadow-[0_8px_30px_-10px_rgb(23_35_58/0.45)] backdrop-blur-md transition-colors hover:bg-white/70 sm:min-h-14 sm:px-9 sm:text-base">
-          Start the analysis
-        </button>
+    <section className="hero-bg relative h-svh min-h-[34rem] overflow-hidden text-ink" aria-labelledby="hero-title">
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-5 sm:px-[6vw] sm:py-9">
+        <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}
+          className="text-[0.95rem] font-medium tracking-[0.02em] sm:text-[1.35rem]">SKINIQ</a>
+        <nav aria-label="Home" className="sm:absolute sm:left-1/2 sm:-translate-x-1/2">
+          <ul className="flex items-center text-[0.8rem] tracking-[0.03em] sm:text-[1.35rem]">
+            {NAV.map((n) => (
+              <li key={n.tab} className="flex items-center before:content-['|'] before:px-1.5 before:font-light sm:before:px-5 last:after:content-['|'] last:after:px-1.5 last:after:font-light sm:last:after:px-5">
+                <button type="button" onClick={() => onNav(n.tab)}
+                  className="min-h-11 uppercase underline-offset-[6px] decoration-1 hover:underline">{n.label}</button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
+
+      <div className="wordmark-rise absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center">
+        <p className="font-display text-[clamp(1.35rem,2.4vw,2.6rem)] tracking-[-0.01em]">Personalized Korean Skincare</p>
+        <h1 id="hero-title" className="mx-auto mt-2 max-w-[18ch] font-sans text-[clamp(2.6rem,5.6vw,6.2rem)] font-normal leading-[1.05] tracking-[-0.02em] sm:max-w-none">
+          Discover Your Skin. Define Your Glow.
+        </h1>
+      </div>
+
       <motion.button type="button" onClick={down} aria-label="Scroll to learn about SkinIQ"
-        initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={enter(0.5, 1.8)}
-        className="absolute bottom-4 left-1/2 z-10 grid h-12 w-12 -translate-x-1/2 place-items-center rounded-full text-ink hover:bg-white/40">
-        <svg viewBox="0 0 24 24" className="scroll-hint h-7 w-7" aria-hidden="true">
-          <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={enter(0.5, 1.2)}
+        className="absolute bottom-3 left-1/2 z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full text-ink hover:bg-white/30">
+        <svg viewBox="0 0 48 24" className="scroll-hint h-6 w-12" aria-hidden="true">
+          <path d="M3 4 24 20 45 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </motion.button>
     </section>
@@ -39,15 +53,22 @@ function Hero({ onStart }: { onStart: () => void }) {
 
 export function Home({ onStart }: { onStart: () => void }) {
   const [showcase, setShowcase] = useState<Showcase | null>(null)
+  const [tab, setTab] = useState<TabId>('about')
+  const reduce = useReducedMotion()
+  // A link in the hero opens its tab and scrolls to it
+  const go = (t: TabId) => {
+    setTab(t)
+    requestAnimationFrame(() => document.getElementById('discover')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }))
+  }
   useEffect(() => { getShowcase().then(setShowcase).catch(() => setShowcase(null)) }, [])
 
   return (
     <>
-      <Hero onStart={onStart} />
+      <Hero onNav={go} />
       <div id="home-content" className="home-bg pb-20">
         {showcase && showcase.products.length > 0 &&
           <ProductMarquee products={showcase.products} label="Some of the products SkinIQ chooses from" />}
-        <HomeTabs showcase={showcase} onStart={onStart} />
+        <HomeTabs showcase={showcase} onStart={onStart} tab={tab} setTab={setTab} />
         <p className="mx-auto mt-16 max-w-6xl px-4 text-sm text-ink-soft sm:px-8">
           SkinIQ gives general skincare guidance from a Final Year Project prototype. It is not a medical diagnosis. See a
           dermatologist for persistent or severe skin problems.

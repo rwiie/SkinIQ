@@ -7,7 +7,7 @@ import { enter } from './motion'
 import { ZoomImage } from './overlays'
 import { Bone } from './Skeleton'
 
-const tiles = ['bg-bloom', 'bg-seaglass', 'bg-fog']
+const tiles = ['bg-rose', 'bg-cream', 'bg-honey']
 
 export function RoutineCard({ s, index, part, sourceName }: {
   s: RoutineStep; index: number; part: 'morning' | 'evening'; sourceName: string

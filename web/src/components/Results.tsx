@@ -8,8 +8,8 @@ import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 
 const concernTile: Record<string, string> = {
-  acne: 'bg-bloom', blackheads: 'bg-fog', hyperpigmentation: 'bg-seaglass',
-  redness: 'bg-bloom', pores: 'bg-fog', wrinkles: 'bg-seaglass',
+  acne: 'bg-rose', blackheads: 'bg-honey', hyperpigmentation: 'bg-cream',
+  redness: 'bg-rose', pores: 'bg-honey', wrinkles: 'bg-cream',
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -61,7 +61,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
           : <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {a.concerns.map((c) => (
-                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-fog'} rounded-[24px] p-6`}>
+                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-honey'} rounded-[24px] p-6`}>
                   <p className="text-sm">{c.status === 'detected' ? 'Detected' : 'Possible'}</p>
                   <h3 className="mt-1 text-[1.8rem] leading-tight">{cap(c.label)}</h3>
                   <p className="mt-4 text-[0.95rem]">{c.text}</p>
@@ -71,7 +71,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       </section>
 
       <section className="mt-12 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] bg-glaucous p-7 text-ink">
+        <div className="rounded-[24px] bg-peach p-7 text-ink">
           <h2 className="text-[1.6rem]">Today's weather</h2>
           {a.location?.date_label && <p className="mt-1 text-sm">{a.location.date_label}</p>}
           <p className="mt-3">{a.environment_text}</p>

@@ -89,13 +89,12 @@ For front-end work, run `npm run dev` in `web/` as well; Vite (http://localhost:
 server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` environment variable, so the
 key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
-The home page (a full-screen bottle pouring its essence, a band of catalogue products, and tabs for About
-SkinIQ, Skin Types, Skincare Routine and Skincare Products) reads its content from `GET /api/showcase` and
-`GET /api/catalogue` (`skiniq/showcase.py`), so it uses the same skin-type texts, routine steps and product photos
-as the results. The Skincare Products tab lists the whole catalogue (1,676 products) with filters for category,
-brand and a name or ingredient search. Its backgrounds are original
-procedural art: `tools/water/` (the water light) and `python tools/textures/make_skin_textures.py` (one
-texture per skin type).
+The home page (a full-screen photo of serum and lotion swatches with a navigation bar for About, Routines and
+Products, a band of catalogue products, and tabs for About SkinIQ, Skincare Routine and Skincare Products) reads
+its content from `GET /api/showcase` and `GET /api/catalogue` (`skiniq/showcase.py`), so it uses the same routine
+steps and product photos as the results. The Skincare Products tab lists the whole catalogue (1,676 products) with
+filters for category, brand and a name or ingredient search. The UI's colors (peach, cream, honey, rose and a warm
+cocoa, in `web/src/index.css`) are taken from that hero photo.
 
 A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`; the catalogue's
 thumbnails come as 84 sprite sheets, from `python tools/make_web_demo.py --catalogue`) answers with the

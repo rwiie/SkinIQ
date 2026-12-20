@@ -26,7 +26,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
 }
 
 export function Callout({ tone, title, children }: { tone: 'note' | 'warn'; title?: string; children: ReactNode }) {
-  const style = tone === 'warn' ? 'bg-clay text-warn' : 'bg-fog text-ink'
+  const style = tone === 'warn' ? 'bg-clay text-warn' : 'bg-honey text-ink'
   return (
     <div role={tone === 'warn' ? 'alert' : 'status'} className={`rounded-2xl px-5 py-4 text-[0.95rem] ${style}`}>
       {title && <p className="mb-1 font-semibold">{title}</p>}

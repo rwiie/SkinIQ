@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import skinTypesImage from '../assets/skin-types.jpg'
 import type { Showcase, StepInfo } from '../types'
 import { enter } from './motion'
 import { Bone } from './Skeleton'
@@ -8,32 +7,28 @@ import { StepIcon } from './StepIcon'
 import { Products } from './Products'
 import { Pill } from './ui'
 
-// The words in the image, for screen readers
-const SKIN_TYPES_ALT = 'Close-ups of four skin types. Oily: produces excess sebum, looks shiny and has enlarged pores. '
-  + 'Dry: lacks moisture, feels tight and may flake. Combination: oily in some areas (T-zone) and dry or normal in others. '
-  + 'Normal: well-balanced, comfortable and healthy-looking skin.'
-
-// short: the label on phones, where four full labels don't fit
+// short: the label on phones, where the full labels don't fit
 const TABS = [
   { id: 'about', label: 'About SkinIQ', short: 'About' },
-  { id: 'types', label: 'Skin Types', short: 'Skin types' },
   { id: 'routine', label: 'Skincare Routine', short: 'Routine' },
   { id: 'products', label: 'Skincare Products', short: 'Products' },
 ] as const
-type TabId = (typeof TABS)[number]['id']
+export type TabId = (typeof TABS)[number]['id']
 
 const inputs = [
-  { tile: 'bg-bloom/75', title: 'Your answers',
+  { tile: 'bg-rose/75', title: 'Your answers',
     text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
-  { tile: 'bg-seaglass/75', title: 'An optional selfie',
+  { tile: 'bg-cream/75', title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
-  { tile: 'bg-fog/75', title: "Today's weather",
+  { tile: 'bg-honey/75', title: "Today's weather",
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
 ]
 
-/** The sticky segmented bar and its four panels: About SkinIQ, Skin Types, Skincare Routine, Skincare Products. */
-export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onStart: () => void }) {
-  const [tab, setTab] = useState<TabId>('about')
+/** The sticky segmented bar and its three panels: About SkinIQ, Skincare Routine, Skincare Products.
+ *  The hero's navigation bar picks a tab too, so the chosen tab lives in Home. */
+export function HomeTabs({ showcase, onStart, tab, setTab }: {
+  showcase: Showcase | null; onStart: () => void; tab: TabId; setTab: (t: TabId) => void
+}) {
   const top = useRef<HTMLDivElement>(null)
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   const base = useId()
@@ -58,7 +53,7 @@ export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onS
     <div ref={top} id="discover" className="scroll-mt-0">
       <div className="sticky top-3 z-30 px-3 sm:top-5">
         <div role="tablist" aria-label="Learn about SkinIQ" onKeyDown={onKey}
-          className="mx-auto grid max-w-4xl grid-cols-4 rounded-full border border-white/80 bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(23_35_58/0.35)] backdrop-blur-md">
+          className="mx-auto grid max-w-3xl grid-cols-3 rounded-full border border-white/80 bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(43_30_24/0.35)] backdrop-blur-md">
           {TABS.map((t) => (
             <button key={t.id} ref={(el) => { refs.current[t.id] = el }} type="button" role="tab" id={`${base}-${t.id}`}
               aria-selected={tab === t.id} aria-controls={`${base}-${t.id}-panel`} tabIndex={tab === t.id ? 0 : -1}
@@ -80,7 +75,6 @@ export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onS
           initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={enter(0.38)}
           className="pt-10 sm:pt-14">
           {tab === 'about' && <About onStart={onStart} />}
-          {tab === 'types' && <SkinTypes onStart={onStart} />}
           {tab === 'routine' && <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>}
           {tab === 'products' && <Panel data={showcase}>{(s) => <Products showcase={s} />}</Panel>}
         </motion.div>
@@ -116,32 +110,16 @@ function About({ onStart }: { onStart: () => void }) {
       </div>
 
       <h3 className="mt-16 mb-6 text-[1.75rem]">What SkinIQ looks at</h3>
-      <ul className="grid gap-5 md:grid-cols-2">
-        {inputs.map((i, n) => (
+      {/* One row on wide screens, one column on phones */}
+      <ul className="grid gap-5 md:grid-cols-3">
+        {inputs.map((i) => (
           <li key={i.title}
-            className={`${i.tile} flex min-h-60 flex-col justify-between rounded-[36px] border border-white/70 p-8 backdrop-blur-md sm:p-10 ${n === 2 ? 'md:col-span-2 md:mx-auto md:w-[calc(50%-0.625rem)]' : ''}`}>
-            <h4 className="font-display text-[clamp(1.9rem,3vw,2.5rem)] leading-tight">{i.title}</h4>
+            className={`${i.tile} flex min-h-60 flex-col justify-between rounded-[36px] border border-white/70 p-8 backdrop-blur-md`}>
+            <h4 className="font-display text-[clamp(1.9rem,2.6vw,2.3rem)] leading-tight">{i.title}</h4>
             <p className="mt-8 max-w-[40ch] leading-relaxed">{i.text}</p>
           </li>
         ))}
       </ul>
-    </section>
-  )
-}
-
-function SkinTypes({ onStart }: { onStart: () => void }) {
-  return (
-    <section aria-label="Skin types" className="mx-auto max-w-6xl px-4 sm:px-8">
-      <p className="mb-8 text-ink-soft">
-        SkinIQ works out your skin type from how your skin feels during the day: how oily it gets, where, and whether it
-        feels tight or flaky.
-      </p>
-      {/* Shown exactly as supplied: no crop, filter or rounding; never wider than its own 731 px */}
-      <img src={skinTypesImage} alt={SKIN_TYPES_ALT} width={731} height={813} className="mx-auto block h-auto w-full max-w-[731px]" />
-      <div className="flex flex-wrap items-center gap-5 py-12">
-        <p className="font-display text-[1.6rem]">Not sure which is yours?</p>
-        <Pill onClick={onStart}>Find out with the analysis</Pill>
-      </div>
     </section>
   )
 }
@@ -211,7 +189,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
       <ol className="mt-8 grid gap-3 md:hidden">
         {steps.map((s, i) => (
           <li key={`${part}-${s.step}`} className="flex gap-4 rounded-[24px] border border-white/70 bg-white/65 p-4 backdrop-blur-md">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-fog"><StepIcon step={s.step} /></span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-honey"><StepIcon step={s.step} /></span>
             <div>
               <p className="font-display text-[1.2rem] leading-tight">{i + 1}. {s.label}</p>
               <p className="mt-1 text-[0.95rem] leading-relaxed">{s.purpose}</p>
