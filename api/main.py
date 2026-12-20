@@ -43,6 +43,7 @@ from skiniq.product_images import SOURCE_NAME, tidy_photo
 from skiniq.questionnaire import QUESTIONS, SECTIONS
 from skiniq.recommender import default_index
 from skiniq.report import build_pdf
+from skiniq.showcase import catalogue as product_catalogue
 from skiniq.showcase import showcase as home_showcase
 
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
@@ -146,6 +147,13 @@ def questions() -> QuestionnaireOut:
 def showcase() -> dict[str, Any]:
     """Home page content: skin types, routine steps and some catalogue products with photos."""
     return home_showcase()
+
+
+@app.get("/api/catalogue")
+def catalogue(response: Response) -> list[dict[str, Any]]:
+    """Every catalogue product for the products page; the page filters by brand and category itself."""
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return list(product_catalogue())
 
 
 def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:

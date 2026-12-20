@@ -4,7 +4,7 @@ import data from '../../demo/samples.json'
 import questionnaire from '../../demo/questions.json'
 import showcase from '../../demo/showcase.json'
 import { buildPdf, saveFile } from './pdf'
-import type { Answers, Questionnaire, Result, Showcase } from '../types'
+import type { Answers, CatalogueProduct, Questionnaire, Result, Showcase } from '../types'
 
 interface Sample { id: string; title: string; answers: Answers; result: Result }
 const samples = (data as unknown as { samples: Sample[] }).samples
@@ -65,6 +65,11 @@ export const productPhotoUrl = (url: string) => (photos[url] ? `demo/photos/${ph
 
 export async function getShowcase(): Promise<Showcase> {
   return showcase as Showcase
+}
+
+/** Every product; loaded only when the products tab opens. Thumbnails come from sprite sheets. */
+export async function getCatalogue(): Promise<CatalogueProduct[]> {
+  return (await import('../../demo/catalogue.json')).default as CatalogueProduct[]
 }
 
 /** The PDF report, drawn in the browser (the full app asks the server for it). */

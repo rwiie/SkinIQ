@@ -11,9 +11,10 @@ from functools import lru_cache
 
 from skiniq.config import SKIN_TYPES
 from skiniq.explain import STEP_PURPOSE, step_label
+from skiniq.recommender import FORMULATION_FUNCTIONS
 from skiniq.pipeline import EVENING, FREQUENCY, MORNING
-from skiniq.product_images import product_image
-from skiniq.products import load_products
+from skiniq.product_images import SOURCE_NAME, product_image
+from skiniq.products import ingredient_info, load_products
 from skiniq.questionnaire import SKIN_TYPE_MEANING
 
 
@@ -55,10 +56,64 @@ def sample_products(per_step: int = 2, steps: tuple[str, ...] = MORNING) -> tupl
     return tuple(out)
 
 
+# The dataset's categories (data/raw/products.csv) in plain words, in routine order
+CATEGORY_LABELS = {
+    "First-based Cleansing Product": "Oil cleanser",
+    "Second-based Cleansing Product": "Cleanser",
+    "Exfoliation": "Exfoliator",
+    "Wash-off Mask": "Wash-off mask",
+    "Hydrating & Soothing Toner": "Toner",
+    "Essence": "Essence",
+    "Serum, Ampoules, Spot Treatment": "Serum / ampoule",
+    "Sheet Mask": "Sheet mask",
+    "Eye Mask": "Eye mask",
+    "Moisturizer": "Moisturizer",
+    "SPF": "Sunscreen",
+    "Sleeping Mask": "Sleeping mask",
+}
+
+
+# Base ingredients nearly every product has; they say little about what a product is for
+BASE_FUNCTIONS = FORMULATION_FUNCTIONS | {"humectant", "emollient", "occlusive"}
+BASE_INGREDIENTS = {"Glycerin"}
+
+
+def _actives(ingredients: tuple[str, ...], limit: int = 3) -> list[str]:
+    """The first few ingredients that do something for the skin (not the base: water, glycols, oils,
+    thickeners, preservatives), in label order."""
+    out = []
+    for name in ingredients:
+        if name in BASE_INGREDIENTS:
+            continue
+        for row in ingredient_info(name):
+            if any(f not in BASE_FUNCTIONS for f in row.functions) and name not in out:
+                out.append(name)
+                break
+        if len(out) == limit:
+            break
+    return out
+
+
+@lru_cache(maxsize=1)
+def catalogue() -> tuple[dict, ...]:
+    """Every catalogue product for the products page, in routine order, then by brand and name."""
+    order = {c: i for i, c in enumerate(CATEGORY_LABELS)}
+    rows = []
+    for p in sorted(load_products(), key=lambda p: (order.get(p.category, 99), p.brand.lower(), p.name.lower())):
+        image = product_image(p.brand, p.name) or {}
+        rows.append({"id": p.id, "brand": p.brand, "name": p.name,
+                     "category": CATEGORY_LABELS.get(p.category, p.category), "step": p.step,
+                     "key_ingredients": _actives(p.ingredients),
+                     "photo_url": image.get("image_url"), "page_url": image.get("page_url")})
+    return tuple(rows)
+
+
 def showcase() -> dict:
     """Everything the home page shows, as JSON-ready data."""
     return {
         "skin_types": skin_types(),
         "routine": {"morning": routine_steps("morning"), "evening": routine_steps("evening")},
         "products": list(sample_products()),
+        "categories": list(CATEGORY_LABELS.values()),
+        "photo_source_name": SOURCE_NAME,
     }

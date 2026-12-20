@@ -152,6 +152,14 @@ def test_showcase_endpoint():
     assert body["products"] and body["routine"]["morning"]
 
 
+def test_catalogue_endpoint():
+    r = client.get("/api/catalogue")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body) > 1000
+    assert {"brand", "name", "category", "key_ingredients", "photo_url"} <= set(body[0])
+
+
 def test_preferred_ingredients_default_to_none_and_keep_typed_text():
     base = {q.id: next(iter(q.options)) for q in api.QUESTIONS if not q.multi}
     out = api.clean_answers({**base, "prefer_ingredients": ["other", "bogus"], "prefer_other": "  mugwort  "})

@@ -8,14 +8,17 @@ import type { Showcase, StepInfo } from '../types'
 import { enter } from './motion'
 import { Bone } from './Skeleton'
 import { StepIcon } from './StepIcon'
+import { Products } from './Products'
 import { Pill } from './ui'
 
 const backgrounds: Record<string, string> = { normal, oily, dry, combination }
 
+// short: the label on phones, where four full labels don't fit
 const TABS = [
-  { id: 'about', label: 'About SkinIQ' },
-  { id: 'types', label: 'Skin Types' },
-  { id: 'routine', label: 'Skincare Routine' },
+  { id: 'about', label: 'About SkinIQ', short: 'About' },
+  { id: 'types', label: 'Skin Types', short: 'Skin types' },
+  { id: 'routine', label: 'Skincare Routine', short: 'Routine' },
+  { id: 'products', label: 'Skincare Products', short: 'Products' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -28,7 +31,7 @@ const inputs = [
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
 ]
 
-/** The sticky segmented bar and its three panels: About SkinIQ, Skin Types, Skincare Routine. */
+/** The sticky segmented bar and its four panels: About SkinIQ, Skin Types, Skincare Routine, Skincare Products. */
 export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onStart: () => void }) {
   const [tab, setTab] = useState<TabId>('about')
   const top = useRef<HTMLDivElement>(null)
@@ -55,17 +58,18 @@ export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onS
     <div ref={top} id="discover" className="scroll-mt-0">
       <div className="sticky top-3 z-30 px-3 sm:top-5">
         <div role="tablist" aria-label="Learn about SkinIQ" onKeyDown={onKey}
-          className="mx-auto grid max-w-3xl grid-cols-3 rounded-full border border-white/80 bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(23_35_58/0.35)] backdrop-blur-md">
+          className="mx-auto grid max-w-4xl grid-cols-4 rounded-full border border-white/80 bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgb(23_35_58/0.35)] backdrop-blur-md">
           {TABS.map((t) => (
             <button key={t.id} ref={(el) => { refs.current[t.id] = el }} type="button" role="tab" id={`${base}-${t.id}`}
               aria-selected={tab === t.id} aria-controls={`${base}-${t.id}-panel`} tabIndex={tab === t.id ? 0 : -1}
               onClick={() => choose(t.id)}
-              className={`relative min-h-11 rounded-full px-2 text-[0.85rem] font-medium transition-colors sm:text-[0.98rem] ${tab === t.id ? 'text-white' : 'text-ink hover:text-deep'}`}>
+              className={`relative min-h-11 rounded-full px-1.5 text-[0.82rem] leading-tight font-medium transition-colors sm:text-[0.98rem] ${tab === t.id ? 'text-white' : 'text-ink hover:text-deep'}`}>
               {tab === t.id && (
                 <motion.span layoutId={`${base}-pill`} className="absolute inset-0 rounded-full bg-ink"
                   transition={{ type: 'spring', stiffness: 480, damping: 38 }} />
               )}
-              <span className="relative">{t.label}</span>
+              <span className="relative sm:hidden">{t.short}</span>
+              <span className="relative hidden sm:inline">{t.label}</span>
             </button>
           ))}
         </div>
@@ -78,6 +82,7 @@ export function HomeTabs({ showcase, onStart }: { showcase: Showcase | null; onS
           {tab === 'about' && <About onStart={onStart} />}
           {tab === 'types' && <Panel data={showcase}>{(s) => <SkinTypes showcase={s} onStart={onStart} />}</Panel>}
           {tab === 'routine' && <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>}
+          {tab === 'products' && <Panel data={showcase}>{(s) => <Products showcase={s} />}</Panel>}
         </motion.div>
       </AnimatePresence>
     </div>

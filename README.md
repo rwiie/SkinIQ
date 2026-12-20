@@ -90,12 +90,15 @@ server. The server reads the OpenWeatherMap key from the `OPENWEATHER_API_KEY` e
 key never reaches the browser. API docs are at http://127.0.0.1:8000/docs.
 
 The home page (a full-screen bottle pouring its essence, a band of catalogue products, and tabs for About
-SkinIQ, Skin Types and Skincare Routine) reads its content from `GET /api/showcase` (`skiniq/showcase.py`), so it
-uses the same skin-type texts, routine steps and product photos as the results. Its backgrounds are original
+SkinIQ, Skin Types, Skincare Routine and Skincare Products) reads its content from `GET /api/showcase` and
+`GET /api/catalogue` (`skiniq/showcase.py`), so it uses the same skin-type texts, routine steps and product photos
+as the results. The Skincare Products tab lists the whole catalogue (1,676 products) with filters for category,
+brand and a name or ingredient search. Its backgrounds are original
 procedural art: `tools/water/` (the water light) and `python tools/textures/make_skin_textures.py` (one
 texture per skin type).
 
-A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`) answers with the
+A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`; the catalogue's
+thumbnails come as 14 sprite sheets, from `python tools/make_web_demo.py --catalogue`) answers with the
 closest of a set of sample profiles that the real pipeline ran beforehand; the skin type is the viewer's own.
 Its PDF report is drawn in the browser (`web/src/demo/pdf.ts`, jsPDF) with the same sections as the
 server's `skiniq/report.py`. The sample data and photos are generated, not committed:

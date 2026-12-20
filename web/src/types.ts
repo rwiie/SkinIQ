@@ -50,4 +50,11 @@ export interface Showcase {
   skin_types: SkinTypeInfo[]
   routine: { morning: StepInfo[]; evening: StepInfo[] }
   products: ShowcaseProduct[]
+  categories: string[]
+  photo_source_name: string
+}
+export interface CatalogueProduct {
+  id: number; brand: string; name: string; category: string; step: string
+  key_ingredients: string[]; photo_url: string | null; page_url: string | null
+  sprite?: [number, number]   // preview only: [sprite sheet, cell] of its thumbnail
 }

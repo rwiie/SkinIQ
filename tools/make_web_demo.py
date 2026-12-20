@@ -5,9 +5,12 @@ results of a set of sample profiles (questionnaire answers + a fixed day's weath
 the tidied product photos they show. The preview answers with the closest sample profile.
 
     python tools/make_web_demo.py path/to/profiles.json
+    python tools/make_web_demo.py --catalogue        # only the products tab's data
 
 profiles.json: a list of {"id", "title", "answers", "environment"} (environment = EnvironmentData
-fields). Writes web/demo/samples.json, web/demo/showcase.json, web/demo/questions.json and web/demo/photos/*.png.
+fields). Writes web/demo/samples.json, web/demo/showcase.json, web/demo/questions.json and web/demo/photos/*.png,
+plus web/demo/catalogue.json and web/demo/catalogue/sheet-N.webp for the products tab: the catalogue's
+~1,300 photos as small thumbnails, 100 to a sprite sheet, so the preview needs a few files, not thousands.
 samples.json also holds the real skin-type result (type, text, reasons) for every combination of
 the skin-type questions (Q6-9), so the preview shows the viewer's own skin type and picks a sample
 with that type.
@@ -24,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from api.main import product_photo_bytes, questions  # noqa: E402
-from skiniq.showcase import showcase  # noqa: E402
+from skiniq.showcase import catalogue, showcase  # noqa: E402
 from skiniq.environment import EnvironmentData  # noqa: E402
 from skiniq.explain import explain_skin_analysis  # noqa: E402
 from skiniq.fusion import build_usce  # noqa: E402
@@ -33,6 +36,8 @@ from skiniq.pipeline import analyse  # noqa: E402
 from skiniq.product_images import SOURCE_NAME  # noqa: E402
 
 OUT = ROOT / "web" / "demo"
+TILE = 200          # thumbnail size in px (cards show them at about 120-250 css px)
+SHEET = 10          # tiles per row and column of a sprite sheet
 
 
 SKIN_KEYS = list(SKIN_TYPE_EVIDENCE)
@@ -86,5 +91,49 @@ def main(profiles_path: str) -> None:
     (OUT / "questions.json").write_text(questions().model_dump_json(), encoding="utf-8")
 
 
+def write_catalogue() -> None:
+    """catalogue.json (every product) and the thumbnail sprite sheets; each entry with a photo gets
+    "sprite": [sheet, cell]."""
+    import io
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image
+
+    rows = [dict(r) for r in catalogue()]
+    urls = [r["photo_url"] for r in rows if r["photo_url"]]
+    with ThreadPoolExecutor(16) as pool:
+        data = dict(zip(urls, pool.map(product_photo_bytes, urls)))
+    folder = OUT / "catalogue"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("sheet-*.webp"):
+        old.unlink()
+    per = SHEET * SHEET
+    sheet, n = None, 0
+    for r in rows:
+        png = data.get(r["photo_url"]) if r["photo_url"] else None
+        if not png:
+            r["photo_url"] = None
+            continue
+        if n % per == 0:
+            if sheet:
+                sheet.save(folder / f"sheet-{n // per - 1}.webp", quality=80, method=6)
+            # On white, not transparent: browsers blend the colour of transparent pixels into the
+            # edges when they scale a sprite, which drew dark fringes round the products
+            sheet = Image.new("RGB", (TILE * SHEET, TILE * SHEET), "white")
+        cell = n % per
+        thumb = Image.open(io.BytesIO(png)).convert("RGBA").resize((TILE, TILE), Image.LANCZOS)
+        sheet.paste(thumb, ((cell % SHEET) * TILE, (cell // SHEET) * TILE), thumb)
+        r["sprite"] = [n // per, cell]
+        n += 1
+    if sheet:
+        sheet.save(folder / f"sheet-{(n - 1) // per}.webp", quality=80, method=6)
+    (OUT / "catalogue.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    print(len(rows), "products,", n, "thumbnails,", (n + per - 1) // per, "sheets")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--catalogue":
+        write_catalogue()
+    else:
+        main(sys.argv[1])
+        write_catalogue()
