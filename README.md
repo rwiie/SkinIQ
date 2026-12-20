@@ -97,7 +97,8 @@ texture per skin type).
 
 A static preview without the server (one HTML file plus product photos, in `web/dist-demo/`) answers with the
 closest of a set of sample profiles that the real pipeline ran beforehand; the skin type is the viewer's own.
-The sample data and photos are generated, not committed:
+Its PDF report is drawn in the browser (`web/src/demo/pdf.ts`, jsPDF) with the same sections as the
+server's `skiniq/report.py`. The sample data and photos are generated, not committed:
 
 ```bash
 python tools/make_web_demo.py path/to/profiles.json

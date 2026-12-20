@@ -26,11 +26,16 @@ export interface SkinAnalysis {
   photo_used: boolean
 }
 export interface Conflict { reason: string; advice: string; products: string[]; [k: string]: unknown }
+export interface Environment {
+  temperature_c: number; humidity_pct: number; uv_index?: number | null; uv_max?: number | null
+  location: string; source?: string
+}
 export interface Result {
   skin_analysis: SkinAnalysis; advice: string[]
   routine: { morning: RoutineStep[]; evening: RoutineStep[]; conflicts: Conflict[] }
   notes: string[]; disclaimer: string; photo_source_name: string
   demo?: { id: string; title: string }   // static preview: the sample profile shown
+  usce?: { environment?: Environment | null }  // the weather the report's table shows
 }
 export type Location =
   | { status: 'ok'; lat: number; lon: number }

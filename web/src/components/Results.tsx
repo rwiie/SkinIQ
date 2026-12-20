@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DEMO, downloadReport } from '../api'
+import { downloadReport } from '../api'
 import type { Result } from '../types'
 import { FlipReveal } from './FlipReveal'
 import { MorphDialog } from './overlays'
@@ -132,10 +132,10 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       )}
 
       <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
-        {!DEMO && <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>}
+        <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
         <MorphDialog label="Start a new analysis" title="Start a new analysis?" confirmLabel="Start again"
           cancelLabel="Keep my results" onConfirm={onRestart}>
-          {DEMO ? 'Your current results will be cleared.' : 'Your current results will be cleared. Download the PDF report first if you want to keep them.'}
+          Your current results will be cleared. Download the PDF report first if you want to keep them.
         </MorphDialog>
       </div>
       <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>

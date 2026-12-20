@@ -8,3 +8,4 @@ export const checkPhoto = (): Promise<{ ok: boolean; problems: string[] }> => of
 export const analyse = (_answers?: unknown): Promise<Result> => off()
 export const productPhotoUrl = (_url: string) => ''
 export const getShowcase = (): Promise<Showcase> => off()
+export const downloadReport = (_result?: Result, _photo?: Blob | null): Promise<void> => off()

@@ -66,7 +66,8 @@ def main(profiles_path: str) -> None:
     for p in profiles:
         env = EnvironmentData(**p["environment"]) if p.get("environment") else None
         result = analyse(p["answers"], image=None, environment=env)
-        result.pop("usce", None)
+        # The PDF report reads the weather from usce.environment; keep only that part
+        result["usce"] = {"environment": (result.get("usce") or {}).get("environment")}
         result["photo_source_name"] = SOURCE_NAME
         for part in ("morning", "evening"):
             for s in result["routine"][part]:

@@ -3,6 +3,7 @@
 import data from '../../demo/samples.json'
 import questionnaire from '../../demo/questions.json'
 import showcase from '../../demo/showcase.json'
+import { buildPdf, saveFile } from './pdf'
 import type { Answers, Questionnaire, Result, Showcase } from '../types'
 
 interface Sample { id: string; title: string; answers: Answers; result: Result }
@@ -64,4 +65,9 @@ export const productPhotoUrl = (url: string) => (photos[url] ? `demo/photos/${ph
 
 export async function getShowcase(): Promise<Showcase> {
   return showcase as Showcase
+}
+
+/** The PDF report, drawn in the browser (the full app asks the server for it). */
+export async function downloadReport(result: Result, photo: Blob | null): Promise<void> {
+  await saveFile(await buildPdf(result, photo, productPhotoUrl), 'SkinIQ_report.pdf')
 }
