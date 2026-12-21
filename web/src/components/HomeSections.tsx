@@ -139,7 +139,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
                 <motion.button type="button" onClick={() => setPicked(i)} aria-pressed={on}
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={enter(0.35, i * 0.04)}
                   className="group flex w-24 flex-col items-center gap-1.5 text-center">
-                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-blush bg-blush text-ink' : 'border-white/80 bg-white/85 text-ink group-hover:bg-cream group-hover:border-white/70'}`}>
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-white/70 bg-cream text-ink' : 'border-white/70 bg-blush/75 text-ink group-hover:bg-cream'}`}>
                     <StepIcon step={s.step} />
                   </span>
                   <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.76rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>
@@ -155,7 +155,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
         <span className="absolute top-5 bottom-5 left-5 w-px bg-ink/30" aria-hidden="true" />
         {steps.map((s, i) => (
           <li key={`${part}-${s.step}`} className="relative flex gap-4 pb-6 last:pb-0">
-            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/20 bg-paper">
+            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/70 bg-blush/75">
               <StepIcon step={s.step} className="h-7 w-7" />
             </span>
             <div className="pt-1.5">
