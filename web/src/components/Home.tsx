@@ -72,8 +72,8 @@ export function Home({ onStart }: { onStart: () => void }) {
       <div id="home-content" className="home-bg pb-20">
         <HomeSections showcase={showcase} onStart={onStart} />
         <p className="mx-auto mt-16 max-w-6xl px-4 text-sm text-ink-soft sm:px-8">
-          SkinIQ gives general skincare guidance from a Final Year Project prototype. It is not a medical diagnosis. See a
-          dermatologist for persistent or severe skin problems.
+          SkinIQ gives general skincare guidance. It is not a medical diagnosis. See a dermatologist for persistent or
+          severe skin problems.
         </p>
       </div>
     </>
