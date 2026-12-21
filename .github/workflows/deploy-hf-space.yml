@@ -53,7 +53,10 @@ jobs:
           if space.split("/")[0] != user:
               print(f"::warning::HF_SPACE is '{space}', but the token's username is '{user}'. "
                     f"Use '{user}/skiniq', or delete the HF_SPACE variable.")
-          api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True)
+          if not api.repo_exists(space, repo_type="space"):
+              # If Hugging Face refuses this (e.g. 402), create the Space once on the website instead:
+              # huggingface.co/new-space, SDK Docker, Blank, hardware CPU basic (free), public
+              api.create_repo(space, repo_type="space", space_sdk="docker", private=False)
           api.upload_folder(
               repo_id=space, repo_type="space", folder_path="space",
               commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]} from GitHub",
