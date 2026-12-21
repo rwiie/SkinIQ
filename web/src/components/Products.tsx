@@ -168,9 +168,6 @@ function ProductCard({ p, sourceName }: { p: CatalogueProduct; sourceName: strin
       <p className="mt-3 font-mono text-[0.7rem] text-ink-soft">{p.category}</p>
       <p className="mt-0.5 text-[0.92rem] font-semibold leading-snug">{p.brand}</p>
       <h3 className="font-sans text-[0.95rem] leading-snug tracking-normal">{p.name}</h3>
-      {p.key_ingredients.length > 0 && (
-        <p className="mt-1.5 text-[0.8rem] leading-snug text-ink-soft">With {p.key_ingredients.join(', ')}</p>
-      )}
       {p.page_url && (
         <a href={p.page_url} target="_blank" rel="noreferrer"
           className="mt-auto self-start pt-2 text-[0.8rem] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
