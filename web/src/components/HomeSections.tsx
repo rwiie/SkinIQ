@@ -109,7 +109,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
         <div className="inline-flex rounded-full border border-ink/25 bg-white/50 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
-              className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-blush/40'}`}>
+              className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-cream/75'}`}>
               {p === 'morning' ? 'AM' : 'PM'}
             </button>
           ))}
@@ -139,7 +139,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
                 <motion.button type="button" onClick={() => setPicked(i)} aria-pressed={on}
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={enter(0.35, i * 0.04)}
                   className="group flex w-24 flex-col items-center gap-1.5 text-center">
-                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-blush bg-blush text-ink' : 'border-white/80 bg-white/85 text-ink group-hover:border-blush'}`}>
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-blush bg-blush text-ink' : 'border-white/80 bg-white/85 text-ink group-hover:bg-cream group-hover:border-white/70'}`}>
                     <StepIcon step={s.step} />
                   </span>
                   <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.76rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>
