@@ -93,12 +93,12 @@ function Routine({ showcase }: { showcase: Showcase }) {
       className="mx-auto max-w-6xl px-4 sm:px-8">
       <div>
         <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
-        <p className="mt-4 max-w-[70ch]">
+        <p className="mt-4">
           SkinIQ recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
           AM (protection and hydration) and PM (deep cleansing and repair) routines to make daily skincare more
           manageable.
         </p>
-        <p className="mt-4 max-w-[70ch] text-ink-soft">
+        <p className="mt-4 text-ink-soft">
           <strong className="font-semibold text-ink">Skincare tip:</strong> You don't need to follow all 10 steps! The
           routine is flexible and can be simplified based on your skin type, concerns, and personal needs.
         </p>
