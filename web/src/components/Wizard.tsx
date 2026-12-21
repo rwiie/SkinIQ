@@ -25,13 +25,6 @@ const STEPS = [
   { title: 'Goals and ingredients', sections: [2, 3] },
 ]
 
-// A follow-up question (no number, e.g. pregnancy after gender) joins the question before it.
-const groups = (qs: Question[]) => qs.reduce<Question[][]>((acc, q) => {
-  if (!q.number && acc.length) acc[acc.length - 1].push(q)
-  else acc.push([q])
-  return acc
-}, [])
-
 const shown = (q: Question, answers: Answers) =>
   !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
 
@@ -68,7 +61,8 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       else setSkipPhoto(false)
       return setStep(1)
     }
-    const gaps = questions(step).filter((q) => !q.multi && !answers[q.id]).map((q) => q.id)
+    const unanswered = (v: Answers[string]) => (Array.isArray(v) ? v.length === 0 : !v)
+    const gaps = questions(step).filter((q) => q.required && unanswered(answers[q.id])).map((q) => q.id)
     setMissing(gaps)
     if (gaps.length) {
       document.getElementById(`q-${gaps[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -119,18 +113,11 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           ? <WeatherStep location={location} setLocation={setLocation} />
           : <div className="pb-6">
               <h2 className="mb-3 text-[1.6rem] leading-tight sm:text-[1.9rem]">{STEPS[step].title}</h2>
-              {/* Two columns on wide screens (three for a three-question page) so a page fits one screen; a follow-up question stays under its parent. */}
-              <div className={`grid gap-x-12 ${groups(questions(step)).length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
-                {groups(questions(step)).map((g) => (
-                  <div key={g[0].id}>
-                    {g.map((q) => (
-                      <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
-                        <QuestionField q={q} answers={answers} onChange={change} invalid={missing.includes(q.id)} />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              {questions(step).map((q) => (
+                <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
+                  <QuestionField q={q} answers={answers} onChange={change} invalid={missing.includes(q.id)} />
+                </div>
+              ))}
             </div>}
       </div>
 
@@ -142,7 +129,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
         </Pill>
         {step === 0 && <Pill tone="line" onClick={() => setConfirmSkip(true)}>Skip</Pill>}
-        {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-warn">Answer all marked questions to continue.</p>}
+        {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
       <ConfirmDialog open={confirmSkip} title="Skip the photo?" hideTitle

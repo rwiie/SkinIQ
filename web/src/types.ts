@@ -1,7 +1,7 @@
 export interface Option { key: string; label: string }
 export interface Question {
   id: string; section: string; number: string; text: string; options: Option[]
-  multi: boolean; help: string; other_id: string; shown_if: Record<string, string> | null
+  multi: boolean; required: boolean; help: string; other_id: string; shown_if: Record<string, string> | null
 }
 export interface Questionnaire { sections: string[]; questions: Question[] }
 export type Answers = Record<string, string | string[] | undefined>

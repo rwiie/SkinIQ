@@ -69,22 +69,22 @@ def answers() -> dict:
             out[q.other_id] = (ss.get(f"q_{q.other_id}") or "").strip()
     if not asks_pregnancy():
         out["pregnant"] = "no"
-    out["known_conditions"] = out["known_conditions"] or ["none"]
+    out["known_conditions"] = out["known_conditions"] or []
     out["goals"] = out["goals"] or []
-    out["prefer_ingredients"] = out["prefer_ingredients"] or ["none"]
-    out["avoid_ingredients"] = out["avoid_ingredients"] or ["none"]
+    out["prefer_ingredients"] = out["prefer_ingredients"] or []
+    out["avoid_ingredients"] = out["avoid_ingredients"] or []
     return out
 
 
 def missing(step: int) -> list[str]:
-    """Question numbers still unanswered on a step (single-choice questions are required)."""
+    """Question numbers still unanswered on a step (single-choice questions and Q3 are required)."""
     out = []
     for q in QUESTIONS:
-        if q.section not in STEPS[step][1] or q.multi:
+        if q.section not in STEPS[step][1] or not q.needs_answer:
             continue
         if q.id == "pregnant" and not asks_pregnancy():
             continue
-        if st.session_state.get(f"q_{q.id}") is None:
+        if not st.session_state.get(f"q_{q.id}"):  # None, or an empty multi-select
             out.append(q.number or "the pregnancy question")
     return out
 

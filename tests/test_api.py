@@ -63,12 +63,17 @@ def test_pregnancy_defaults_to_no_for_men_and_is_required_for_women():
     assert post({**BASE, "gender": "female", "pregnant": "yes"}).json()["usce"]["pregnant"] is True
 
 
-def test_unknown_options_dropped_and_none_defaults():
-    out = api.clean_answers({**BASE, "known_conditions": ["made_up"], "avoid_ingredients": ["none", "retinol"],
+def test_unknown_options_dropped_and_empty_defaults():
+    out = api.clean_answers({**BASE, "known_conditions": ["made_up", "none"], "avoid_ingredients": ["none", "retinol"],
                              "goals": None, "avoid_other": "  x  "})
     assert out["known_conditions"] == ["none"]
     assert out["avoid_ingredients"] == ["retinol"]
     assert out["goals"] == [] and out["avoid_other"] == "x" and out["pregnant"] == "no"
+
+
+def test_only_unknown_conditions_count_as_unanswered():
+    with pytest.raises(api.HTTPException, match="question 3"):
+        api.clean_answers({**BASE, "known_conditions": ["made_up"]})
 
 
 @pytest.mark.parametrize("form,reason", [
@@ -165,8 +170,29 @@ def test_catalogue_endpoint():
     assert {"brand", "name", "category", "key_ingredients", "photo_url"} <= set(body[0])
 
 
-def test_preferred_ingredients_default_to_none_and_keep_typed_text():
-    base = {q.id: next(iter(q.options)) for q in api.QUESTIONS if not q.multi}
+def test_preferred_ingredients_default_to_empty_and_keep_typed_text():
+    base = {q.id: next(iter(q.options)) for q in api.QUESTIONS if not q.multi} | {"known_conditions": ["none"]}
     out = api.clean_answers({**base, "prefer_ingredients": ["other", "bogus"], "prefer_other": "  mugwort  "})
     assert out["prefer_ingredients"] == ["other"] and out["prefer_other"] == "mugwort"
-    assert api.clean_answers(base)["prefer_ingredients"] == ["none"]
+    assert api.clean_answers(base)["prefer_ingredients"] == []
+    assert api.clean_answers(base)["avoid_ingredients"] == []
+
+
+def test_known_conditions_is_required():
+    base = {q.id: next(iter(q.options)) for q in api.QUESTIONS if not q.multi}
+    with pytest.raises(api.HTTPException, match="question 3"):
+        api.clean_answers(base)
+    assert api.clean_answers({**base, "known_conditions": ["none"]})["known_conditions"] == ["none"]
+    assert api.clean_answers({**base, "known_conditions": ["none", "eczema"]})["known_conditions"] == ["eczema"]
+
+
+def test_questions_endpoint_marks_required_questions():
+    qs = {q["id"]: q for q in client.get("/api/questions").json()["questions"]}
+    assert qs["known_conditions"]["required"] and qs["age_group"]["required"]
+    assert not qs["goals"]["required"] and not qs["avoid_ingredients"]["required"]
+
+
+def test_ingredient_questions_have_no_none_option_or_help_text():
+    qs = {q.id: q for q in api.QUESTIONS}
+    assert "none" not in qs["prefer_ingredients"].options and "none" not in qs["avoid_ingredients"].options
+    assert qs["prefer_ingredients"].help == ""

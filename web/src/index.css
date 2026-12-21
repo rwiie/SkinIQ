@@ -18,7 +18,8 @@
   --color-ink-soft: #55573F;   /* secondary text (6.9:1 on paper) */
   --color-line: #E3D5C2;
   --color-clay: #F5DCD2;       /* cautions only: pale terracotta */
-  --color-warn: #9A4530;       /* caution text, dark terracotta (4.9:1 on clay) */
+  --color-warn: #9A4530;
+  --color-alert: #D61F1F;      /* bright red: required-question marks and "answer all marked questions" (4.5:1 on paper) */       /* caution text, dark terracotta (4.9:1 on clay) */
 
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
   --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;

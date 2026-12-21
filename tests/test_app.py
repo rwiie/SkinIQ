@@ -11,7 +11,7 @@ from skiniq.questionnaire import QUESTIONS_BY_ID
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = str(ROOT / "app" / "app_pages" / "analyse.py")
-SECTION_A = dict(age_group="26_35", gender="female", pregnant="no", sensitivity="not")
+SECTION_A = dict(age_group="26_35", gender="female", pregnant="no", known_conditions=["none"], sensitivity="not")
 SECTION_B = dict(reacts_to_products="no", tightness="rarely", oiliness="very_oily", oil_location="all_over",
                  flakiness="no", breakouts="frequently")
 
@@ -100,8 +100,8 @@ def test_each_section_is_its_own_step():
 def test_missing_answers_block_next_and_are_listed():
     at = nxt(answer(start(), {"age_group": "18_25"}))
     assert at.session_state.step == 1
-    assert at.error[0].value == "Please answer questions 2, 4."
-    at = nxt(answer(at, {"gender": "female", "sensitivity": "not"}))
+    assert at.error[0].value == "Please answer questions 2, 3, 4."
+    at = nxt(answer(at, {"gender": "female", "known_conditions": ["none"], "sensitivity": "not"}))
     assert at.error[0].value == "Please answer the pregnancy question."
 
 
@@ -121,7 +121,7 @@ def test_pregnancy_question_follows_gender_only_for_female():
     assert "3. Do you have any known skin conditions?" in [w.label for w in at.pills]
     at = answer(at, {"gender": "male"})
     assert "q_pregnant" not in {w.key for w in at.segmented_control}
-    nxt(answer(at, {"age_group": "18_25", "sensitivity": "not"}))
+    nxt(answer(at, {"age_group": "18_25", "known_conditions": ["none"], "sensitivity": "not"}))
     assert at.session_state.step == 2
 
 

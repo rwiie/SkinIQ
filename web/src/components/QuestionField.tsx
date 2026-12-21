@@ -25,7 +25,7 @@ export function QuestionField({ q, answers, onChange, invalid }: {
           <span className="tabular w-7 shrink-0 pt-px font-mono text-sm text-ink-soft">{q.number}</span>
           <span className="text-[0.95rem] font-medium leading-snug sm:text-base">
             {q.text}
-            {!q.multi && <><span aria-hidden="true" className="text-warn"> *</span><span className="sr-only"> (required)</span></>}
+            {q.required && <><span aria-hidden="true" className="text-alert"> *</span><span className="sr-only"> (required)</span></>}
           </span>
         </span>
       </legend>

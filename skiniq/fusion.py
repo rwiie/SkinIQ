@@ -328,7 +328,7 @@ def _validate_answers(answers: dict) -> dict:
         if isinstance(chosen, str):
             chosen = [chosen]
         options = QUESTIONS_BY_ID[qid].options
-        bad = [c for c in chosen if c not in options]
+        bad = [c for c in chosen if c not in options and c != "none"]  # "none" = nothing chosen (older answers)
         if bad:
             raise ValueError(f"'{qid}' has invalid options {bad}")
         clean[qid] = [c for c in dict.fromkeys(chosen) if c != "none"]

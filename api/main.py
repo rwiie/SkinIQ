@@ -121,6 +121,7 @@ class QuestionOut(BaseModel):
     text: str
     options: list[dict[str, str]]
     multi: bool
+    required: bool
     help: str
     other_id: str
     shown_if: dict[str, str] | None = None
@@ -143,7 +144,7 @@ def questions() -> QuestionnaireOut:
         sections=list(SECTIONS),
         questions=[QuestionOut(id=q.id, section=q.section, number=q.number, text=q.text,
                                options=[{"key": k, "label": v} for k, v in q.options.items()],
-                               multi=q.multi, help=q.help, other_id=q.other_id,
+                               multi=q.multi, required=q.needs_answer, help=q.help, other_id=q.other_id,
                                shown_if={"gender": "female"} if q.id == "pregnant" else None)
                    for q in QUESTIONS],
     )
@@ -173,8 +174,10 @@ def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:
             continue
         if q.multi:
             v = [x for x in (v or []) if x in q.options]
-            if q.id in ("known_conditions", "prefer_ingredients", "avoid_ingredients"):
-                v = [x for x in v if x != "none"] or ["none"]
+            if "none" in v and len(v) > 1:  # "None known" with a condition: keep the condition
+                v = [x for x in v if x != "none"]
+            if q.required and not v:
+                missing.append(q.number)
             out[q.id] = v
         else:
             if v not in q.options:

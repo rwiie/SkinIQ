@@ -28,6 +28,12 @@ class Question:
     multi: bool = False
     help: str = ""
     other_id: str = ""  # answer id of the free-text box shown when "Other" is chosen
+    required: bool = False  # a multi-select that needs at least one choice (single-choice ones always do)
+
+    @property
+    def needs_answer(self) -> bool:
+        """Single-choice questions, and multi-selects marked required, must be answered to continue."""
+        return self.required or not self.multi
 
 
 SECTION_A = "A. Personal information and skin background"
@@ -48,7 +54,7 @@ QUESTIONS: tuple[Question, ...] = (
              {"none": "None known", "rosacea": "Rosacea", "eczema": "Eczema", "psoriasis": "Psoriasis",
               "melasma": "Melasma", "dermatitis": "Dermatitis", "seborrheic_dermatitis": "Seborrheic dermatitis",
               "other": "Other"},
-             multi=True, other_id="known_conditions_other"),
+             multi=True, other_id="known_conditions_other", required=True),  # "None known" is an answer
     Question("sensitivity", SECTION_A, "4", "How would you describe your skin sensitivity?",
              {"not": "Not sensitive", "slightly": "Slightly sensitive",
               "moderately": "Moderately sensitive", "highly": "Highly sensitive"}),
@@ -77,17 +83,16 @@ QUESTIONS: tuple[Question, ...] = (
              multi=True),
     # Section D: Ingredient preferences and restrictions
     Question("prefer_ingredients", SECTION_D, "12", "Are there any ingredients you would like your products to have?",
-             {"none": "No preference", "niacinamide": "Niacinamide", "hyaluronic_acid": "Hyaluronic acid",
+             {"niacinamide": "Niacinamide", "hyaluronic_acid": "Hyaluronic acid",
               "centella": "Centella asiatica (cica)", "ceramides": "Ceramides", "vitamin_c": "Vitamin C",
               "snail_mucin": "Snail mucin", "green_tea": "Green tea", "panthenol": "Panthenol",
               "propolis": "Propolis", "other": "Other"},
-             multi=True, other_id="prefer_other",
-             help="Products that contain them are ranked higher. Anything you avoid in question 13 is still left out."),
+             multi=True, other_id="prefer_other"),  # optional: choosing nothing means no preference
     Question("avoid_ingredients", SECTION_D, "13", "Do you prefer to avoid any of the following ingredients?",
-             {"none": "None", "fragrance": "Fragrance", "alcohol": "Alcohol", "essential_oils": "Essential oils",
+             {"fragrance": "Fragrance", "alcohol": "Alcohol", "essential_oils": "Essential oils",
               "retinol": "Retinol", "salicylic_acid": "Salicylic acid",
               "chemical_sunscreens": "Chemical sunscreens", "other": "Other"},
-             multi=True, other_id="avoid_other"),
+             multi=True, other_id="avoid_other"),  # optional: choosing nothing means nothing to avoid
 )
 
 QUESTIONS_BY_ID = {q.id: q for q in QUESTIONS}
