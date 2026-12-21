@@ -16,16 +16,14 @@ export function RoutineCard({ s, index, part, sourceName }: {
   const src = p.image_url ? productPhotoUrl(p.image_url) : ''
   const [photo, setPhoto] = useState<'loading' | 'ok' | 'none'>(src ? 'loading' : 'none')
   const [open, setOpen] = useState(false)
-  const photoOk = photo !== 'none'
-  const code = `${part === 'morning' ? 'AM' : 'PM'}-${String(index + 1).padStart(2, '0')}`
-  const actives = p.key_ingredients.map((k) => k.split(':')[0].trim()).slice(0, 3)
+  const number = String(index + 1).padStart(2, '0')
   const frequency = /^(daily|every)/i.test(s.frequency) ? null : s.frequency
 
   return (
     <article className="flex flex-col rounded-[22px] bg-card p-5 sm:p-6">
-      <header className="flex items-baseline justify-between gap-3 font-mono text-[0.78rem] uppercase tracking-[0.06em]">
+      <header className="flex items-baseline gap-3 font-mono text-[0.78rem] uppercase tracking-[0.06em]">
+        <span className="tabular text-ink-soft">{number}</span>
         <span>{s.label}</span>
-        <span className="tabular text-ink-soft">{code} [{part === 'morning' ? 'Morning' : 'Night'}]</span>
       </header>
 
       <div className={`relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl ${tiles[index % 3]}`}>
@@ -37,22 +35,16 @@ export function RoutineCard({ s, index, part, sourceName }: {
         {photo === 'ok' && (
           <motion.div className="h-[86%]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter(0.4)}>
             <ZoomImage src={src} alt={p.product} className="h-full cursor-zoom-in"
-              caption={<p className="font-display text-[1.3rem] leading-snug">{p.product}</p>} />
+              caption={<>
+                <p className="text-[0.92rem] font-semibold">{p.brand}</p>
+                <p className="font-display text-[1.3rem] leading-snug">{p.name}</p>
+              </>} />
           </motion.div>
         )}
       </div>
-      {photoOk && p.image_source && (
-        <p className="mt-1.5 text-right text-xs text-ink-soft">
-          Photo: <a href={p.image_source} target="_blank" rel="noreferrer" className="underline underline-offset-2">{sourceName}</a>
-        </p>
-      )}
 
-      <p className="mt-3 text-sm text-ink-soft">{p.brand}</p>
-      <h4 className="font-display text-[1.4rem] leading-snug">{p.name}</h4>
-      <p className="mt-2 text-[0.97rem]">{p.summary}</p>
-      {actives.length > 0 && (
-        <p className="mt-3 font-mono text-[0.78rem] uppercase tracking-[0.05em]">{actives.join(' / ')}</p>
-      )}
+      <p className="mt-3 text-[0.92rem] font-semibold leading-snug">{p.brand}</p>
+      <h4 className="font-sans text-[0.95rem] leading-snug tracking-normal">{p.name}</h4>
       {frequency && <p className="mt-3 text-sm"><span className="font-semibold">How often:</span> {frequency}</p>}
       {s.notes.map((n) => <p key={n} className="mt-2 text-sm text-ink-soft">{n}</p>)}
       {p.cautions.length > 0 && (
@@ -89,6 +81,12 @@ export function RoutineCard({ s, index, part, sourceName }: {
           )}
         </AnimatePresence>
       </div>
+      {p.image_source && (
+        <a href={p.image_source} target="_blank" rel="noreferrer"
+          className="mt-3 self-start text-[0.8rem] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+          Full ingredients on {sourceName}<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
     </article>
   )
 }
