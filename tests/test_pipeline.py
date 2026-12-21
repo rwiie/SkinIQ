@@ -83,6 +83,8 @@ def test_without_photo_or_weather_still_works_with_notes(answers):
     assert r["skin_analysis"]["photo_used"] is False
     assert r["skin_analysis"]["concerns"][0]["concern"] == "hyperpigmentation"
     assert "your questionnaire answers" in r["skin_analysis"]["concerns"][0]["text"]
+    # the short form the results page shows beside the status and the concern name
+    assert r["skin_analysis"]["concerns"][0]["basis"] == "based on your questionnaire answers"
 
 
 def test_missing_model_skips_photo_with_note(answers, selfie, monkeypatch):

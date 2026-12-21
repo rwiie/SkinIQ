@@ -16,7 +16,7 @@ export interface RoutineStep {
   step: string; label: string; frequency: string; product: Product
   alternatives: { product: string; score: number }[]; notes: string[]
 }
-export interface Concern { concern: string; label: string; status: string; confidence?: number; text: string }
+export interface Concern { concern: string; label: string; status: string; confidence?: number; text: string; basis?: string }
 export interface SkinAnalysis {
   skin_type: string; skin_type_text: string; skin_type_reasons: string[]
   concerns: Concern[]; no_concerns_text: string | null; sensitive: boolean

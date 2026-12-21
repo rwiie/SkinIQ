@@ -83,14 +83,16 @@ def explain_skin_analysis(usce: USCE) -> dict:
             evidence.append(f"photo analysis {c.photo:.0%}")
         if "questionnaire" in c.sources:
             evidence.append("your questionnaire answers")
-        where = f" (seen on: {', '.join(l.replace('_', ' ') for l in c.locations)})" if c.locations else ""
+        seen = ', '.join(l.replace('_', ' ') for l in c.locations)
+        where = f" (seen on: {seen})" if c.locations else ""
+        basis = f"based on {' and '.join(evidence)}"
         concerns.append({
             "concern": name,
             "label": _label(name),
             "status": c.status,
             "confidence": c.score,
-            "text": f"{'Detected' if c.status == 'detected' else 'Possible'}: {_label(name)}{where}, "
-                    f"based on {' and '.join(evidence)}.",
+            "text": f"{'Detected' if c.status == 'detected' else 'Possible'}: {_label(name)}{where}, {basis}.",
+            "basis": f"seen on {seen}, {basis}" if c.locations else basis,  # the text without status and name
         })
 
     env = usce.environment

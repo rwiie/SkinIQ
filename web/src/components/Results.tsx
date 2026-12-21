@@ -60,14 +60,12 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
           : <ul className="mt-4 divide-y divide-line border-y border-line">
               {a.concerns.map((c) => (
-                <li key={c.concern} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:gap-5">
-                  <span className={`w-fit shrink-0 rounded-full px-3 py-1 text-xs font-medium sm:w-24 sm:text-center ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>
+                <li key={c.concern} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 py-3.5">
+                  <span className={`w-24 shrink-0 rounded-full px-3 py-1 text-center text-xs font-medium ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>
                     {c.status === 'detected' ? 'Detected' : 'Possible'}
                   </span>
-                  <div>
-                    <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal">{cap(c.label)}</h3>
-                    <p className="mt-1 text-[0.95rem] text-ink-soft">{c.text}</p>
-                  </div>
+                  <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal sm:w-64">{cap(c.label)}</h3>
+                  <p className="text-[0.95rem] text-ink-soft">{c.basis ?? c.text}</p>
                 </li>
               ))}
             </ul>}
