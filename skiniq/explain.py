@@ -123,7 +123,7 @@ def personalised_advice(usce: USCE) -> list[str]:
     flags = usce.env_flags
     if flags.get("high_uv"):
         tips.append(f"UV peaks at {usce.environment.uv_peak:g} today: apply sunscreen every morning and reapply "
-                    "every 2 hours outdoors.")
+                    "every 4 hours outdoors.")
     else:
         tips.append("Use sunscreen every morning, even on cloudy days.")
     if flags.get("humid") or flags.get("hot"):

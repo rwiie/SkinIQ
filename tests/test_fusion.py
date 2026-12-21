@@ -271,3 +271,11 @@ def test_no_preference_is_empty(answers):
 def test_removed_condition_options_are_rejected(answers):
     with pytest.raises(ValueError, match="known_conditions"):
         build_usce(answers(known_conditions=["acne"]))
+
+
+def test_sunscreen_tip_says_reapply_every_4_hours_on_high_uv_days(answers, kl_afternoon):
+    from skiniq.explain import personalised_advice
+    high = personalised_advice(build_usce(answers(), environment=kl_afternoon))
+    assert any("reapply every 4 hours outdoors" in t for t in high)
+    low = personalised_advice(build_usce(answers(), environment=EnvironmentData(25, 50, 1)))
+    assert "Use sunscreen every morning, even on cloudy days." in low
