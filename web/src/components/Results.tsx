@@ -13,6 +13,10 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
   const a = result.skin_analysis
+  // the first sentence explains the type from the answers; the rest says what the type means, shown after the reasons
+  const split = a.skin_type_text.indexOf('. ')
+  const typeFromAnswers = split < 0 ? a.skin_type_text : a.skin_type_text.slice(0, split + 1)
+  const typeMeaning = split < 0 ? '' : a.skin_type_text.slice(split + 2)
   const env = result.usce?.environment ?? null
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
   const [pdf, setPdf] = useState<'idle' | 'busy'>('idle')
@@ -43,10 +47,11 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
         </FlipReveal></div>
         <div className="md:pt-6">
-          <p className="max-w-[60ch]">{a.skin_type_text}</p>
+          <p className="max-w-[60ch]">{typeFromAnswers}</p>
           {a.skin_type_reasons.length > 0 && (
             <ul className="mt-4 space-y-1 text-sm text-ink-soft">{a.skin_type_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           )}
+          {typeMeaning && <p className="mt-4 max-w-[60ch]">{typeMeaning}</p>}
         </div>
       </section>
 
@@ -60,11 +65,11 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
           : <ul className="mt-4 divide-y divide-line border-y border-line">
               {a.concerns.map((c) => (
-                <li key={c.concern} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 py-3.5">
+                <li key={c.concern} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-3.5">
                   <span className={`w-24 shrink-0 rounded-full px-3 py-1 text-center text-xs font-medium ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>
                     {c.status === 'detected' ? 'Detected' : 'Possible'}
                   </span>
-                  <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal sm:w-64">{cap(c.label)}</h3>
+                  <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal">{cap(c.label)}</h3>
                   <p className="text-[0.95rem] text-ink-soft">{c.basis ?? c.text}</p>
                 </li>
               ))}
