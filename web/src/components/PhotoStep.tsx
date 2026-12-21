@@ -42,7 +42,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   const intro = (
     <>
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
-      <p className={`mt-2 max-w-[52ch] text-[0.92rem] text-ink-soft sm:block sm:text-base ${photo.blob && mode === 'upload' ? 'hidden' : ''}`}>
+      <p className={`mt-2 text-[0.92rem] text-ink-soft sm:block sm:text-base ${photo.blob && mode === 'upload' ? 'hidden' : ''}`}>
         Face the camera in daylight, without make-up, glasses or a mask, with your hair off your forehead. The photo is
         checked first, used for this analysis only and never stored.
       </p>
@@ -130,9 +130,9 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   }
 
   return (
-    <section aria-labelledby="loc-h" className="max-w-3xl">
+    <section aria-labelledby="loc-h">
       <h2 id="loc-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">Today's weather</h2>
-      <p className="mt-3 max-w-[52ch]">
+      <p className="mt-3">
         Share your location to adjust the routine for today's UV index, humidity and temperature. Only the weather
         for that point is looked up. You can skip this; the routine then has no weather adjustments.
       </p>

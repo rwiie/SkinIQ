@@ -19,17 +19,19 @@ export function QuestionField({ q, answers, onChange, invalid }: {
 
   const helpId = q.help ? `${q.id}-help` : undefined
   return (
-    <fieldset className="border-t border-line py-5" aria-describedby={helpId} aria-invalid={invalid || undefined}>
+    <fieldset className={q.number ? 'border-t border-line py-4' : 'pb-4'} aria-describedby={helpId} aria-invalid={invalid || undefined}>
       <legend className="float-left w-full">
         <span className="flex gap-4">
-          <span className="tabular w-7 shrink-0 pt-px font-mono text-sm text-ink-soft">{q.number || '·'}</span>
-          <span className="text-[0.95rem] font-medium leading-snug sm:text-base">{q.text}</span>
+          <span className="tabular w-7 shrink-0 pt-px font-mono text-sm text-ink-soft">{q.number}</span>
+          <span className="text-[0.95rem] font-medium leading-snug sm:text-base">
+            {q.text}
+            {!q.multi && <><span aria-hidden="true" className="text-warn"> *</span><span className="sr-only"> (required)</span></>}
+          </span>
         </span>
       </legend>
       <div className="clear-both flow-root pl-11">
         {q.help && <p id={helpId} className="mt-1 text-sm text-ink-soft">{q.help}</p>}
         {q.multi && <p className="mt-1 text-sm text-ink-soft">Choose all that apply.</p>}
-        {invalid && <p className="mt-1 text-sm font-semibold text-warn">Choose an answer to continue.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {q.options.map((o) => {
             const on = selected.has(o.key)
