@@ -176,14 +176,17 @@ def assess_skin_type(answers: dict) -> SkinTypeAssessment:
 
 # ---- plain-language explanation (results page) ----------------------------------------------
 
+# Each answer as a short predicate, so the explanation names only the answers behind the skin type.
 _OILINESS_TEXT = {
-    "very_oily": "your skin becomes very oily",
-    "slightly_oily": "your skin gets slightly oily",
-    "balanced": "your skin stays balanced",
-    "dry": "your skin stays dry",
+    "very_oily": "becomes very oily",
+    "slightly_oily": "gets slightly oily",
+    "balanced": "stays balanced",
+    "dry": "stays dry",
 }
 _OIL_LOCATION_TEXT = {"t_zone": " on the T-zone (forehead, nose and chin)", "all_over": " all over your face",
                       "nowhere": "", "not_sure": ""}
+_SHINE_TEXT = {"t_zone": "gets shiny on the T-zone (forehead, nose and chin)", "all_over": "gets shiny all over",
+               "nowhere": "has no shiny areas"}
 _TIGHTNESS_TEXT = {"often": "often feels tight after washing", "sometimes": "sometimes feels tight after washing",
                    "rarely": "rarely feels tight after washing", "never": "never feels tight after washing"}
 _FLAKINESS_TEXT = {"yes": "you often get dry or flaky patches", "sometimes": "you sometimes get dry patches",
@@ -200,14 +203,36 @@ SKIN_TYPE_MEANING = {
 }
 
 
+def _supports(qid: str, answers: dict, label: str) -> bool:
+    return SKIN_TYPE_EVIDENCE[qid][answers[qid]].get(label, 0) > 0
+
+
 def explain_skin_type(answers: dict, label: str) -> str:
-    """Two or three sentences explaining the skin type from the user's answers (no question text)."""
-    oil = _OILINESS_TEXT[answers["oiliness"]]
-    if answers["oiliness"] != "dry":
-        oil += _OIL_LOCATION_TEXT[answers["oil_location"]]
-    oil += " during the day"
-    first = (f"Your answers point to {label} skin: {oil}, it {_TIGHTNESS_TEXT[answers['tightness']]}, "
-             f"and {_FLAKINESS_TEXT[answers['flakiness']]}.")
+    """Two or three sentences explaining the skin type (no question text).
+
+    The first sentence names only the answers that point to `label` (the same answers as the
+    assessment's reasons), then a sentence says what the skin type means.
+    """
+    parts: list[str] = []   # predicates of "your skin", or a full clause starting with "you"
+    oil_ok, where_ok = _supports("oiliness", answers, label), _supports("oil_location", answers, label)
+    where = _OIL_LOCATION_TEXT[answers["oil_location"]]
+    if oil_ok:
+        parts.append(_OILINESS_TEXT[answers["oiliness"]] + (where if where_ok else "") + " during the day")
+    if where_ok and not (oil_ok and where):
+        parts.append(_SHINE_TEXT[answers["oil_location"]])
+    if _supports("tightness", answers, label):
+        parts.append(_TIGHTNESS_TEXT[answers["tightness"]])
+    if _supports("flakiness", answers, label):
+        parts.append(_FLAKINESS_TEXT[answers["flakiness"]])
+
+    clauses = [p if p.startswith("you ") else f"{'your skin' if k == 0 else 'it'} {p}" for k, p in enumerate(parts)]
+    if not clauses:
+        first = f"Your answers point to {label} skin."
+    elif len(clauses) == 1:
+        first = f"Your answers point to {label} skin: {clauses[0]}."
+    else:
+        joined = " and ".join(clauses) if len(clauses) == 2 else f"{', '.join(clauses[:-1])}, and {clauses[-1]}"
+        first = f"Your answers point to {label} skin: {joined}."
     sentences = [first, SKIN_TYPE_MEANING[label]]
     if label == "combination" and _has_mixed_signs(answers):
         sentences.insert(1, "Having oily areas alongside tight or flaky ones is the typical sign of combination skin.")

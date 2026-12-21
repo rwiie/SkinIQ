@@ -63,7 +63,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
         <h2 id="concern-h" className="text-[2rem]">Skin concerns</h2>
         {a.concerns.length === 0
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
-          : <ul className="mt-4 divide-y divide-line border-y border-line">
+          : <ul className="mt-4 divide-y divide-line border-b border-line">
               {a.concerns.map((c) => (
                 <li key={c.concern} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-3.5">
                   <span className={`w-24 shrink-0 rounded-full px-3 py-1 text-center text-xs font-medium ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>

@@ -104,7 +104,7 @@ def explain_skin_analysis(usce: USCE) -> dict:
     return {
         "skin_type": usce.skin_type,
         "skin_type_text": usce.skin_type_text or f"Your skin type is {usce.skin_type}, based on your answers.",
-        "skin_type_reasons": usce.skin_type_reasons[:3],
+        "skin_type_reasons": usce.skin_type_reasons,  # every answer behind the type, as named in skin_type_text
         "concerns": concerns,
         "no_concerns_text": None if concerns else "No skin concerns were detected.",
         "sensitive": usce.is_sensitive,

@@ -41,6 +41,35 @@ def test_skin_type_explanation_is_plain_text(answers, label, expect):
     assert 2 <= text.count(". ") + 1 <= 3
 
 
+@pytest.mark.parametrize("answers, label, said, left_out", [
+    # flakiness "sometimes" and tightness "sometimes" point to dry/combination, not oily: left out
+    (dict(oiliness="slightly_oily", oil_location="all_over", tightness="sometimes", flakiness="sometimes"), "oily",
+     "Your answers point to oily skin: your skin gets slightly oily all over your face during the day.",
+     ["tight", "dry patches"]),
+    (dict(oiliness="very_oily", oil_location="nowhere", tightness="often", flakiness="yes"), "dry",
+     "Your answers point to dry skin: your skin has no shiny areas, it often feels tight after washing, "
+     "and you often get dry or flaky patches.", ["very oily"]),
+    (dict(oiliness="slightly_oily", oil_location="all_over", tightness="rarely", flakiness="yes"), "combination",
+     "Your answers point to combination skin: your skin gets slightly oily during the day "
+     "and you often get dry or flaky patches.", ["all over", "rarely"]),
+])
+def test_skin_type_explanation_names_only_the_answers_behind_it(answers, label, said, left_out):
+    assert assess_skin_type(answers).label == label
+    text = explain_skin_type(answers, label)
+    assert text.startswith(said)
+    first = text.split(". ")[0]
+    assert not any(w in first for w in left_out)
+
+
+def test_results_list_every_answer_behind_the_skin_type(answers):
+    from skiniq.explain import explain_skin_analysis
+    from skiniq.fusion import build_usce
+
+    skin = dict(oiliness="very_oily", oil_location="t_zone", tightness="often", flakiness="yes")
+    reasons = explain_skin_analysis(build_usce(answers(**skin)))["skin_type_reasons"]
+    assert reasons == assess_skin_type(skin).reasons and len(reasons) == 5
+
+
 def test_evidence_uses_valid_options_and_skin_types():
     for qid, table in SKIN_TYPE_EVIDENCE.items():
         assert set(table) == set(QUESTIONS_BY_ID[qid].options), qid
