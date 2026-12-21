@@ -23,7 +23,6 @@ jobs:
         run: |
           mkdir -p space/data/raw space/tools
           cp -r Dockerfile .dockerignore requirements-server.txt api skiniq web space/
-          mkdir -p space/app && cp -r app/static space/app/
           cp -r data/knowledge space/data/
           cp data/raw/products.csv space/data/raw/
           cp tools/export_onnx.py space/tools/

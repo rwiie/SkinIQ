@@ -1,6 +1,6 @@
 """User questionnaire (updated Appendix A) and skin type scoring.
 
-The questions are defined here once so the Streamlit UI can render them and the
+The questions are defined here once so the web app can render them and the
 pipeline can read the answers by id.
 
 Skin type is assessed from the questionnaire: the image model could not learn

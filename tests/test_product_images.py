@@ -139,10 +139,8 @@ def test_not_an_image_raises():
         pi.tidy_photo(b"<html>not an image</html>")
 
 
-def test_routine_photos_skip_products_without_a_usable_photo(monkeypatch):
-    import app.services as services
-
-    services.product_photo.cache_clear()
+def test_product_photos_skip_missing_or_non_image_responses(monkeypatch):
+    import api.main as api
 
     class Resp:
         def __init__(self, status, ctype, content):
@@ -151,13 +149,10 @@ def test_routine_photos_skip_products_without_a_usable_photo(monkeypatch):
     responses = {"https://img/ok.png": Resp(200, "image/png", _png(_bottle(body=(40, 120, 200)))),
                  "https://img/404.png": Resp(404, "text/html", b""),
                  "https://img/html.png": Resp(200, "text/html", b"<html>")}
-    monkeypatch.setattr(services.requests, "get", lambda url, timeout: responses[url])
-    step = lambda title, url: {"product": {"product": title, "image_url": url}}
-    result = {"routine": {"morning": [step("A", "https://img/ok.png"), step("B", "https://img/404.png")],
-                          "evening": [step("C", "https://img/html.png"), step("D", None)]}}
-    photos = services.routine_photos(result)
-    assert list(photos) == ["A"] and photos["A"].startswith(b"\x89PNG")
-    services.product_photo.cache_clear()
+    monkeypatch.setattr(api.requests, "get", lambda url, timeout: responses[url])
+    assert api.product_photo_bytes("https://img/ok.png").startswith(b"\x89PNG")
+    assert api.product_photo_bytes("https://img/404.png") is None
+    assert api.product_photo_bytes("https://img/html.png") is None
 
 
 def test_gallery_is_in_sync_with_the_photo_list():

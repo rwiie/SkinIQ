@@ -17,6 +17,6 @@ export default defineConfig(({ mode }) => {
     },
     define: { 'import.meta.env.VITE_DEMO': JSON.stringify(demo ? '1' : '0') },
     build: demo ? { outDir: 'dist-demo', assetsInlineLimit: 100_000_000 } : {},
-    server: { proxy: { '/api': 'http://127.0.0.1:8000', '/app/static': 'http://127.0.0.1:8000' } },
+    server: { proxy: { '/api': 'http://127.0.0.1:8000', '/static': 'http://127.0.0.1:8000' } },
   }
 })

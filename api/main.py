@@ -8,8 +8,8 @@ Endpoints (all under /api):
   POST /report          the PDF report of a result
   GET  /camera-config   thresholds and model files for the live camera guide
 
-The camera guide's browser code and detector (app/static/facedetect/, shared with the Streamlit app)
-are served at /app/static/facedetect/, and its two face-part models at /app/static/photo_check/.
+The camera guide's browser code and detector (api/static/facedetect/) are served at /static/facedetect/,
+and its two face-part models at /static/photo_check/.
 
 The built React app in web/dist is served at / when present. Run with `fastapi dev` (see
 [tool.fastapi] in pyproject.toml). The OpenWeatherMap key stays on the server
@@ -50,7 +50,7 @@ MAX_PHOTO_BYTES = 15 * 1024 * 1024
 PHOTO_HOSTS = {"incidecoder-content.storage.googleapis.com", "inkeedecoder.com", "incidecoder.com"}
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
-FACEDETECT = ROOT / "app" / "static" / "facedetect"
+FACEDETECT = ROOT / "api" / "static" / "facedetect"
 BROWSER_MODELS = ("face_parsing", "palm")   # the camera guide's trained models (as app/services.py)
 
 app = FastAPI(title="SkinIQ API", max_body_size=MAX_PHOTO_BYTES + 1024 * 1024)
@@ -85,7 +85,7 @@ def _weather(lat: float, lon: float, place: str | None) -> EnvironmentData:
 
 
 def weather_at(lat: float, lon: float, place: str | None = None) -> EnvironmentData:
-    """Cached on a ~100 m grid, but the exact position is reported (as in the Streamlit app)."""
+    """Cached on a ~100 m grid, but the exact position is reported."""
     w = _weather(round(lat, 3), round(lon, 3), place)
     location = w.location if place or w.location != coordinates_label(round(lat, 3), round(lon, 3)) \
         else coordinates_label(lat, lon)
@@ -164,7 +164,7 @@ def catalogue(response: Response) -> list[dict[str, Any]]:
 
 
 def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:
-    """Validate answers against QUESTIONS and fill the defaults the Streamlit wizard uses."""
+    """Validate answers against QUESTIONS and fill the defaults for optional questions."""
     out: dict[str, Any] = {}
     missing = []
     for q in QUESTIONS:
@@ -342,11 +342,11 @@ def camera_config() -> CameraConfigOut:
     paths = _browser_model_paths(download=False)
     if paths is None:
         threading.Thread(target=_download_models, daemon=True).start()
-    return CameraConfigOut(static_base="app/static/facedetect/", settings=settings(),
+    return CameraConfigOut(static_base="static/facedetect/", settings=settings(),
                            parts_models={k: p.name for k, p in paths.items()} if paths else None)
 
 
-@app.get("/app/static/photo_check/{filename}", include_in_schema=False)
+@app.get("/static/photo_check/{filename}", include_in_schema=False)
 def browser_model(filename: str) -> FileResponse:
     paths = _browser_model_paths(download=False) or {}
     for p in paths.values():
@@ -356,7 +356,7 @@ def browser_model(filename: str) -> FileResponse:
     raise HTTPException(404, "Not found.")
 
 
-app.mount("/app/static/facedetect", StaticFiles(directory=FACEDETECT), name="facedetect")
+app.mount("/static/facedetect", StaticFiles(directory=FACEDETECT), name="facedetect")
 
 
 # ---- built front end -------------------------------------------------------------------------

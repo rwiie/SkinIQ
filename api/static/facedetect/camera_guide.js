@@ -1,5 +1,5 @@
-// Camera with a head-and-shoulders guide and live face checks, shared by the Streamlit app
-// (app/components/camera.py) and the React app (web/src/components/FaceCamera.tsx).
+// Camera with a head-and-shoulders guide and live face checks, used by the React app
+// (web/src/components/FaceCamera.tsx).
 // The checks mirror skiniq/vision/quality.py; thresholds are passed in as data.settings.
 // Expected DOM: .cam > .stage > (video, img.still, svg.guide, .status) and .controls > (button.shoot, button.retake).
 const instances = new WeakMap();
@@ -250,7 +250,7 @@ function loadPartsModels(base, files) {
     partsPromise = (async () => {
       const root = new URL(base, document.baseURI).href;
       const ort = await import(root + "ort.wasm.bundle.min.mjs");   // already loaded for YuNet
-      const modelsRoot = new URL("app/static/photo_check/", document.baseURI).href;
+      const modelsRoot = new URL("static/photo_check/", document.baseURI).href;
       const [parse, palm, anchors] = await Promise.all([
         ort.InferenceSession.create(modelsRoot + files.face_parsing, { executionProviders: ["wasm"] }),
         ort.InferenceSession.create(modelsRoot + files.palm, { executionProviders: ["wasm"] }),

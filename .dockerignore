@@ -17,8 +17,6 @@ web/dist-demo
 web/demo
 # Not needed by the server image
 .github
-app/*
-!app/static
 docs
 training
 tests

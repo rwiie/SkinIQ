@@ -40,8 +40,8 @@ export async function checkPhoto(photo: Blob, source: 'camera' | 'upload'): Prom
   return r.ok ? r.json() : fail(r)
 }
 
-/** A place name for coordinates, from BigDataCloud's free client-side reverse geocoding (as in the
- *  Streamlit app); empty if it is unavailable. */
+/** A place name for coordinates, from BigDataCloud's free client-side reverse geocoding;
+ *  empty if it is unavailable. */
 export async function placeName(lat: number, lon: number): Promise<string> {
   try {
     const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,

@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // The live guide's logic (YuNet face detection, framing, glasses/mask/hand/lighting checks) is the
-// same browser code the Streamlit camera uses: app/static/facedetect/camera_guide.js, served by the API.
+// browser code in api/static/facedetect/camera_guide.js, served by the API.
 interface CameraConfig { static_base: string; settings: unknown; parts_models: Record<string, string> | null }
 type Mount = (c: { data: unknown; parentElement: HTMLElement; setStateValue: (k: string, v: string | null) => void }) => () => void
 
-const GUIDE_URL = '/app/static/facedetect/camera_guide.js'
+const GUIDE_URL = '/static/facedetect/camera_guide.js'
 
 async function dataUrlToBlob(url: string): Promise<Blob> {
   return (await fetch(url)).blob()

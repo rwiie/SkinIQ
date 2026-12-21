@@ -1,15 +1,15 @@
 # SkinIQ
 
-Final Year Project: Personalized Korean Skincare Advisory Platform (Streamlit, Python 3.11+).
+Final Year Project: Personalized Korean Skincare Advisory Platform (FastAPI + React, Python 3.11+).
 See README.md for the pipeline, project layout and roadmap.
 
 ## Conventions
 
-- Library code lives in the `skiniq/` package; the Streamlit app in `app/`, the FastAPI server in `api/` and the React app in `web/` only handle UI/HTTP and call `skiniq.pipeline`.
+- Library code lives in the `skiniq/` package; the FastAPI server in `api/` and the React app in `web/` only handle UI/HTTP and call `skiniq.pipeline`.
 - React UI design tokens (colors, fonts) live in `web/src/index.css` (`@theme`); reuse them instead of new hex values.
 - Class labels (skin types, conditions) are defined once in `skiniq/config.py`; import them, don't redefine.
 - Knowledge-base rules: one module per knowledge base in `skiniq/rules/`. Every rule needs a pytest case in `tests/`, including edge-case user profiles (proposal 3.8).
-- Secrets (OpenWeatherMap key) come from `st.secrets` or the `OPENWEATHER_API_KEY` env var. Never hard-code or commit them.
+- Secrets (OpenWeatherMap key) come from the `OPENWEATHER_API_KEY` env var. Never hard-code or commit them.
 - Raw images and model weights are not committed (`data/raw/`, `models/` are gitignored).
 - Skin concerns: multi-label (sigmoid + BCE, per-concern thresholds). Skin type: questionnaire (`SKIN_TYPE_IMAGE_WEIGHT = 0`).
 - Run `pytest` before committing.
@@ -18,7 +18,6 @@ See README.md for the pipeline, project layout and roadmap.
 
 | Work | Skill |
 |---|---|
-| Streamlit UI, caching, deployment | `developing-with-streamlit` |
 | React UI design (`web/`) | `frontend-design`, `impeccable`, `better-typography`, `design-taste-frontend` |
 | React code and performance | `vercel-react-best-practices` |
 | Accessibility and UI review | `accessibility`, `web-design-guidelines` |

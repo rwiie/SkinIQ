@@ -1,4 +1,4 @@
-# What the web server (api/ + skiniq/) needs, without Streamlit, notebooks, plotting or PyTorch.
+# What the web server (api/ + skiniq/) needs, without notebooks, plotting or PyTorch.
 # The skin-concern model runs with ONNX Runtime (skiniq/vision/onnx_classifier.py); the Dockerfile
 # exports it from the PyTorch checkpoint in a separate build stage, so the server never loads torch.
 numpy>=1.26

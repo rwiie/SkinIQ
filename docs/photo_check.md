@@ -19,7 +19,7 @@ visibility checks now use published pre-trained models, used as they are (no tra
 
 Models are downloaded on first use into `models/photo_check/` and checked against their SHA-256
 (`skiniq/vision/face_models.py`). The camera runs YuNet, face parsing and the palm detector in the browser with
-ONNX Runtime Web (CPU, no WebGL); the app copies the two larger models to `app/static/photo_check/` for it.
+ONNX Runtime Web (CPU, no WebGL); the API serves the two larger models at `/static/photo_check/` for it.
 If the models cannot be downloaded, the server falls back to the earlier rule-based checks.
 
 ## Checks and messages

@@ -25,10 +25,7 @@ MULTILABEL_IMAGE_SIZE = 224  # multi-label skin concern model input (224 x 224)
 
 
 def openweather_api_key() -> str | None:
-    """Return the OpenWeatherMap key from the environment, or None if unset.
-
-    The Streamlit app passes st.secrets["OPENWEATHER_API_KEY"] explicitly instead.
-    """
+    """Return the OpenWeatherMap key from the environment, or None if unset."""
     return os.environ.get("OPENWEATHER_API_KEY")
 
 # Weight of the image model's skin type prediction when fused with the questionnaire

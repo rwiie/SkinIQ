@@ -18,7 +18,7 @@ data/processed/*
 !data/processed/.gitkeep
 data/processed_unique/
 models/*
-app/static/photo_check/
+api/static/photo_check/
 !models/.gitkeep
 
 # Notebooks / OS

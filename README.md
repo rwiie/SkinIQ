@@ -11,7 +11,7 @@ with TF-IDF + cosine similarity, and explains every recommendation.
 
 ```
 facial image ──► EfficientNet-V2 ──┐
-user questionnaire ────────────────┼─► USCE (fusion) ─► KB rule filters ─► TF-IDF ranking ─► explanations ─► Streamlit UI
+user questionnaire ────────────────┼─► USCE (fusion) ─► KB rule filters ─► TF-IDF ranking ─► explanations ─► web app (FastAPI + React)
 OpenWeatherMap (temp/humidity/UV) ─┘
 ```
 
@@ -39,8 +39,8 @@ OpenWeatherMap (temp/humidity/UV) ─┘
 | `skiniq/vision/quality.py`, `skiniq/vision/face_models.py` | Photo check: framing, face parts, hands, lighting ([docs/photo_check.md](docs/photo_check.md)) | 3.7 |
 | `docs/figures/`, `tools/make_figures.py` | Report figures 4.4.1 and 4.4.3, drawn from the saved results in `training/results/` | 4.4 |
 | `docs/gallery/`, `tools/make_gallery.py` | [Product photo gallery](docs/gallery/README.md) (all products, by category) | 3.7 |
-| `app/streamlit_app.py` | Streamlit prototype | 3.7 |
 | `api/main.py` | FastAPI server for the React front end (wraps `skiniq.pipeline`) | 3.7 |
+| `api/static/facedetect/` | Browser face detector and camera guide for the selfie camera | 3.7 |
 | `web/` | React front end (Vite, TypeScript, Tailwind) | 3.7 |
 | `training/` | Data preparation and model training | 3.5, 3.6.1 |
 | `tests/` | Rule validation, recommender and pipeline tests | 3.8 |
@@ -55,8 +55,8 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-Add your OpenWeatherMap key to `.streamlit/secrets.toml` (copy `.streamlit/secrets.toml.example`).
-Never commit that file.
+Weather comes from Open-Meteo, which needs no key. To use OpenWeatherMap as a fallback, set the
+`OPENWEATHER_API_KEY` environment variable. Never commit the key.
 
 ## Prepare data
 
@@ -67,12 +67,6 @@ python training/prepare_data.py
 See `data/README.md` for where the raw datasets go.
 
 ## Run
-
-Streamlit prototype:
-
-```bash
-streamlit run app/streamlit_app.py
-```
 
 React front end with the FastAPI server. Build the front end once (Node 20+), then start the server; it serves
 the app and the API at http://127.0.0.1:8000:
@@ -161,7 +155,7 @@ pytest
 5. Knowledge-base rules (3.6.3) ✅ 34 rules in 4 knowledge bases, see `docs/rules.md`
 6. TF-IDF recommendation ranking (3.6.4) ✅ see `docs/ranking.md`
 7. Explanations + pipeline integration (3.6.5) ✅ see `docs/pipeline.md`
-8. Streamlit prototype (3.7) ✅ see `docs/app.md`
+8. Web app (3.7) ✅ FastAPI + React (`api/`, `web/`); it replaced the first Streamlit prototype, which is still in the git history
 9. Debugging and code review
 10. Testing and evaluation (3.8)
 11. Deployment
