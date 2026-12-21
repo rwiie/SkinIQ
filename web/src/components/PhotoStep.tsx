@@ -50,7 +50,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   )
 
   return (
-    <section aria-labelledby="photo-h" className="rounded-[28px] bg-card p-4 sm:p-8">
+    <section aria-labelledby="photo-h">
       {mode === 'camera'
         ? <div className="grid gap-5 lg:grid-cols-[auto_1fr] lg:items-start">
             <div className="lg:order-2">{intro}
@@ -130,7 +130,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   }
 
   return (
-    <section aria-labelledby="loc-h" className="max-w-3xl rounded-[28px] bg-sage p-6 sm:p-10">
+    <section aria-labelledby="loc-h" className="max-w-3xl">
       <h2 id="loc-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">Today's weather</h2>
       <p className="mt-3 max-w-[52ch]">
         Share your location to adjust the routine for today's UV index, humidity and temperature. Only the weather

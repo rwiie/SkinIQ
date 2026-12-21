@@ -7,7 +7,7 @@ import { Wizard } from './components/Wizard'
 import { enter } from './components/motion'
 import { BannerProvider } from './components/overlays'
 import { QuestionsSkeleton } from './components/Skeleton'
-import { Callout, Pill, Wordmark } from './components/ui'
+import { Callout, Pill } from './components/ui'
 import type { Questionnaire, Result } from './types'
 
 type View = { name: 'home' } | { name: 'wizard' } | { name: 'results'; result: Result; photo: Blob | null }
@@ -27,11 +27,10 @@ export default function App() {
     <div className="min-h-dvh">
       {view.name === 'home'
         ? <Home onStart={() => setView({ name: 'wizard' })} />
-        : <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
-            <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home" className="text-[1.7rem] leading-none">
-              <Wordmark />
-            </button>
-            <span className="text-sm text-ink-soft">Personalized Korean skincare</span>
+        : <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
+            <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
+              className="min-h-11 text-[0.85rem] font-medium tracking-[0.16em] sm:text-[1rem]">SKINIQ</button>
+            <span className="font-display text-[1rem] tracking-[-0.01em] sm:text-[1.25rem]">Personalized Korean Skincare</span>
           </header>}
       {view.name === 'wizard' && (questionnaire
         ? <Wizard questionnaire={questionnaire} onExit={() => setView({ name: 'home' })}

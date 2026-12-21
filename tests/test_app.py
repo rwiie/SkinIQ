@@ -77,7 +77,7 @@ def test_photo_step_shows_photo_choice_and_location():
 def test_next_needs_a_photo_or_skip():
     at = AppTest.from_file(PAGE, default_timeout=120).run()
     nxt(at)
-    assert at.session_state.step == 0 and "press Skip" in at.error[0].value
+    assert at.session_state.step == 0 and 'press "Skip"' in at.error[0].value
 
 
 def test_skip_goes_to_section_a_without_a_photo():

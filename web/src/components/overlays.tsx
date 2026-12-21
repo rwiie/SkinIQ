@@ -48,7 +48,7 @@ interface ConfirmProps {
 }
 
 /** Calm confirmation: scale and fade in the middle of the screen. */
-export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, onConfirm, onCancel }: ConfirmProps) {
+export function ConfirmDialog({ open, title, hideTitle = false, children, confirmLabel, cancelLabel, onConfirm, onCancel }: ConfirmProps & { hideTitle?: boolean }) {
   const ref = useModal(open, onCancel)
   const id = useId()
   return (
@@ -60,8 +60,8 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
             className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
             initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
             transition={enter(0.32)}>
-            <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
-            <div className="mt-3 text-ink-soft">{children}</div>
+            <h2 id={id} className={hideTitle ? 'sr-only' : 'text-[1.7rem] leading-tight'}>{title}</h2>
+            <div className={hideTitle ? 'text-[1.05rem]' : 'mt-3 text-ink-soft'}>{children}</div>
             <div className="mt-6 flex flex-wrap gap-3">
               <Pill onClick={onConfirm}>{confirmLabel}</Pill>
               <Pill tone="line" onClick={onCancel}>{cancelLabel}</Pill>

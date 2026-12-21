@@ -92,7 +92,7 @@ def missing(step: int) -> list[str]:
 def step_problem(step: int) -> str | None:
     if step == PHOTO:
         if not st.session_state.photo_bytes:
-            return "Add a photo that passes the check, or press Skip to continue without one."
+            return 'Upload a photo or press "Skip" to continue without one.'
         return None
     gaps = missing(step)
     if not gaps:

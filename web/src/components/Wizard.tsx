@@ -7,6 +7,14 @@ import { ResultsSkeleton } from './Skeleton'
 import { QuestionField } from './QuestionField'
 import { Callout, Pill } from './ui'
 
+function ArrowLeft({ className = 'size-6' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
 // Photo, today's weather, then the questionnaire: sections A, B and C & D.
 // The titles are read by screen readers only; the pages show no heading.
 const STEPS = [
@@ -50,7 +58,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
     setError(null)
     if (step === 0) {
       if (skip) setSkipPhoto(true)
-      else if (photo.status !== 'ok') return setError('Add a photo that passes the check, or skip the photo to continue without one.')
+      else if (photo.status !== 'ok') return setError('Upload a photo or press "Skip" to continue without one.')
       else setSkipPhoto(false)
       return setStep(1)
     }
@@ -76,7 +84,14 @@ export function Wizard({ questionnaire, onDone, onExit }: {
 
   return (
     <main className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col px-4 pb-6 sm:px-8">
-      <ol aria-label="Progress" className="mt-2 grid grid-cols-5 gap-2 sm:gap-3">
+      <div className="mt-2 flex items-start gap-3 sm:gap-4">
+      {step === 0 && (
+        <button type="button" onClick={onExit} aria-label="Back to the home page"
+          className="-mt-2.5 -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-cream">
+          <ArrowLeft />
+        </button>
+      )}
+      <ol aria-label="Progress" className="grid flex-1 grid-cols-5 gap-2 sm:gap-3">
         {STEPS.map((s, i) => (
           <li key={s.title} aria-current={i === step ? 'step' : undefined}
             className={`border-t-2 pt-2 text-xs sm:text-sm ${i <= step ? 'border-ink' : 'border-ink/20 text-ink-soft'}`}>
@@ -85,6 +100,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           </li>
         ))}
       </ol>
+      </div>
 
       <h1 ref={headingRef} tabIndex={-1} className="sr-only">
         Step {step + 1} of {STEPS.length}: {STEPS[step].title}
@@ -112,18 +128,18 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       )}
 
       <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 ${step < QUESTIONS_FROM ? 'mt-auto' : 'mt-10'}`}>
-        <Pill tone="line" onClick={() => (step === 0 ? onExit() : setStep(step - 1))} disabled={busy}>Back</Pill>
+        {step > 0 && <Pill tone="line" onClick={() => setStep(step - 1)} disabled={busy}><ArrowLeft className="-ml-1 size-4" />Previous</Pill>}
         <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
         </Pill>
-        {step === 0 && <Pill tone="quiet" onClick={() => setConfirmSkip(true)}>Skip the photo</Pill>}
+        {step === 0 && <Pill tone="line" onClick={() => setConfirmSkip(true)}>Skip</Pill>}
       </div>
 
-      <ConfirmDialog open={confirmSkip} title="Continue without a photo?"
-        confirmLabel="Continue without a photo" cancelLabel="Add a photo"
+      <ConfirmDialog open={confirmSkip} title="Skip the photo?" hideTitle
+        confirmLabel="Skip" cancelLabel="Close"
         onConfirm={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)}>
-        Your skin type and concerns will come from your answers only. You can come back and add a photo before you see
-        your results.
+        If you skip, concerns will come from your answers only. You can come back and add a photo before you see your
+        results.
       </ConfirmDialog>
     </main>
   )
