@@ -78,8 +78,9 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
 
       <section aria-labelledby="weather-h" className="mt-12">
         <h2 id="weather-h" className="text-[2rem]">Today's weather</h2>
-        <div className="mt-4">{env && <ResultWeather env={env} location={a.location} />}</div>
-        <p className="mt-4 max-w-[75ch]">{a.environment_text}</p>
+        <div className="mt-4">
+          {env ? <ResultWeather env={env} location={a.location} /> : <p>{a.environment_text}</p>}
+        </div>
       </section>
 
       <section className="mt-12">
