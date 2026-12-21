@@ -33,10 +33,10 @@ function CountUp({ value }: { value: number }) {
 export function WeatherCards({ w }: { w: Weather }) {
   // OpenWeatherMap (the fallback) has no UV on its free plan: those two cards then say "Not available"
   const tiles: { key: keyof typeof WEATHER_ICONS; label: string; value: number | null; unit: string }[] = [
-    { key: 'temperature', label: 'Average temperature', value: w.temperature_c, unit: '°C' },
-    { key: 'humidity', label: 'Average humidity', value: w.humidity_pct, unit: '%' },
-    { key: 'uv', label: 'Average UV index', value: w.uv_index, unit: '' },
-    { key: 'peak', label: 'Peak UV index', value: w.uv_max, unit: '' },
+    { key: 'temperature', label: 'Average\ntemperature', value: w.temperature_c, unit: '°C' },
+    { key: 'humidity', label: 'Average\nhumidity', value: w.humidity_pct, unit: '%' },
+    { key: 'uv', label: 'Average\nUV index', value: w.uv_index, unit: '' },
+    { key: 'peak', label: 'Peak\nUV index', value: w.uv_max, unit: '' },
   ]
   // the place card is exactly as wide as the four weather cards below it (w-0 min-w-full: the
   // place name and the note wrap instead of widening the block)
@@ -55,7 +55,7 @@ export function WeatherCards({ w }: { w: Weather }) {
         {tiles.map((t) => (
           <li key={t.key} className="flex size-40 flex-col items-center justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
             {WEATHER_ICONS[t.key]}
-            <span className="text-sm text-ink-soft">{t.label}</span>
+            <span className="whitespace-pre-line text-sm leading-snug text-ink-soft">{t.label}</span>
             {t.value == null
               ? <span className="text-sm font-medium leading-tight">Not available</span>
               : <span className="tabular text-[1.75rem] font-semibold leading-none">
