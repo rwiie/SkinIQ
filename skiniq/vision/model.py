@@ -12,10 +12,9 @@ from PIL import Image
 from torchvision import transforms as T
 
 from skiniq.config import IMAGE_SIZE
+from skiniq.vision.onnx_classifier import IMAGENET_MEAN, IMAGENET_STD  # one definition, shared with the server
 
 DEFAULT_MODEL = "tf_efficientnetv2_s.in21k_ft_in1k"
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
 def build_model(

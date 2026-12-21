@@ -8,8 +8,8 @@ services:
     dockerfilePath: ./Dockerfile
     branch: main
     autoDeploy: true            # redeploy on every push to main
-    # free has 512 MB: enough without a photo, but photo analysis needs about 500 MB and can run out.
-    # For a reliable photo analysis choose a plan with at least 1 GB (e.g. standard). See README.
+    # The server uses about 300 MB after photo analysis, within the free plan's 512 MB.
+    # The free plan's small CPU share makes photo analysis slow; Hugging Face Spaces is faster (README).
     plan: free
     healthCheckPath: /api/health
     envVars:

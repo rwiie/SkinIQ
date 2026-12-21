@@ -111,32 +111,38 @@ python tools/make_web_demo.py path/to/profiles.json
 cd web && npm run build:demo
 ```
 
-## Put it online (Render)
+## Put it online (Hugging Face Spaces)
 
-The repository deploys to [Render](https://render.com) as one Docker web service (`Dockerfile`,
-`render.yaml`): the image builds the React UI, installs the server's packages (`requirements-server.txt`,
-CPU-only PyTorch) and downloads the trained models, then runs the FastAPI server, which serves the UI too.
+The site runs as one Docker container (`Dockerfile`): it builds the React UI, exports the trained
+skin-concern model from PyTorch to ONNX (`tools/export_onnx.py`, which checks the export gives the same
+scores), then runs the FastAPI server with ONNX Runtime, which also serves the UI. The running server has
+no PyTorch or pandas (`requirements-server.txt`); it uses about 100 MB idle and about 300 MB after photo
+analysis (measured in the image with a 512 MB limit).
+
+The free Hugging Face Spaces hardware (CPU basic: 2 vCPU, 16 GB) runs it comfortably. Every push to `main`
+copies the files the image needs to the Space (`.github/workflows/deploy-hf-space.yml`), and the Space
+rebuilds and restarts.
 
 One-time setup:
 
-1. Sign in to Render with GitHub and allow it to read this repository.
-2. In the Render dashboard choose **New > Blueprint**, pick this repository and the `main` branch. Render reads
-   `render.yaml` and creates the `skiniq` web service.
-3. When it asks for `OPENWEATHER_API_KEY`, paste the key there (it stays in Render, never in git). Without
-   it the app still works, with no weather step.
-4. Wait for the first build (about 10-15 minutes: PyTorch and the models are large). The site is then at
-   the `onrender.com` address Render shows.
+1. Create a Hugging Face account. In **Settings > Access Tokens** create a token with the **Write** role.
+2. In this GitHub repository open **Settings > Secrets and variables > Actions**:
+   - **Secrets** tab: add `HF_TOKEN` with the token as its value.
+   - **Variables** tab: add `HF_SPACE` with the Space's name, `your-hf-username/skiniq`.
+3. Open the **Actions** tab, choose **Deploy to Hugging Face Spaces** and **Run workflow** (or push to
+   `main`). It creates the Space if it does not exist and uploads the files.
+4. On the Space page open **Settings > Variables and secrets** and add the secret `OPENWEATHER_API_KEY`
+   (without it the app works with no weather step). The Space restarts with it.
+5. The first build takes about 10 minutes (it installs PyTorch to export the model). The site is then at
+   `https://your-hf-username-skiniq.hf.space`.
 
-After that, every push to `main` (UI or server) rebuilds and redeploys automatically: the new version
-is live a few minutes after the push, once its build passes the health check (`/api/health`); until
-then the previous version stays up. On the free plan the service sleeps after a while without visitors
-and the first request after that takes about a minute.
+A free Space sleeps after 48 hours without visitors and wakes on the next visit (about a minute or two).
 
-Memory: answers without a photo use about 140 MB, but once a photo has been analyzed the server holds
-the skin-concern model and the photo-check models and sits at about 500 MB (measured in the Docker image).
-Render's free plan has 512 MB, so photo analysis can run out of memory and restart the service. For a
-reliable demo with photos, change `plan:` in `render.yaml` (or the instance type in the dashboard) to one
-with at least 1 GB.
+The same image also runs on Render (`render.yaml`, New > Blueprint) or any Docker host:
+
+```bash
+docker build -t skiniq . && docker run -p 8000:8000 -e OPENWEATHER_API_KEY=... skiniq
+```
 
 ## Test
 

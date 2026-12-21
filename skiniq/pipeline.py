@@ -61,12 +61,28 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
 
     Returns None (and records the reason in LAST_MODEL_ERROR) if the weights are missing
     and cannot be downloaded. Successful loads are cached; failures are retried next time.
+
+    If the model has been exported to ONNX (tools/export_onnx.py, done when the Docker image is
+    built), that copy is used: same weights and results, run with ONNX Runtime instead of PyTorch,
+    which saves several hundred MB of memory on the server.
     """
+    from skiniq.vision.onnx_classifier import OnnxSkinClassifier, meta_path
+    from skiniq.vision.weights import MODEL_SHA256, TTA_THRESHOLDS, ModelUnavailable, ensure_model, sha256
+
+    onnx = SKIN_CONCERN_MODEL.with_suffix(".onnx")   # the export sits next to the checkpoint
+    if path is None and onnx.exists() and meta_path(onnx).exists():
+        key = str(onnx)
+        if key not in _CLASSIFIERS:
+            clf = OnnxSkinClassifier.load(onnx)
+            if clf.multilabel and clf.source_sha256 == MODEL_SHA256:
+                clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)  # the app's v2 model, as below
+            _CLASSIFIERS[key] = clf
+        return _CLASSIFIERS[key]
+
     path = SKIN_CONCERN_MODEL if path is None else path
     key = str(path)
     if key in _CLASSIFIERS:
         return _CLASSIFIERS[key]
-    from skiniq.vision.weights import MODEL_SHA256, TTA_THRESHOLDS, ModelUnavailable, ensure_model, sha256
 
     LAST_MODEL_ERROR.clear()
     try:

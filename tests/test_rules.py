@@ -77,13 +77,12 @@ def test_lookalike_ingredients_not_misdetected(ingredient, not_group):
 
 
 def test_catalogue_cleaning_drops_empty_and_duplicates():
-    import pandas as pd
-    raw = pd.DataFrame({
-        "brand": ["A", "A", "B"], "product": ["X", "X", "Y"], "category": ["Toner"] * 3,
-        "ingredients": ["Water", "Water", None], "afterUse": [None, None, "Drying"], "Unnamed: 5": [None] * 3,
-    })
-    df = clean_catalogue(raw)
-    assert len(df) == 1 and "Unnamed: 5" not in df and df.afterUse.iloc[0] == ""
+    # rows as csv.DictReader gives them: every cell a string, empty cells ""
+    raw = [{"brand": b, "product": p, "category": "Toner", "ingredients": i, "afterUse": a, "Unnamed: 5": ""}
+           for b, p, i, a in [(" A", "X ", "Water", ""), ("A", "X", "Water", ""), ("B", "Y", " ", "Drying")]]
+    rows = clean_catalogue(raw)
+    assert len(rows) == 1 and "Unnamed: 5" not in rows[0] and rows[0]["afterUse"] == ""
+    assert (rows[0]["brand"], rows[0]["product"]) == ("A", "X")
 
 
 def test_real_catalogue_loads():

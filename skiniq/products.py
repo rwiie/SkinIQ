@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-import pandas as pd
+import csv
 
 from skiniq.config import DATA_DIR
 
@@ -59,20 +59,25 @@ class IngredientRule:
     source: str
 
 
+def read_csv(path: str | Path) -> list[dict[str, str]]:
+    """Rows of a CSV file as dicts of strings (empty cells are ""). The standard library's csv module
+    rather than pandas: the server only reads three small tables, and pandas alone costs ~80 MB."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
 @lru_cache(maxsize=1)
 def load_aliases(path: str | Path = ALIASES_CSV) -> dict[str, str]:
-    df = pd.read_csv(path)
-    return {v.strip().lower(): s.strip() for v, s in zip(df.variant, df.standard_name)}
+    return {r["variant"].strip().lower(): r["standard_name"].strip() for r in read_csv(path)}
 
 
 @lru_cache(maxsize=1)
 def load_ingredient_table(path: str | Path = FUNCTIONS_CSV) -> tuple[IngredientRule, ...]:
-    df = pd.read_csv(path).fillna("")
     return tuple(
-        IngredientRule(r.ingredient, re.compile(r.pattern), r.group,
-                       tuple(f for f in r.functions.split("|") if f), tuple(c for c in r.concerns.split("|") if c),
-                       r.source)
-        for r in df.itertuples()
+        IngredientRule(r["ingredient"], re.compile(r["pattern"]), r["group"],
+                       tuple(f for f in r["functions"].split("|") if f), tuple(c for c in r["concerns"].split("|") if c),
+                       r["source"])
+        for r in read_csv(path)
     )
 
 
@@ -194,32 +199,35 @@ def ingredient_functions(ingredients: tuple[str, ...]) -> tuple[frozenset[str], 
     return frozenset(f for r in rows for f in r.functions), frozenset(c for r in rows for c in r.concerns)
 
 
-def clean_catalogue(raw: pd.DataFrame) -> pd.DataFrame:
-    df = raw.loc[:, ~raw.columns.str.startswith("Unnamed")].copy()
-    for col in ("brand", "product", "category"):
-        df[col] = df[col].astype(str).str.strip()
-    df = df.dropna(subset=["ingredients"])
-    df = df[df.ingredients.str.strip() != ""]
-    df = df.drop_duplicates(subset=["brand", "product"]).reset_index(drop=True)
-    df["afterUse"] = df["afterUse"].fillna("")
-    return df
+def clean_catalogue(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Catalogue rows with brand, product and category trimmed, without rows that have no
+    ingredients, and without repeated brand + product pairs (the first one is kept)."""
+    out, seen = [], set()
+    for r in rows:
+        r = {k: v for k, v in r.items() if k and not k.startswith("Unnamed")}
+        for col in ("brand", "product", "category"):
+            r[col] = r[col].strip()
+        if not r["ingredients"].strip() or (r["brand"], r["product"]) in seen:
+            continue
+        seen.add((r["brand"], r["product"]))
+        out.append(r)
+    return out
 
 
 @lru_cache(maxsize=4)
 def load_products(path: str | Path = PRODUCTS_CSV) -> tuple[Product, ...]:
-    df = clean_catalogue(pd.read_csv(path))
     products = []
-    for i, r in enumerate(df.itertuples()):
-        ingredients = split_ingredients(r.ingredients)
+    for i, r in enumerate(clean_catalogue(read_csv(path))):
+        ingredients = split_ingredients(r["ingredients"])
         functions, concerns = ingredient_functions(ingredients)
         products.append(Product(
             id=i,
-            brand=r.brand,
-            name=r.product,
-            category=r.category,
-            step=ROUTINE_STEP.get(r.category, "other"),
+            brand=r["brand"],
+            name=r["product"],
+            category=r["category"],
+            step=ROUTINE_STEP.get(r["category"], "other"),
             ingredients=ingredients,
-            tags=frozenset(t.strip() for t in r.afterUse.split(",") if t.strip()),
+            tags=frozenset(t.strip() for t in r["afterUse"].split(",") if t.strip()),
             groups=ingredient_groups(ingredients),
             functions=functions,
             concerns=concerns,
