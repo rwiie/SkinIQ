@@ -22,13 +22,13 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
         <video className="absolute inset-0 h-full w-full object-cover" src={`${import.meta.env.BASE_URL}hero.mp4`}
           autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
       )}
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-5 sm:px-[6vw] sm:py-9">
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-5 sm:px-[6vw] sm:py-8">
         <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}
-          className="text-[0.95rem] font-medium tracking-[0.02em] sm:text-[1.35rem]">SKINIQ</a>
-        <nav aria-label="Home" className="sm:absolute sm:left-1/2 sm:-translate-x-1/2">
-          <ul className="flex items-center text-[0.8rem] tracking-[0.03em] sm:text-[1.35rem]">
+          className="text-[0.85rem] font-medium tracking-[0.16em] sm:text-[1rem]">SKINIQ</a>
+        <nav aria-label="Home">
+          <ul className="flex items-center text-[0.68rem] tracking-[0.16em] sm:text-[0.85rem]">
             {NAV.map((n) => (
-              <li key={n.tab} className="flex items-center before:content-['|'] before:px-1.5 before:font-light sm:before:px-5 last:after:content-['|'] last:after:px-1.5 last:after:font-light sm:last:after:px-5">
+              <li key={n.tab} className="flex items-center not-first:before:content-['|'] not-first:before:px-2 not-first:before:font-light sm:not-first:before:px-4">
                 <button type="button" onClick={() => onNav(n.tab)}
                   className="min-h-11 uppercase underline-offset-[6px] decoration-1 hover:underline">{n.label}</button>
               </li>
