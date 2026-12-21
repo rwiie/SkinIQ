@@ -1,5 +1,5 @@
 /** Sun for the morning routine, crescent moon for the evening one. Decorative: the button text names the part. */
-export function DayPartIcon({ part, className = 'size-4' }: { part: 'morning' | 'evening'; className?: string }) {
+export function DayPartIcon({ part, className = 'size-5' }: { part: 'morning' | 'evening'; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"
       aria-hidden="true" className={className}>

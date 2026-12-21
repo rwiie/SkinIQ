@@ -109,7 +109,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
               <button key={k} role="tab" type="button" aria-selected={part === k} aria-controls="routine-panel"
                 onClick={() => setPart(k)}
                 className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-sand text-ink' : 'hover:bg-ink/5'}`}>
-                <DayPartIcon part={k} />{k === 'morning' ? 'Morning' : 'Night'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
+                <DayPartIcon part={k} />{k === 'morning' ? 'AM' : 'PM'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
               </button>
             ))}
           </div>
