@@ -67,8 +67,7 @@ QUESTIONS: tuple[Question, ...] = (
     Question("oiliness", SECTION_B, "7", "How oily does your skin become throughout the day?",
              {"very_oily": "Very oily", "slightly_oily": "Slightly oily", "balanced": "Balanced", "dry": "Dry"}),
     Question("oil_location", SECTION_B, "8", "Where does your skin get oily or shiny?",
-             {"t_zone": "T-zone only", "all_over": "All over", "nowhere": "Doesn’t get oily",
-              "not_sure": "Not sure"},
+             {"t_zone": "T-zone only", "all_over": "All over", "nowhere": "Doesn’t get oily"},
              help="The T-zone is your forehead, nose and chin."),
     Question("flakiness", SECTION_B, "9", "Do you frequently experience dry patches or flakiness?",
              {"yes": "Yes", "sometimes": "Sometimes", "no": "No"}),
@@ -111,7 +110,6 @@ SKIN_TYPE_EVIDENCE: dict[str, dict[str, dict[str, float]]] = {
         "t_zone": {"combination": 4},
         "all_over": {"oily": 2},
         "nowhere": {"normal": 1, "dry": 1},
-        "not_sure": {},
     },
     "tightness": {
         "often": {"dry": 2, "combination": 0.5},
@@ -187,7 +185,7 @@ _OILINESS_TEXT = {
     "dry": "stays dry",
 }
 _OIL_LOCATION_TEXT = {"t_zone": " on the T-zone (forehead, nose and chin)", "all_over": " all over your face",
-                      "nowhere": "", "not_sure": ""}
+                      "nowhere": ""}
 _SHINE_TEXT = {"t_zone": "gets shiny on the T-zone (forehead, nose and chin)", "all_over": "gets shiny all over",
                "nowhere": "has no shiny areas"}
 _TIGHTNESS_TEXT = {"often": "often feels tight after washing", "sometimes": "sometimes feels tight after washing",

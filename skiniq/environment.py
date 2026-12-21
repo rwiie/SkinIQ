@@ -200,7 +200,7 @@ def fetch_weather_at(lat: float, lon: float, place: str | None = None, api_key: 
         errors.append(f"Open-Meteo: {e}")
         if api_key:
             try:
-                w, source = _owm_today(lat, lon, api_key), "OpenWeatherMap (UV unavailable)"
+                w, source = _owm_today(lat, lon, api_key), "OpenWeatherMap"  # free plan: no UV index
             except WeatherError as e2:
                 errors.append(f"OpenWeatherMap: {e2}")
     if w is None:

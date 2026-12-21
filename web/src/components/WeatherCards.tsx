@@ -31,11 +31,12 @@ function CountUp({ value }: { value: number }) {
 }
 
 export function WeatherCards({ w }: { w: Weather }) {
-  const tiles: { key: keyof typeof WEATHER_ICONS; label: string; value: number; unit: string }[] = [
-    { key: 'temperature', label: 'Temperature', value: w.temperature_c, unit: '°C' },
-    { key: 'humidity', label: 'Humidity', value: w.humidity_pct, unit: '%' },
-    ...(w.uv_index != null ? [{ key: 'uv' as const, label: 'UV index', value: w.uv_index, unit: '' }] : []),
-    ...(w.uv_max != null ? [{ key: 'peak' as const, label: 'Peak UV index', value: w.uv_max, unit: '' }] : []),
+  // OpenWeatherMap (the fallback) has no UV on its free plan: those two cards then say "Not available"
+  const tiles: { key: keyof typeof WEATHER_ICONS; label: string; value: number | null; unit: string }[] = [
+    { key: 'temperature', label: 'Avg temperature', value: w.temperature_c, unit: '°C' },
+    { key: 'humidity', label: 'Avg humidity', value: w.humidity_pct, unit: '%' },
+    { key: 'uv', label: 'Avg UV index', value: w.uv_index, unit: '' },
+    { key: 'peak', label: 'Peak UV index', value: w.uv_max, unit: '' },
   ]
   return (
     <div>
@@ -53,13 +54,15 @@ export function WeatherCards({ w }: { w: Weather }) {
           <li key={t.key} className="flex size-36 flex-col items-center justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
             {WEATHER_ICONS[t.key]}
             <span className="text-sm text-ink-soft">{t.label}</span>
-            <span className="tabular text-[1.75rem] font-semibold leading-none">
-              <CountUp value={t.value} />{t.unit && <span className="text-[1.1rem] font-medium">{t.unit}</span>}
-            </span>
+            {t.value == null
+              ? <span className="text-sm font-medium leading-tight">Not available</span>
+              : <span className="tabular text-[1.75rem] font-semibold leading-none">
+                  <CountUp value={t.value} />{t.unit && <span className="text-[1.1rem] font-medium">{t.unit}</span>}
+                </span>}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-ink-soft">Averages for today{w.uv_max != null ? '; peak UV is the highest of the day' : ''}.{w.source && ` Source: ${w.source}.`}</p>
+      <p className="mt-2 text-xs text-ink-soft">Averages over today; the peak UV index is the day's highest.{w.source && ` Source: ${w.source}.`}</p>
     </div>
   )
 }

@@ -70,6 +70,12 @@ def test_results_list_every_answer_behind_the_skin_type(answers):
     assert reasons == assess_skin_type(skin).reasons and len(reasons) == 5
 
 
+def test_oil_location_has_no_not_sure_option():
+    assert list(QUESTIONS_BY_ID["oil_location"].options) == ["t_zone", "all_over", "nowhere"]
+    with pytest.raises(ValueError):
+        assess_skin_type({"oiliness": "dry", "oil_location": "not_sure", "tightness": "often", "flakiness": "yes"})
+
+
 def test_evidence_uses_valid_options_and_skin_types():
     for qid, table in SKIN_TYPE_EVIDENCE.items():
         assert set(table) == set(QUESTIONS_BY_ID[qid].options), qid
@@ -91,8 +97,8 @@ def test_evidence_uses_valid_options_and_skin_types():
         ({"oiliness": "slightly_oily", "oil_location": "all_over", "tightness": "often", "flakiness": "yes"},
          "combination"),
         # Says "dry" but also flaky with no oil anywhere: dry, not combination
-        ({"oiliness": "dry", "oil_location": "not_sure", "tightness": "sometimes", "flakiness": "yes"}, "dry"),
-        ({"oiliness": "balanced", "oil_location": "not_sure", "tightness": "never", "flakiness": "no"}, "normal"),
+        ({"oiliness": "dry", "oil_location": "nowhere", "tightness": "sometimes", "flakiness": "yes"}, "dry"),
+        ({"oiliness": "balanced", "oil_location": "nowhere", "tightness": "never", "flakiness": "no"}, "normal"),
     ],
 )
 def test_typical_and_edge_profiles(answers, expected):

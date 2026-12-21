@@ -41,7 +41,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
         <div className="self-start"><FlipReveal>
           <p className="text-ink">Your skin type</p>
-          <h1 id="type-h" className="mt-1 text-ink text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
+          <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
           </h1>
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
