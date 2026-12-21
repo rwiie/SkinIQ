@@ -25,7 +25,7 @@ export function HomeSections({ showcase, onStart }: { showcase: Showcase | null;
   return (
     <>
       <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About onStart={onStart} /></div>
-      <div id="routine" className="mt-24 md:mt-12">
+      <div id="routine" className="mt-24 md:mt-28">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
       <div id="products" className="scroll-mt-6 pt-2 sm:pt-4">
