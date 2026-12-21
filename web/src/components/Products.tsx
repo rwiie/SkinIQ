@@ -72,7 +72,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
       </div>
 
       {/* Filters */}
-      <div className="mt-10 rounded-[32px] border border-white/70 bg-white/60 p-4 backdrop-blur-md sm:p-6">
+      <div className="mt-10">
         <fieldset>
           <legend className="mb-3 text-sm font-medium">Category</legend>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
@@ -94,13 +94,19 @@ export function Products({ showcase }: { showcase: Showcase }) {
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block" htmlFor={`${id}-brand`}>
             <span className="mb-1.5 block text-sm font-medium">Brand</span>
-            <select id={`${id}-brand`} value={brand} onChange={(e) => pickBrand(e.target.value)} disabled={!items}
-              className="min-h-11 w-full rounded-2xl border border-deep/30 bg-white/90 px-3 text-[0.95rem]">
-              <option value={ALL}>All brands</option>
-              {brands.map(([b, n]) => (
-                <option key={b} value={b} disabled={!n && b !== brand}>{b} ({n})</option>
-              ))}
-            </select>
+            <span className="relative block">
+              <select id={`${id}-brand`} value={brand} onChange={(e) => pickBrand(e.target.value)} disabled={!items}
+                className="min-h-11 w-full appearance-none rounded-2xl border border-deep/30 bg-white/90 pr-11 pl-3 text-[0.95rem]">
+                <option value={ALL}>All brands</option>
+                {brands.map(([b, n]) => (
+                  <option key={b} value={b} disabled={!n && b !== brand}>{b} ({n})</option>
+                ))}
+              </select>
+              {/* Own arrow, set in from the edge (the browser's sits against the border) */}
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-ink-soft">
+                <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </label>
           <label className="block" htmlFor={`${id}-search`}>
             <span className="mb-1.5 block text-sm font-medium">Search</span>

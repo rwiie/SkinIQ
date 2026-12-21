@@ -28,7 +28,7 @@ export function HomeSections({ showcase, onStart }: { showcase: Showcase | null;
       <div id="routine" className="mt-24 md:mt-12">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
-      <div id="products" className="scroll-mt-6 pt-24 sm:pt-32">
+      <div id="products" className="scroll-mt-6 pt-2 sm:pt-4">
         <Panel data={showcase}>{(s) => (
           <>
             {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products SkinIQ chooses from" />}
