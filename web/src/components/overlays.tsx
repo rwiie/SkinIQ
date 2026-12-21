@@ -213,15 +213,18 @@ export function SpringPop({ children }: { children: ReactNode }) {
 }
 
 /** A tapped photo zooms up from where it sits (shared layout) and back down when closed. */
-export function ZoomImage({ src, alt, caption, className, children }: { src: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode }) {
+/** A photo that grows into a dialog when pressed. `visual` replaces the <img> (e.g. a sprite-sheet tile). */
+export function ZoomImage({ src, alt, caption, className, children, visual }: { src?: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode; visual?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const layoutId = useId()
   const ref = useModal(open, () => setOpen(false))
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`Enlarge photo: ${alt}`} className={className}>
-        <motion.img layoutId={layoutId} src={src} alt="" transition={enter(0.45)}
-          className="h-full w-full object-contain mix-blend-multiply" />
+        {visual
+          ? <motion.div layoutId={layoutId} transition={enter(0.45)} className="h-full w-full">{visual}</motion.div>
+          : <motion.img layoutId={layoutId} src={src} alt="" transition={enter(0.45)}
+              className="h-full w-full object-contain mix-blend-multiply" />}
         {children}
       </button>
       <AnimatePresence>
@@ -232,8 +235,11 @@ export function ZoomImage({ src, alt, caption, className, children }: { src: str
               className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
               <motion.div className="w-full rounded-[28px] bg-card p-8"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
-                <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
-                  className="mx-auto aspect-square w-full max-w-sm object-contain mix-blend-multiply" />
+                {visual
+                  ? <motion.div layoutId={layoutId} transition={enter(0.45)} role="img" aria-label={alt}
+                      className="mx-auto aspect-square w-full max-w-sm">{visual}</motion.div>
+                  : <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
+                      className="mx-auto aspect-square w-full max-w-sm object-contain mix-blend-multiply" />}
                 {caption && <div className="mt-4 text-center">{caption}</div>}
               </motion.div>
               <button type="button" onClick={() => setOpen(false)}

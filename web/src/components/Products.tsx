@@ -1,6 +1,7 @@
 import { useInView } from 'motion/react'
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DEMO, getCatalogue, productPhotoUrl } from '../api'
+import { ZoomImage } from './overlays'
 import type { CatalogueProduct, Showcase } from '../types'
 import { Bone } from './Skeleton'
 import { Pill } from './ui'
@@ -180,21 +181,31 @@ function ProductCard({ p, sourceName }: { p: CatalogueProduct; sourceName: strin
 
 function Thumb({ p }: { p: CatalogueProduct }) {
   const [broken, setBroken] = useState(false)
+  const label = `${p.brand} ${p.name}`
+  const caption = (
+    <>
+      <p className="text-[0.92rem] font-semibold">{p.brand}</p>
+      <p className="font-display text-[1.3rem] leading-snug">{p.name}</p>
+    </>
+  )
   if (DEMO && p.sprite) {
     const [sheet, cell] = p.sprite
     const col = cell % SHEET, row = Math.floor(cell / SHEET)
-    return (
-      <div role="img" aria-label={`${p.brand} ${p.name}`} className="h-full w-full bg-no-repeat"
+    const tile = (
+      <div aria-hidden="true" className="h-full w-full bg-no-repeat mix-blend-multiply"
         style={{
           backgroundImage: `url(demo/catalogue/sheet-${sheet}.webp)`,
           backgroundSize: `${SHEET * 100}% ${SHEET * 100}%`,
           backgroundPosition: `${(col * 100) / (SHEET - 1)}% ${(row * 100) / (SHEET - 1)}%`,
         }} />
     )
+    return <ZoomImage alt={label} visual={tile} caption={caption} className="h-full w-full cursor-zoom-in" />
   }
   if (!p.photo_url || broken || DEMO) return <span className="text-sm text-ink-soft">No photo</span>
+  const src = productPhotoUrl(p.photo_url)
   return (
-    <img src={productPhotoUrl(p.photo_url)} alt={`${p.brand} ${p.name}`} loading="lazy" decoding="async"
-      onError={() => setBroken(true)} className="h-full w-full object-contain" />
+    <ZoomImage alt={label} caption={caption} className="h-full w-full cursor-zoom-in"
+      visual={<img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)}
+        className="h-full w-full object-contain mix-blend-multiply" />} />
   )
 }
