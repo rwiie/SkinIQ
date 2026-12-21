@@ -89,20 +89,24 @@ function Routine({ showcase }: { showcase: Showcase }) {
   return (
     // Rises into view as the About section scrolls away; on wide screens it fills exactly one screen
     <motion.section aria-label="Skincare routine" initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }} transition={enter(0.8)}
-      className="mx-auto max-w-6xl px-4 sm:px-8 md:grid md:min-h-svh md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12 md:py-8">
+      viewport={{ once: true, amount: 0.15 }} transition={enter(0.8)}
+      className="mx-auto max-w-6xl px-4 sm:px-8">
       <div>
         <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
-        <p className="mt-4 max-w-[56ch]">
+        <p className="mt-4 max-w-[70ch]">
           SkinIQ recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
           AM (protection and hydration) and PM (deep cleansing and repair) routines to make daily skincare more
           manageable.
         </p>
-        <p className="mt-4 max-w-[56ch] text-ink-soft">
+        <p className="mt-4 max-w-[70ch] text-ink-soft">
           <strong className="font-semibold text-ink">Skincare tip:</strong> You don't need to follow all 10 steps! The
           routine is flexible and can be simplified based on your skin type, concerns, and personal needs.
         </p>
-        <div className="mt-6 inline-flex rounded-full border border-deep/50 bg-white/50 p-1" role="group" aria-label="Routine">
+      </div>
+
+      {/* The AM/PM switch and the wheel together fit one screen */}
+      <div className="mt-8 flex flex-col items-start md:items-center">
+        <div className="inline-flex rounded-full border border-deep/50 bg-white/50 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
               className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-deep text-white' : 'text-ink hover:text-deep'}`}>
@@ -110,10 +114,9 @@ function Routine({ showcase }: { showcase: Showcase }) {
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Wide screens: the steps around a ring, sized to the screen height, the chosen one explained in the middle */}
-      <div className="relative hidden aspect-square w-[min(560px,calc(100svh-4rem),52vw)] md:block">
+      {/* Wide screens: the steps around a ring, sized so the switch and ring fit the screen height */}
+      <div className="relative mt-2 hidden aspect-square w-[min(640px,calc(100svh-6.5rem),90vw)] md:block">
         <div className="absolute inset-[11%] rounded-full border border-ink/35" aria-hidden="true" />
         <div className="absolute inset-[26%] grid place-items-center text-center">
           <AnimatePresence mode="wait">
@@ -163,6 +166,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
           </li>
         ))}
       </ol>
+      </div>
     </motion.section>
   )
 }
