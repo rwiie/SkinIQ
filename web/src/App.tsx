@@ -30,7 +30,7 @@ export default function App() {
         : <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
             <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
               className="min-h-11 text-[0.85rem] font-medium tracking-[0.16em] sm:text-[1rem]">SKINIQ</button>
-            <span className="font-display text-[1rem] tracking-[-0.01em] sm:text-[1.25rem]">Personalized Korean Skincare</span>
+            <span className="text-[0.68rem] uppercase tracking-[0.16em] sm:text-[0.85rem]">Personalized Korean Skincare</span>
           </header>}
       {view.name === 'wizard' && (questionnaire
         ? <Wizard questionnaire={questionnaire} onExit={() => setView({ name: 'home' })}

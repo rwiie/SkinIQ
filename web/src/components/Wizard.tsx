@@ -16,7 +16,7 @@ function ArrowLeft({ className = 'size-6' }: { className?: string }) {
 }
 
 // Photo, today's weather, then the questionnaire: sections A, B and C & D.
-// The titles are read by screen readers only; the pages show no heading.
+// Photo and weather pages carry their own heading; questionnaire pages show the step title.
 const STEPS = [
   { title: 'Your photo', sections: [] as number[] },
   { title: "Today's weather", sections: [] as number[] },
@@ -112,6 +112,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           : step === 1
           ? <WeatherStep location={location} setLocation={setLocation} />
           : <div className="max-w-3xl">
+              <h2 className="mb-4 text-[1.6rem] leading-tight sm:text-[1.9rem]">{STEPS[step].title}</h2>
               {questions(step).map((q) => (
                 <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
                   <QuestionField q={q} answers={answers} onChange={change} invalid={missing.includes(q.id)} />

@@ -19,23 +19,23 @@ export function QuestionField({ q, answers, onChange, invalid }: {
 
   const helpId = q.help ? `${q.id}-help` : undefined
   return (
-    <fieldset className="border-t border-line py-7" aria-describedby={helpId} aria-invalid={invalid || undefined}>
+    <fieldset className="border-t border-line py-5" aria-describedby={helpId} aria-invalid={invalid || undefined}>
       <legend className="float-left w-full">
         <span className="flex gap-4">
-          <span className="tabular w-7 shrink-0 pt-0.5 font-mono text-sm text-ink-soft">{q.number || '·'}</span>
-          <span className="font-display text-[1.1rem] leading-snug sm:text-[1.2rem]">{q.text}</span>
+          <span className="tabular w-7 shrink-0 pt-px font-mono text-sm text-ink-soft">{q.number || '·'}</span>
+          <span className="text-[0.95rem] font-medium leading-snug sm:text-base">{q.text}</span>
         </span>
       </legend>
       <div className="clear-both flow-root pl-11">
-        {q.help && <p id={helpId} className="mt-2 text-sm text-ink-soft">{q.help}</p>}
-        {q.multi && <p className="mt-2 text-sm text-ink-soft">Choose all that apply.</p>}
-        {invalid && <p className="mt-2 text-sm font-semibold text-warn">Choose an answer to continue.</p>}
-        <div className="mt-6 flex flex-wrap gap-2.5">
+        {q.help && <p id={helpId} className="mt-1 text-sm text-ink-soft">{q.help}</p>}
+        {q.multi && <p className="mt-1 text-sm text-ink-soft">Choose all that apply.</p>}
+        {invalid && <p className="mt-1 text-sm font-semibold text-warn">Choose an answer to continue.</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
           {q.options.map((o) => {
             const on = selected.has(o.key)
             return (
               <label key={o.key}
-                className={`relative cursor-pointer rounded-full border px-5 py-2.5 text-[0.95rem] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${
+                className={`relative cursor-pointer rounded-full border px-4 py-2 text-[0.9rem] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${
                   on ? 'border-sand bg-sand text-ink' : 'border-ink/25 bg-card hover:border-ink/60'}`}>
                 <input type={q.multi ? 'checkbox' : 'radio'} name={q.id} value={o.key} checked={on}
                   onChange={() => toggle(o.key)} className="sr-only" />
