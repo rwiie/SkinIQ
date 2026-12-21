@@ -1,6 +1,6 @@
 // Small line drawings of the container each routine step usually comes in (original art).
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
-const F = 'var(--color-sage)'
+const F = 'var(--color-blush)'
 
 export function StepIcon({ step, className = 'h-10 w-10' }: { step: string; className?: string }) {
   return (
@@ -13,7 +13,7 @@ export function StepIcon({ step, className = 'h-10 w-10' }: { step: string; clas
 const shapes: Record<string, React.ReactNode> = {
   // pump bottle with oil
   first_cleanser: <>
-    <path d="M17 19h14l2 4v18a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V23z" {...S} fill="var(--color-clay)" />
+    <path d="M17 19h14l2 4v18a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V23z" {...S} fill={F} />
     <path d="M21 19v-4h6v4M24 15V9h8M32 9v3" {...S} /><path d="M18 30h12" {...S} />
   </>,
   // foam pump
