@@ -56,11 +56,13 @@ function About({ onStart }: { onStart: () => void }) {
       <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">
         A Korean skincare routine, morning and night, chosen for your skin and today's weather.
       </h2>
-      <p className="mt-5 max-w-[62ch]">
-        Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
-        with. It takes about five minutes.
-      </p>
-      <Pill onClick={onStart} className="mt-6 min-h-13 bg-ink! px-8 text-base hover:bg-deep!">Start the analysis</Pill>
+      <div className="mt-5 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
+        <p className="max-w-[62ch]">
+          Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
+          with. It takes about five minutes.
+        </p>
+        <Pill onClick={onStart} className="min-h-13 shrink-0 bg-ink! px-8 text-base hover:bg-deep!">Start the analysis</Pill>
+      </div>
 
       <h3 className="mt-16 mb-6 text-[1.75rem]">What SkinIQ looks at</h3>
       {/* One row on wide screens, one column on phones */}
@@ -69,7 +71,7 @@ function About({ onStart }: { onStart: () => void }) {
           <li key={i.title}
             className={`${i.tile} rounded-[36px] border border-white/70 p-8 backdrop-blur-md`}>
             <h4 className="font-display text-[clamp(1.35rem,1.8vw,1.6rem)] leading-tight">{i.title}</h4>
-            <p className="mt-3 max-w-[40ch] leading-relaxed">{i.text}</p>
+            <p className="mt-3 leading-relaxed">{i.text}</p>
           </li>
         ))}
       </ul>
