@@ -1,30 +1,49 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { checkPhoto, DEMO } from '../api'
 import type { Location } from '../types'
 import { FaceCamera } from './FaceCamera'
-import { BottomSheet, PermissionPrompt, SpringPop } from './overlays'
+import { PermissionPrompt, SpringPop } from './overlays'
 import { useBanner } from './banner'
 import { Callout, Pill } from './ui'
 
 export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 'ok' | 'rejected' | 'error'; problems: string[] }
 
-const PHONE = '(max-width: 639px)'
-const usePhone = () => useSyncExternalStore(
-  (cb) => { const m = matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
-  () => matchMedia(PHONE).matches,
-)
+const RULES_REST = [
+  'Nothing covering your face: no glasses, sunglasses, mask, hands or hair',
+  'Even light on both sides, no makeup or filters',
+]
+const RULES = {
+  upload: ['Your whole face in the photo, centered and looking straight at the camera (a close-up is fine)', ...RULES_REST],
+  camera: ['Head and shoulders, facing the camera', ...RULES_REST],
+}
 
+function Check() {
+  return (
+    <svg viewBox="0 0 20 20" className="mt-1 size-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 10.5 8 14.5 16 5.5" />
+    </svg>
+  )
+}
+
+const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
+const fileSize = (b: Blob) => (b.size >= 1e6 ? `${(b.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b.size / 1e3))} KB`)
+
+/** First page: upload a face photo or take one with the live camera guide, then the photo check. */
 export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p: PhotoState) => void }) {
   const uploadRef = useRef<HTMLInputElement>(null)
   const [mode, setMode] = useState<'upload' | 'camera'>('upload')
   const preview = useMemo(() => (photo.blob ? URL.createObjectURL(photo.blob) : null), [photo.blob])
   const [ask, setAsk] = useState(false)   // the camera permission is explained before the browser asks
-  const [sheet, setSheet] = useState(false)
-  const phone = usePhone()
+  const [drag, setDrag] = useState(false)
+  const empty: PhotoState = { blob: null, status: 'empty', problems: [] }
 
-  function openCamera() { setSheet(false); setAsk(true) }
-  function startCamera() { setAsk(false); setPhoto({ blob: null, status: 'empty', problems: [] }); setMode('camera') }
-  function upload() { setSheet(false); uploadRef.current?.click() }
+  function pick(m: 'upload' | 'camera') {
+    if (m === mode) return
+    if (m === 'camera' && !DEMO) return setAsk(true)
+    setPhoto(empty); setMode(m)
+  }
+  function startCamera() { setAsk(false); setPhoto(empty); setMode('camera') }
+  const browse = () => uploadRef.current?.click()
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
@@ -39,63 +58,71 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
     }
   }
 
-  const intro = (
-    <>
-      <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
-      <p className={`mt-2 text-[0.92rem] text-ink-soft sm:block sm:text-base ${photo.blob && mode === 'upload' ? 'hidden' : ''}`}>
-        Face the camera in daylight, without make-up, glasses or a mask, with your hair off your forehead. The photo is
-        checked first, used for this analysis only and never stored.
-      </p>
-    </>
+  const tab = (m: 'upload' | 'camera', label: string) => (
+    <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
+      className={`min-h-10 border px-4 text-[0.92rem] transition-colors first:rounded-l-xl last:rounded-r-xl not-first:-ml-px ${
+        mode === m ? 'relative border-blush bg-blush/75 text-ink' : 'border-ink/20 bg-card text-ink hover:bg-cream/75'}`}>
+      {label}
+    </button>
   )
 
   return (
     <section aria-labelledby="photo-h">
-      {mode === 'camera'
-        ? <div className="grid gap-5 lg:grid-cols-[auto_1fr] lg:items-start">
-            <div className="lg:order-2">{intro}
-              <p className="mt-3 text-sm text-ink-soft">
-                The outline turns green when your face is framed, uncovered and evenly lit; then take the photo.
-              </p>
-              <div className="mt-3 w-full" aria-live="polite"><Verdict photo={photo} /></div>
-              <Pill tone="quiet" className="mt-2" onClick={() => setMode('upload')}>Upload a photo instead</Pill>
-            </div>
-            <FaceCamera onPhoto={(b) => choose(b, 'camera')}
-              onRetake={() => setPhoto({ blob: null, status: 'empty', problems: [] })} />
-          </div>
-        : <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-4 [grid-template-areas:'txt_txt''pic_act''ver_ver'] sm:grid-rows-[auto_auto_1fr] sm:gap-x-8 sm:[grid-template-areas:'pic_txt''pic_act''pic_ver']">
-            <div className="flex aspect-[3/4] h-[clamp(8rem,22svh,11rem)] items-center justify-center overflow-hidden rounded-[22px] bg-cream [grid-area:pic] sm:h-[clamp(11rem,46svh,24rem)]">
-              {preview
-                ? <img src={preview} alt="Your selected photo" className="h-full w-full object-cover" />
-                : <svg viewBox="0 0 120 160" className="w-2/3 text-ink/35" aria-hidden="true">
-                    <ellipse cx="60" cy="68" rx="34" ry="44" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6" />
-                    <path d="M14 160c4-30 22-42 46-42s42 12 46 42" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6" />
-                  </svg>}
-            </div>
-            <div className="[grid-area:txt] sm:self-end">{intro}</div>
-            <div className="flex flex-col items-start gap-3 self-center [grid-area:act] sm:self-start">
+      <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
+      <p className="mt-1 text-[0.92rem] text-ink-soft sm:text-base">
+        The photo is checked first, used for this analysis only and never stored.
+      </p>
+
+      <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex">
+        {tab('upload', 'Upload a photo')}
+        {tab('camera', 'Take a selfie')}
+      </div>
+
+      <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
+        {RULES[mode].map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
+      </ul>
+
+      <div className="mt-4">
+        {mode === 'camera'
+          ? DEMO
+            ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
+            : <>
+                <p className="mb-2 text-sm text-ink-soft">The outline turns green when your face is framed, uncovered and evenly lit; then take the photo.</p>
+                <FaceCamera onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
+              </>
+          : <>
+              <p id="upload-label" className="text-sm">Face photo: your whole face, centered and looking straight ahead</p>
               <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
                 onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
-              <div className="flex flex-wrap gap-3">
-                {phone && !DEMO
-                  ? <Pill onClick={() => setSheet(true)}>{photo.blob ? 'Change photo' : 'Add a photo'}</Pill>
-                  : <Pill onClick={upload}>{photo.blob ? 'Choose another photo' : 'Upload a photo'}</Pill>}
-                {!DEMO && !phone && <Pill tone="line" onClick={openCamera}>Take a selfie</Pill>}
+              <div
+                onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
+                onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
+                className={`mt-2 flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
+                {photo.blob && preview
+                  ? <>
+                      <div className="flex items-center gap-3 rounded-xl bg-white/90 py-1.5 pr-2 pl-1.5">
+                        <img src={preview} alt="Your selected photo" className="size-10 rounded-lg object-cover" />
+                        <div className="min-w-0">
+                          <p className="max-w-[12rem] truncate text-sm sm:max-w-[18rem]">{fileName(photo.blob)}</p>
+                          <p className="text-xs text-ink-soft">{fileSize(photo.blob)}</p>
+                        </div>
+                        <button type="button" onClick={() => setPhoto(empty)} aria-label="Remove the photo"
+                          className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-cream/75 hover:text-ink">
+                          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
+                        </button>
+                      </div>
+                      <button type="button" onClick={browse} aria-label="Choose another photo"
+                        className="grid size-9 place-items-center rounded-full text-xl text-ink-soft hover:bg-cream/75 hover:text-ink">+</button>
+                    </>
+                  : <>
+                      <Pill onClick={browse} aria-describedby="upload-label">Upload a photo</Pill>
+                      <span className="hidden text-sm text-ink-soft sm:inline">or drag one here</span>
+                    </>}
               </div>
-              <p className="text-sm text-ink-soft">
-                {DEMO
-                  ? 'This preview only shows your photo. In the full app it is checked and analyzed, and you can take a selfie with the live camera guide.'
-                  : 'The camera guide shows you how to frame your face.'}
-              </p>
-            </div>
-            <div aria-live="polite" className="w-full [grid-area:ver]"><Verdict photo={photo} /></div>
-          </div>}
+            </>}
+      </div>
 
-      <BottomSheet open={sheet} title="Add a photo" onClose={() => setSheet(false)}>
-        <Pill className="w-full" onClick={openCamera}>Take a selfie</Pill>
-        <Pill tone="line" className="w-full" onClick={upload}>Upload a photo</Pill>
-        <Pill tone="quiet" className="self-center" onClick={() => setSheet(false)}>Cancel</Pill>
-      </BottomSheet>
+      <div aria-live="polite" className="mt-4"><Verdict photo={photo} /></div>
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue to the camera"
         onAllow={startCamera} onCancel={() => setAsk(false)}>
@@ -160,8 +187,13 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
 function Verdict({ photo }: { photo: PhotoState }) {
   if (photo.status === 'checking') return <p className="text-sm">Checking your photo…</p>
   if (photo.status === 'ok') {
-    return <SpringPop><Callout tone="note" title={DEMO ? 'Photo added' : 'Photo accepted'}>
-      {DEMO ? 'In the full app it is checked and analyzed.' : 'Your face is clear and well lit.'}
+    return <SpringPop><Callout tone="note">
+      <span className="flex items-center gap-2">
+        <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="10" cy="10" r="8" /><path d="M6.5 10.2 9 12.7l4.5-5" />
+        </svg>
+        {DEMO ? 'Photo added. In the full app it is checked and analyzed.' : 'Photo accepted: one clear face detected.'}
+      </span>
     </Callout></SpringPop>
   }
   if (photo.status === 'rejected' || photo.status === 'error') {
