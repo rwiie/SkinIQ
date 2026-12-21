@@ -13,7 +13,7 @@ const RULES_REST = [
   'Even light on both sides, no makeup or filters',
 ]
 const RULES = {
-  upload: ['Your whole face in the photo, centered and looking straight at the camera (a close-up is fine)', ...RULES_REST],
+  upload: ['Your whole face in the photo, centered and looking straight at the camera', ...RULES_REST],
   camera: ['Head and shoulders, facing the camera', ...RULES_REST],
 }
 
@@ -91,13 +91,12 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                 <FaceCamera onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
               </>
           : <>
-              <p id="upload-label" className="text-sm">Face photo: your whole face, centered and looking straight ahead</p>
               <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
                 onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`mt-2 flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
+                className={`flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
                 {photo.blob && preview
                   ? <>
                       <div className="flex items-center gap-3 rounded-xl bg-white/90 py-1.5 pr-2 pl-1.5">
@@ -115,7 +114,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                         className="grid size-9 place-items-center rounded-full text-xl text-ink-soft hover:bg-cream/75 hover:text-ink">+</button>
                     </>
                   : <>
-                      <Pill onClick={browse} aria-describedby="upload-label">Upload a photo</Pill>
+                      <Pill onClick={browse}>Upload a photo</Pill>
                       <span className="hidden text-sm text-ink-soft sm:inline">or drag one here</span>
                     </>}
               </div>
