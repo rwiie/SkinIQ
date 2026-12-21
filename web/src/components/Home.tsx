@@ -17,6 +17,11 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
   const down = () => document.getElementById('home-content')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
   return (
     <section className="hero-bg relative h-svh min-h-[34rem] overflow-hidden text-ink" aria-labelledby="hero-title">
+      {/* Background film of petals in serum; a still (the CSS background) when motion is reduced */}
+      {!reduce && (
+        <video className="absolute inset-0 h-full w-full object-cover" src={`${import.meta.env.BASE_URL}hero.mp4`}
+          autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+      )}
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-5 sm:px-[6vw] sm:py-9">
         <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}
           className="text-[0.95rem] font-medium tracking-[0.02em] sm:text-[1.35rem]">SKINIQ</a>
