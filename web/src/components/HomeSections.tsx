@@ -101,7 +101,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
         </p>
         <p className="mt-4 text-ink-soft">
           <strong className="font-semibold text-ink">Skincare tip:</strong> You don't need to follow all 10 steps! The
-          routine is flexible and can be simplified based on your skin type, concerns, and personal needs.
+          routine is flexible and can be simplified based on your preference and lifestyle.
         </p>
       </div>
 

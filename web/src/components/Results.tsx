@@ -9,10 +9,6 @@ import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 import { ResultWeather } from './WeatherCards'
 
-const concernTile: Record<string, string> = {
-  acne: 'bg-blush', blackheads: 'bg-sage', hyperpigmentation: 'bg-cream',
-  redness: 'bg-blush', pores: 'bg-sage', wrinkles: 'bg-cream',
-}
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
@@ -62,12 +58,16 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
         <h2 id="concern-h" className="text-[2rem]">Skin concerns</h2>
         {a.concerns.length === 0
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
-          : <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          : <ul className="mt-4 divide-y divide-line border-y border-line">
               {a.concerns.map((c) => (
-                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-sage'} rounded-[24px] p-6`}>
-                  <p className="text-sm">{c.status === 'detected' ? 'Detected' : 'Possible'}</p>
-                  <h3 className="mt-1 text-[1.8rem] leading-tight">{cap(c.label)}</h3>
-                  <p className="mt-4 text-[0.95rem]">{c.text}</p>
+                <li key={c.concern} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:gap-5">
+                  <span className={`w-fit shrink-0 rounded-full px-3 py-1 text-xs font-medium sm:w-24 sm:text-center ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>
+                    {c.status === 'detected' ? 'Detected' : 'Possible'}
+                  </span>
+                  <div>
+                    <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal">{cap(c.label)}</h3>
+                    <p className="mt-1 text-[0.95rem] text-ink-soft">{c.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>}
@@ -91,7 +91,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
 
       <section aria-labelledby="advice-h" className="mt-12">
         <h2 id="advice-h" className="text-[2rem]">Advice for you</h2>
-        <ol className="mt-4 max-w-[75ch] divide-y divide-line border-y border-line">
+        <ol className="mt-4 divide-y divide-line border-y border-line">
           {result.advice.map((t, i) => (
             <li key={t} className="flex gap-4 py-3">
               <span className="tabular w-7 shrink-0 font-mono text-sm text-ink-soft">{String(i + 1).padStart(2, '0')}</span>

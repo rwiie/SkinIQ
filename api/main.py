@@ -237,8 +237,7 @@ def run_analysis(answers: Annotated[str, Form(description="JSON object of answer
                  photo: Annotated[UploadFile | None, File()] = None,
                  lat: Annotated[float | None, Form(ge=-90, le=90)] = None,
                  lon: Annotated[float | None, Form(ge=-180, le=180)] = None,
-                 place: Annotated[str | None, Form(max_length=120)] = None,
-                 location_status: Annotated[str | None, Form(max_length=40)] = None) -> dict[str, Any]:
+                 place: Annotated[str | None, Form(max_length=120)] = None) -> dict[str, Any]:
     try:
         raw = json.loads(answers)
     except json.JSONDecodeError:
@@ -247,24 +246,19 @@ def run_analysis(answers: Annotated[str, Form(description="JSON object of answer
         raise HTTPException(422, "answers must be a JSON object")
     clean = clean_answers(raw)
 
-    environment, weather_error = None, None
+    environment = None
     if lat is not None and lon is not None:
         try:
             environment = weather_at(lat, lon, place or None)
-        except WeatherError as e:
-            weather_error = str(e)
-    elif location_status == "denied":
-        weather_error = "location access was not available"
-    else:
-        weather_error = "your location could not be detected"
+        except WeatherError:
+            pass  # analysed without weather; the weather section says it was unavailable
 
     image = read_photo(photo.file.read()) if photo is not None else None
     default_index()
     result = analyse(clean, image=image, environment=environment,
                      classifier=get_classifier() if image is not None else None)
-    if weather_error:  # replace the pipeline's generic note with the specific reason
-        result["notes"] = [n for n in result["notes"] if not n.startswith("Weather data")]
-        result["notes"].insert(0, f"Weather unavailable ({weather_error}), so no weather adjustments were made.")
+    # no separate note when the weather is missing: the weather section already says so
+    result["notes"] = [n for n in result["notes"] if not n.startswith("Weather data")]
     result["photo_source_name"] = SOURCE_NAME
     return result
 

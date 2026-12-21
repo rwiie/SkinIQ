@@ -76,13 +76,11 @@ def test_only_unknown_conditions_count_as_unanswered():
         api.clean_answers({**BASE, "known_conditions": ["made_up"]})
 
 
-@pytest.mark.parametrize("form,reason", [
-    ({}, "your location could not be detected"),
-    ({"location_status": "denied"}, "location access was not available"),
-])
-def test_weather_note_without_location(form, reason):
-    notes = post(BASE, **form).json()["notes"]
-    assert notes[0] == f"Weather unavailable ({reason}), so no weather adjustments were made."
+@pytest.mark.parametrize("form", [{}, {"location_status": "denied"}])
+def test_no_weather_note_without_location(form):
+    body = post(BASE, **form).json()
+    assert not any("eather" in n for n in body["notes"])
+    assert body["skin_analysis"]["environment_text"].startswith("Weather data unavailable")
 
 
 def test_weather_endpoint_returns_place_coordinates_and_readings():
@@ -100,12 +98,13 @@ def test_weather_endpoint_reports_a_failed_fetch(monkeypatch):
     assert client.get("/api/weather", params={"lat": 95, "lon": 0}).status_code == 422
 
 
-def test_weather_error_reason_is_shown(monkeypatch):
+def test_failed_weather_fetch_adds_no_note(monkeypatch):
     def fail(*a, **k):
         raise WeatherError("Open-Meteo: timeout")
     monkeypatch.setattr(api, "fetch_weather_at", fail)
-    notes = post(BASE, lat="3.07", lon="101.52").json()["notes"]
-    assert notes[0].startswith("Weather unavailable (Open-Meteo: timeout)")
+    body = post(BASE, lat="3.07", lon="101.52").json()
+    assert body["usce"]["environment"] is None
+    assert not any("eather" in n for n in body["notes"])
 
 
 def test_bad_inputs():

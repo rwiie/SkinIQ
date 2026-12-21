@@ -71,8 +71,6 @@ export async function analyse(answers: Answers, photo: Blob | null, location: Lo
     form.append('lat', String(location.lat))
     form.append('lon', String(location.lon))
     if (location.place) form.append('place', location.place)
-  } else if (location) {
-    form.append('location_status', location.status)
   }
   const r = await fetch('/api/analyse', { method: 'POST', body: form })
   return r.ok ? r.json() : fail(r)
