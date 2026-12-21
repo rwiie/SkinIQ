@@ -31,9 +31,9 @@ If the model file is missing, the photo is skipped with a note.
 - **Night:** first cleanser, second cleanser, exfoliator / wash-off mask, toner, essence, serum/treatment, sheet
   mask, eye mask (only when wrinkles are detected), moisturizer, sleeping mask (final step).
 - **How often:** every step says how often to use it (`FREQUENCY` in `skiniq/pipeline.py`): daily for cleansers,
-  toner, essence, serum and moisturizer; sunscreen every morning; exfoliator daily or 1–3 times a week depending on
+  toner, essence, serum and moisturizer; sunscreen every morning, reapplied every 4 hours; exfoliator daily or 1–3 times a week depending on
   tolerance (1–3 times a week for sensitive skin); sheet and eye masks on selected nights, 1–3 times a week;
-  sleeping mask 2–3 times a week.
+  sleeping mask 1–3 times a week, as the final step.
 - **Exfoliator notes:** each exfoliator is labelled *strong* (an AHA or BHA, or a physical scrub) or *gentle*
   (PHA only, or no exfoliating acid: clay, enzyme and peeling-gel products), a rough guide since concentrations are
   rarely listed. Sensitive users are warned not to use it daily, and gentle exfoliators are picked first for them.

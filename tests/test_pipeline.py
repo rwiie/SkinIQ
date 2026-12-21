@@ -124,9 +124,9 @@ def test_every_step_says_how_often(answers, kl_afternoon):
     r = analyse(answers(), environment=kl_afternoon)
     freq = {(part, s["step"]): s["frequency"] for part in ("morning", "evening") for s in r["routine"][part]}
     assert freq[("evening", "sheet_mask")] == "Selected nights: 1–3 times a week"
-    assert freq[("evening", "sleeping_mask")].startswith("Selected nights: 2–3 times a week")
+    assert freq[("evening", "sleeping_mask")] == "Selected nights: 1–3 times a week, as the final step"
     assert freq[("evening", "exfoliator")].startswith("Daily or 1–3 times a week")
-    assert freq[("morning", "sunscreen")].startswith("Every morning")
+    assert freq[("morning", "sunscreen")] == "Every morning; reapply every 4 hours"
     assert freq[("morning", "moisturizer")] == "Daily"
 
 

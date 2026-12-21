@@ -36,7 +36,7 @@ FREQUENCY = {
     ("morning", "essence"): "Daily, if it suits your skin",
     ("morning", "treatment"): "Daily, or as the product's instructions say",
     ("morning", "moisturizer"): "Daily",
-    ("morning", "sunscreen"): "Every morning; reapply when needed, especially outdoors",
+    ("morning", "sunscreen"): "Every morning; reapply every 4 hours",
     ("evening", "first_cleanser"): "Daily at night, to remove makeup and sunscreen",
     ("evening", "cleanser"): "Daily, after the first cleanser",
     ("evening", "exfoliator"): "Daily or 1–3 times a week, depending on how your skin tolerates it",
@@ -46,7 +46,7 @@ FREQUENCY = {
     ("evening", "sheet_mask"): "Selected nights: 1–3 times a week",
     ("evening", "eye_mask"): "Selected nights: 1–3 times a week",
     ("evening", "moisturizer"): "Daily",
-    ("evening", "sleeping_mask"): "Selected nights: 2–3 times a week, as the final step",
+    ("evening", "sleeping_mask"): "Selected nights: 1–3 times a week, as the final step",
 }
 SENSITIVE_EXFOLIATOR_FREQUENCY = "1–3 times a week (not daily: your skin is sensitive)"
 PHOTOSENSITISING = ("retinoid", "aha")

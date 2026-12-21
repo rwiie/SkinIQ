@@ -25,7 +25,7 @@ export function HomeSections({ showcase, onStart }: { showcase: Showcase | null;
   return (
     <>
       <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About onStart={onStart} /></div>
-      <div id="routine" className="scroll-mt-6 pt-24 sm:pt-32">
+      <div id="routine" className="mt-24 md:mt-12">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
       <div id="products" className="scroll-mt-6 pt-24 sm:pt-32">
@@ -87,35 +87,42 @@ function Routine({ showcase }: { showcase: Showcase }) {
   const switchTo = (p: 'morning' | 'evening') => { setPart(p); setPicked(0) }
 
   return (
-    <section aria-label="Skincare routine" className="mx-auto max-w-6xl px-4 sm:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The Korean routine, step by step</h2>
-          <p className="mt-3 max-w-[54ch] text-ink-soft">
-            Thin layers, lightest first. SkinIQ picks a product for each step; masks and exfoliators are only for some nights.
-          </p>
-        </div>
-        <div className="flex rounded-full border border-deep/50 bg-white/50 p-1" role="group" aria-label="Routine">
+    // Rises into view as the About section scrolls away; on wide screens it fills exactly one screen
+    <motion.section aria-label="Skincare routine" initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }} transition={enter(0.8)}
+      className="mx-auto max-w-6xl px-4 sm:px-8 md:grid md:min-h-svh md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-12 md:py-8">
+      <div>
+        <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
+        <p className="mt-4 max-w-[56ch]">
+          SkinIQ recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
+          AM (protection and hydration) and PM (deep cleansing and repair) routines to make daily skincare more
+          manageable.
+        </p>
+        <p className="mt-4 max-w-[56ch] text-ink-soft">
+          <strong className="font-semibold text-ink">Skincare tip:</strong> You don't need to follow all 10 steps! The
+          routine is flexible and can be simplified based on your skin type, concerns, and personal needs.
+        </p>
+        <div className="mt-6 inline-flex rounded-full border border-deep/50 bg-white/50 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
               className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-deep text-white' : 'text-ink hover:text-deep'}`}>
-              {p === 'morning' ? 'Morning' : 'Night'}
+              {p === 'morning' ? 'AM' : 'PM'}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Wide screens: the steps around a ring, the chosen one explained in the middle */}
-      <div className="relative mx-auto mt-10 hidden aspect-square w-full max-w-[640px] md:block">
+      {/* Wide screens: the steps around a ring, sized to the screen height, the chosen one explained in the middle */}
+      <div className="relative hidden aspect-square w-[min(560px,calc(100svh-4rem),52vw)] md:block">
         <div className="absolute inset-[11%] rounded-full border border-ink/35" aria-hidden="true" />
-        <div className="absolute inset-[27%] grid place-items-center text-center">
+        <div className="absolute inset-[26%] grid place-items-center text-center">
           <AnimatePresence mode="wait">
             <motion.div key={`${part}-${current.step}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }} transition={enter(0.3)} aria-live="polite">
               <p className="font-mono text-xs text-ink-soft">Step {steps.indexOf(current) + 1} of {steps.length}</p>
-              <p className="mt-2 font-display text-[1.7rem] leading-tight">{current.label}</p>
-              <p className="mx-auto mt-3 max-w-[30ch] text-[0.95rem] leading-relaxed">{current.purpose}</p>
-              <p className="mt-3 text-[0.82rem] text-ink-soft">{current.frequency}</p>
+              <p className="mt-1 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-tight">{current.label}</p>
+              <p className="mx-auto mt-2 max-w-[28ch] text-[0.88rem] leading-snug">{current.purpose}</p>
+              <p className="mt-2 text-[0.78rem] text-ink-soft">{current.frequency}</p>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -128,11 +135,11 @@ function Routine({ showcase }: { showcase: Showcase }) {
               <li key={`${part}-${s.step}`} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${left}%`, top: `${top}%` }}>
                 <motion.button type="button" onClick={() => setPicked(i)} aria-pressed={on}
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={enter(0.35, i * 0.04)}
-                  className="group flex w-28 flex-col items-center gap-2 text-center">
-                  <span className={`grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border transition-colors ${on ? 'border-deep bg-deep text-white' : 'border-white/80 bg-white/85 text-ink group-hover:border-deep'}`}>
+                  className="group flex w-24 flex-col items-center gap-1.5 text-center">
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-deep bg-deep text-white' : 'border-white/80 bg-white/85 text-ink group-hover:border-deep'}`}>
                     <StepIcon step={s.step} />
                   </span>
-                  <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.82rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>
+                  <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.76rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>
                 </motion.button>
               </li>
             )
@@ -140,20 +147,23 @@ function Routine({ showcase }: { showcase: Showcase }) {
         </ol>
       </div>
 
-      {/* Phones: the same steps as a list */}
-      <ol className="mt-8 grid gap-3 md:hidden">
+      {/* Phones: the steps down one straight line */}
+      <ol className="relative mt-8 md:hidden">
+        <span className="absolute top-5 bottom-5 left-5 w-px bg-ink/30" aria-hidden="true" />
         {steps.map((s, i) => (
-          <li key={`${part}-${s.step}`} className="flex gap-4 rounded-[24px] border border-white/70 bg-white/65 p-4 backdrop-blur-md">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-honey"><StepIcon step={s.step} /></span>
-            <div>
-              <p className="font-display text-[1.2rem] leading-tight">{i + 1}. {s.label}</p>
-              <p className="mt-1 text-[0.95rem] leading-relaxed">{s.purpose}</p>
+          <li key={`${part}-${s.step}`} className="relative flex gap-4 pb-6 last:pb-0">
+            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/20 bg-paper">
+              <StepIcon step={s.step} className="h-7 w-7" />
+            </span>
+            <div className="pt-1.5">
+              <p className="font-display text-[1.1rem] leading-tight">{i + 1}. {s.label}</p>
+              <p className="mt-1 text-[0.92rem] leading-snug">{s.purpose}</p>
               <p className="mt-1 text-[0.8rem] text-ink-soft">{s.frequency}</p>
             </div>
           </li>
         ))}
       </ol>
-    </section>
+    </motion.section>
   )
 }
 
