@@ -57,7 +57,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
         <Backdrop onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(43_30_24/0.45)]"
+            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
             initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
             transition={enter(0.32)}>
             <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
@@ -97,7 +97,7 @@ export function MorphDialog({ label, title, children, confirmLabel, cancelLabel,
           <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div ref={ref} layoutId={layoutId} role="dialog" aria-modal="true" aria-labelledby={titleId}
               transition={enter(0.45)} style={{ borderRadius: 26 }}
-              className="pointer-events-auto w-full max-w-md overflow-hidden border border-ink/10 bg-card p-7 shadow-[0_24px_60px_-20px_rgb(43_30_24/0.45)]">
+              className="pointer-events-auto w-full max-w-md overflow-hidden border border-ink/10 bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]">
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={enter(0.3, 0.15)}>
                 <h2 id={titleId} className="text-[1.7rem] leading-tight">{title}</h2>
                 <div className="mt-3 text-ink-soft">{children}</div>
@@ -124,7 +124,7 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
       {open && <>
         <Backdrop onClick={onClose} />
         <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-card px-5 pt-3 shadow-[0_-12px_40px_-16px_rgb(43_30_24/0.4)]"
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-card px-5 pt-3 shadow-[0_-12px_40px_-16px_rgb(47_49_34/0.4)]"
           style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
           initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={enter(0.42)}
           drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
@@ -150,7 +150,7 @@ export function PermissionPrompt({ open, title, children, allowLabel, onAllow, o
         <Backdrop blur onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(43_30_24/0.45)]"
+            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
             <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
@@ -187,7 +187,7 @@ export function BannerProvider({ children }: { children: ReactNode }) {
           {banner && (
             <motion.div key={banner.id} initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -80, opacity: 0 }}
               transition={enter(0.4)}
-              className={`pointer-events-auto flex max-w-xl items-center gap-4 rounded-full py-2.5 pl-5 pr-2 text-[0.95rem] shadow-[0_12px_30px_-14px_rgb(43_30_24/0.5)] ${
+              className={`pointer-events-auto flex max-w-xl items-center gap-4 rounded-full py-2.5 pl-5 pr-2 text-[0.95rem] shadow-[0_12px_30px_-14px_rgb(47_49_34/0.5)] ${
                 banner.tone === 'warn' ? 'bg-clay text-warn' : 'bg-ink text-paper'}`}>
               <span>{banner.text}</span>
               <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss"

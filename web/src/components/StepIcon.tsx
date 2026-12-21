@@ -1,6 +1,6 @@
 // Small line drawings of the container each routine step usually comes in (original art).
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
-const F = 'var(--color-honey)'
+const F = 'var(--color-sage)'
 
 export function StepIcon({ step, className = 'h-10 w-10' }: { step: string; className?: string }) {
   return (

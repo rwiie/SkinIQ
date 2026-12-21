@@ -13,9 +13,9 @@ export type SectionId = 'about' | 'routine' | 'products'
 const inputs = [
   { tile: 'bg-cream/75', title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
-  { tile: 'bg-honey/75', title: "Today's weather",
+  { tile: 'bg-sage/75', title: "Today's weather",
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
-  { tile: 'bg-rose/75', title: 'Your answers',
+  { tile: 'bg-blush/75', title: 'Your answers',
     text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
 ]
 

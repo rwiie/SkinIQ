@@ -8,8 +8,8 @@ import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 
 const concernTile: Record<string, string> = {
-  acne: 'bg-rose', blackheads: 'bg-honey', hyperpigmentation: 'bg-cream',
-  redness: 'bg-rose', pores: 'bg-honey', wrinkles: 'bg-cream',
+  acne: 'bg-blush', blackheads: 'bg-sage', hyperpigmentation: 'bg-cream',
+  redness: 'bg-blush', pores: 'bg-sage', wrinkles: 'bg-cream',
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -38,7 +38,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
         <div className="self-start"><FlipReveal>
           <p className="text-ink">Your skin type</p>
-          <h1 id="type-h" className="mt-1 text-white text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
+          <h1 id="type-h" className="mt-1 text-ink text-[clamp(3rem,8vw,5.8rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
           </h1>
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
@@ -61,7 +61,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           ? <p className="mt-3 max-w-[65ch]">{a.no_concerns_text}</p>
           : <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {a.concerns.map((c) => (
-                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-honey'} rounded-[24px] p-6`}>
+                <li key={c.concern} className={`${concernTile[c.concern] ?? 'bg-sage'} rounded-[24px] p-6`}>
                   <p className="text-sm">{c.status === 'detected' ? 'Detected' : 'Possible'}</p>
                   <h3 className="mt-1 text-[1.8rem] leading-tight">{cap(c.label)}</h3>
                   <p className="mt-4 text-[0.95rem]">{c.text}</p>
@@ -71,7 +71,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       </section>
 
       <section className="mt-12 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] bg-peach p-7 text-ink">
+        <div className="rounded-[24px] bg-blush p-7 text-ink">
           <h2 className="text-[1.6rem]">Today's weather</h2>
           {a.location?.date_label && <p className="mt-1 text-sm">{a.location.date_label}</p>}
           <p className="mt-3">{a.environment_text}</p>

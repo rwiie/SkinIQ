@@ -4,11 +4,11 @@
 import { jsPDF } from 'jspdf'
 import type { Result, RoutineStep } from '../types'
 
-const ACCENT = '#b5485a'
-const MUTED = '#6b6b6b'
-const BORDER = '#e3d6d3'
-const HEADER_BG = '#f6ecea'
-const CAUTION = '#a0522d'
+const ACCENT = '#6B6D43'
+const MUTED = '#55573F'
+const BORDER = '#E3D5C2'
+const HEADER_BG = '#F2DEC7'
+const CAUTION = '#9A4530'
 const PAGE_W = 210, PAGE_H = 297, LEFT = 18, RIGHT = 18, TOP = 16, BOTTOM = 22
 const WIDTH = PAGE_W - LEFT - RIGHT
 const PT = 25.4 / 72 // mm per point
