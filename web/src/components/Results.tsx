@@ -104,7 +104,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
             {(['morning', 'evening'] as const).map((k) => (
               <button key={k} role="tab" type="button" aria-selected={part === k} aria-controls="routine-panel"
                 onClick={() => setPart(k)}
-                className={`min-h-10 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-deep text-white' : 'hover:bg-ink/5'}`}>
+                className={`min-h-10 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-sand text-ink' : 'hover:bg-ink/5'}`}>
                 {k === 'morning' ? 'Morning' : 'Night'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
               </button>
             ))}

@@ -36,7 +36,7 @@ export function QuestionField({ q, answers, onChange, invalid }: {
             return (
               <label key={o.key}
                 className={`relative cursor-pointer rounded-full border px-5 py-2.5 text-[0.95rem] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${
-                  on ? 'border-deep bg-deep text-white' : 'border-ink/25 bg-card hover:border-ink/60'}`}>
+                  on ? 'border-sand bg-sand text-ink' : 'border-ink/25 bg-card hover:border-ink/60'}`}>
                 <input type={q.multi ? 'checkbox' : 'radio'} name={q.id} value={o.key} checked={on}
                   onChange={() => toggle(o.key)} className="sr-only" />
                 {o.label}

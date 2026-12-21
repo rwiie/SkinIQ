@@ -13,7 +13,7 @@ export type SectionId = 'about' | 'routine' | 'products'
 const inputs = [
   { tile: 'bg-cream/75', title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
-  { tile: 'bg-sage/75', title: "Today's weather",
+  { tile: 'bg-moss', title: "Today's weather",
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
   { tile: 'bg-blush/75', title: 'Your answers',
     text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
@@ -61,7 +61,7 @@ function About({ onStart }: { onStart: () => void }) {
           Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
           with. It takes about five minutes.
         </p>
-        <Pill onClick={onStart} className="min-h-13 shrink-0 bg-ink! px-8 text-base hover:bg-deep!">Start the analysis</Pill>
+        <Pill onClick={onStart} className="min-h-13 shrink-0 px-8 text-base">Start the analysis</Pill>
       </div>
 
       <h3 className="mt-16 mb-6 text-[1.75rem]">What SkinIQ looks at</h3>
@@ -106,10 +106,10 @@ function Routine({ showcase }: { showcase: Showcase }) {
 
       {/* The AM/PM switch and the wheel together fit one screen */}
       <div className="mt-8 flex flex-col items-start md:items-center">
-        <div className="inline-flex rounded-full border border-deep/50 bg-white/50 p-1" role="group" aria-label="Routine">
+        <div className="inline-flex rounded-full border border-ink/25 bg-white/50 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
-              className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-deep text-white' : 'text-ink hover:text-deep'}`}>
+              className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-blush/40'}`}>
               {p === 'morning' ? 'AM' : 'PM'}
             </button>
           ))}
@@ -139,7 +139,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
                 <motion.button type="button" onClick={() => setPicked(i)} aria-pressed={on}
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={enter(0.35, i * 0.04)}
                   className="group flex w-24 flex-col items-center gap-1.5 text-center">
-                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-deep bg-deep text-white' : 'border-white/80 bg-white/85 text-ink group-hover:border-deep'}`}>
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-blush bg-blush text-ink' : 'border-white/80 bg-white/85 text-ink group-hover:border-blush'}`}>
                     <StepIcon step={s.step} />
                   </span>
                   <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.76rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>

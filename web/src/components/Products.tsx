@@ -82,9 +82,9 @@ export function Products({ showcase }: { showcase: Showcase }) {
               return (
                 <button key={c || 'all'} type="button" aria-pressed={on} onClick={() => pickCategory(c)}
                   disabled={!items || (!n && !on)}
-                  className={`min-h-10 shrink-0 rounded-full border px-4 text-[0.9rem] transition-colors disabled:opacity-40 ${on ? 'border-deep bg-deep text-white' : 'border-deep/30 bg-white/70 text-ink hover:border-deep'}`}>
+                  className={`min-h-10 shrink-0 rounded-full border px-4 text-[0.9rem] transition-colors disabled:opacity-40 ${on ? 'border-blush bg-blush text-ink' : 'border-ink/20 bg-white/70 text-ink hover:border-blush'}`}>
                   {c || 'All'}
-                  {items && <span className={`ml-1.5 tabular text-[0.8rem] ${on ? 'text-white/80' : 'text-ink-soft'}`}>{n}</span>}
+                  {items && <span className={`ml-1.5 tabular text-[0.8rem] ${'text-ink-soft'}`}>{n}</span>}
                 </button>
               )
             })}
@@ -137,7 +137,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
       {items && list.length === 0 && (
         <div className="mt-4 rounded-[28px] border border-white/70 bg-white/60 p-8 text-center">
           <p className="font-display text-[1.5rem]">No products match these filters.</p>
-          <Pill tone="line" onClick={reset} className="mt-4">Clear filters</Pill>
+          <Pill tone="line" onClick={reset} className="mt-4 hover:border-blush! hover:bg-blush!">Clear filters</Pill>
         </div>
       )}
 
@@ -148,7 +148,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
           </ul>
           {shown < list.length && (
             <div className="mt-10 flex justify-center">
-              <Pill tone="line" onClick={() => setShown((n) => n + PAGE)}>
+              <Pill tone="line" onClick={() => setShown((n) => n + PAGE)} className="hover:border-blush! hover:bg-blush!">
                 Show {Math.min(PAGE, list.length - shown)} more
               </Pill>
             </div>
