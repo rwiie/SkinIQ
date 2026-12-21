@@ -2,18 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { analyse } from '../api'
 import type { Answers, Location, Question, Questionnaire, Result } from '../types'
 import { ConfirmDialog } from './overlays'
-import { PhotoStep, type PhotoState } from './PhotoStep'
+import { PhotoStep, WeatherStep, type PhotoState } from './PhotoStep'
 import { ResultsSkeleton } from './Skeleton'
 import { QuestionField } from './QuestionField'
 import { Callout, Pill } from './ui'
 
-// Steps mirror the Streamlit wizard: photo, then sections A, B and C & D.
+// Photo, today's weather, then the questionnaire: sections A, B and C & D.
+// The titles are read by screen readers only; the pages show no heading.
 const STEPS = [
   { title: 'Your photo', sections: [] as number[] },
+  { title: "Today's weather", sections: [] as number[] },
   { title: 'About you', sections: [0] },
   { title: 'Your skin', sections: [1] },
   { title: 'Goals and ingredients', sections: [2, 3] },
 ]
+const QUESTIONS_FROM = 2
 
 const shown = (q: Question, answers: Answers) =>
   !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
@@ -72,24 +75,26 @@ export function Wizard({ questionnaire, onDone, onExit }: {
   if (busy) return <ResultsSkeleton />
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
-      <ol aria-label="Progress" className="mt-6 grid grid-cols-4 gap-2 sm:gap-3">
+    <main className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col px-4 pb-6 sm:px-8">
+      <ol aria-label="Progress" className="mt-2 grid grid-cols-5 gap-2 sm:gap-3">
         {STEPS.map((s, i) => (
           <li key={s.title} aria-current={i === step ? 'step' : undefined}
             className={`border-t-2 pt-2 text-xs sm:text-sm ${i <= step ? 'border-ink' : 'border-ink/20 text-ink-soft'}`}>
             <span className="tabular font-mono">{String(i + 1).padStart(2, '0')}</span>
-            <span className="ml-2 hidden sm:inline">{s.title}</span>
+            <span className="sr-only">{s.title}</span>
           </li>
         ))}
       </ol>
 
-      <h1 ref={headingRef} tabIndex={-1} className="mt-10 text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.03em] focus:outline-none">
-        {STEPS[step].title}
+      <h1 ref={headingRef} tabIndex={-1} className="sr-only">
+        Step {step + 1} of {STEPS.length}: {STEPS[step].title}
       </h1>
 
-      <div className="mt-8">
+      <div className="mt-4 sm:mt-8">
         {step === 0
-          ? <PhotoStep photo={photo} setPhoto={(p) => { setPhoto(p); setError(null) }} location={location} setLocation={setLocation} />
+          ? <PhotoStep photo={photo} setPhoto={(p) => { setPhoto(p); setError(null) }} />
+          : step === 1
+          ? <WeatherStep location={location} setLocation={setLocation} />
           : <div className="max-w-3xl">
               {questions(step).map((q) => (
                 <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
@@ -106,7 +111,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
         </p>
       )}
 
-      <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-6">
+      <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 ${step < QUESTIONS_FROM ? 'mt-auto' : 'mt-10'}`}>
         <Pill tone="line" onClick={() => (step === 0 ? onExit() : setStep(step - 1))} disabled={busy}>Back</Pill>
         <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}

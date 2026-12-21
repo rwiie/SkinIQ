@@ -18,8 +18,10 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
   return (
     <section className="hero-bg relative h-svh min-h-[34rem] overflow-hidden text-ink" aria-labelledby="hero-title">
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 py-5 sm:px-[6vw] sm:py-9">
-        <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }}
-          className="text-[0.95rem] font-medium tracking-[0.02em] sm:text-[1.35rem]">SKINIQ</a>
+        <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }) }} className="leading-tight">
+          <span className="block text-[0.95rem] font-medium tracking-[0.02em] sm:text-[1.35rem]">SKINIQ</span>
+          <span className="block text-[0.7rem] tracking-[0.01em] text-ink/80 sm:text-[0.95rem]">Personalized Korean Skincare</span>
+        </a>
         <nav aria-label="Home" className="sm:absolute sm:left-1/2 sm:-translate-x-1/2">
           <ul className="flex items-center text-[0.8rem] tracking-[0.03em] sm:text-[1.35rem]">
             {NAV.map((n) => (
@@ -33,8 +35,7 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
       </header>
 
       <div className="wordmark-rise absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center">
-        <p className="font-display text-[clamp(1.35rem,2.4vw,2.6rem)] tracking-[-0.01em]">Personalized Korean Skincare</p>
-        <h1 id="hero-title" className="mx-auto mt-2 max-w-[18ch] font-sans text-[clamp(2.6rem,5.6vw,6.2rem)] font-normal leading-[1.05] tracking-[-0.02em] sm:max-w-none">
+        <h1 id="hero-title" className="mx-auto max-w-[18ch] font-sans text-[clamp(2.6rem,5.6vw,6.2rem)] font-normal leading-[1.05] tracking-[-0.02em] sm:max-w-none">
           Discover Your Skin. Define Your Glow.
         </h1>
         <button type="button" onClick={onStart}
