@@ -1,3 +1,4 @@
+import { DayPartIcon } from './DayPartIcon'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import type { Showcase, StepInfo } from '../types'
@@ -109,8 +110,8 @@ function Routine({ showcase }: { showcase: Showcase }) {
         <div className="inline-flex rounded-full border border-ink/25 bg-white/50 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
-              className={`min-h-10 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-cream/75'}`}>
-              {p === 'morning' ? 'AM' : 'PM'}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-cream/75'}`}>
+              <DayPartIcon part={p} />{p === 'morning' ? 'AM' : 'PM'}
             </button>
           ))}
         </div>
