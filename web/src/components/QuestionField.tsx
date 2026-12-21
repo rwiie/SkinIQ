@@ -22,15 +22,15 @@ export function QuestionField({ q, answers, onChange, invalid }: {
     <fieldset className="border-t border-line py-7" aria-describedby={helpId} aria-invalid={invalid || undefined}>
       <legend className="float-left w-full">
         <span className="flex gap-4">
-          <span className="tabular w-7 shrink-0 pt-1 font-mono text-sm text-ink-soft">{q.number || '·'}</span>
-          <span className="font-display text-[1.45rem] leading-snug">{q.text}</span>
+          <span className="tabular w-7 shrink-0 pt-0.5 font-mono text-sm text-ink-soft">{q.number || '·'}</span>
+          <span className="font-display text-[1.1rem] leading-snug sm:text-[1.2rem]">{q.text}</span>
         </span>
       </legend>
-      <div className="clear-both pl-11">
+      <div className="clear-both flow-root pl-11">
         {q.help && <p id={helpId} className="mt-2 text-sm text-ink-soft">{q.help}</p>}
         {q.multi && <p className="mt-2 text-sm text-ink-soft">Choose all that apply.</p>}
         {invalid && <p className="mt-2 text-sm font-semibold text-warn">Choose an answer to continue.</p>}
-        <div className="mt-4 flex flex-wrap gap-2.5">
+        <div className="mt-6 flex flex-wrap gap-2.5">
           {q.options.map((o) => {
             const on = selected.has(o.key)
             return (
