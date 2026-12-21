@@ -125,10 +125,10 @@ def test_reasons_explain_the_label():
     result = assess_skin_type(
         {"oiliness": "dry", "oil_location": "nowhere", "tightness": "often", "flakiness": "yes"}
     )
-    assert result.reasons == [   # in questionnaire order, Q6-9
-        "After washing your face, does your skin feel tight or dry? — Yes, often",
+    assert result.reasons == [   # Q7, Q8, Q6, Q9
         "How oily does your skin become throughout the day? — Dry",
         "Where does your skin get oily or shiny? — Doesn’t get oily",
+        "After washing your face, does your skin feel tight or dry? — Yes, often",
         "Do you frequently experience dry patches or flakiness? — Yes",
     ]
 
@@ -137,7 +137,7 @@ def test_mixed_signs_reason_comes_after_the_questions():
     reasons = assess_skin_type(
         {"oiliness": "very_oily", "oil_location": "t_zone", "tightness": "often", "flakiness": "yes"}).reasons
     assert reasons[-1] == "Oily areas together with dry patches or tightness"
-    assert reasons[0].startswith("After washing your face")
+    assert reasons[0].startswith("How oily does your skin become")
 
 
 def test_mixed_signs_reason_is_given():

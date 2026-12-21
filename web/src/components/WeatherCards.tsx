@@ -38,9 +38,11 @@ export function WeatherCards({ w }: { w: Weather }) {
     { key: 'uv', label: 'Avg UV index', value: w.uv_index, unit: '' },
     { key: 'peak', label: 'Peak UV index', value: w.uv_max, unit: '' },
   ]
+  // the place card is exactly as wide as the four weather cards below it (w-0 min-w-full: the
+  // place name and the note wrap instead of widening the block)
   return (
-    <div>
-      <div className="flex items-center gap-3 rounded-2xl border border-ink/15 bg-card px-5 py-4">
+    <div className="w-fit max-w-full">
+      <div className="flex w-0 min-w-full items-center gap-3 rounded-2xl border border-ink/15 bg-card px-5 py-4">
         <svg {...ICON} className="size-5 shrink-0"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
         <div className="min-w-0">
           <p className="font-medium">{w.location}</p>
@@ -49,7 +51,7 @@ export function WeatherCards({ w }: { w: Weather }) {
             : null}
         </div>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-3">
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.key} className="flex size-36 flex-col items-center justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
             {WEATHER_ICONS[t.key]}
@@ -62,7 +64,7 @@ export function WeatherCards({ w }: { w: Weather }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-ink-soft">Averages over today; the peak UV index is the day's highest.{w.source && ` Source: ${w.source}.`}</p>
+      <p className="mt-2 w-0 min-w-full text-xs text-ink-soft">Averages over today; the peak UV index is the day's highest.{w.source && ` Source: ${w.source}.`}</p>
     </div>
   )
 }

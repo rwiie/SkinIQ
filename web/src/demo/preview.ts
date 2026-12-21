@@ -36,11 +36,28 @@ function similarity(a: Answers, b: Answers): number {
   return score
 }
 
+// City-centre coordinates of the places the sample profiles' weather was saved for
+const PLACES: Record<string, [number, number]> = {
+  'Kuala Lumpur, Malaysia': [3.139, 101.6869],
+  'Cameron Highlands, Malaysia': [4.4719, 101.3762],
+  'Seoul, South Korea (winter)': [37.5665, 126.978],
+}
+const fmt = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(4)}° ${v >= 0 ? pos : neg}`
+const coordinates = ([lat, lon]: [number, number]) => `${fmt(lat, 'N', 'S')}, ${fmt(lon, 'E', 'W')}`
+/** "Monday, 21 December 2026", as skiniq.environment.EnvironmentData.date_label writes it. */
+function todayLabel(): string {
+  const d = new Date()
+  return `${d.toLocaleDateString('en-US', { weekday: 'long' })}, ${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'long' })} ${d.getFullYear()}`
+}
+const PAGE_WEATHER = samples[0].result.usce?.environment?.location ?? ''
+
 /** The preview cannot use the viewer's location: it shows the first sample profile's saved weather. */
 export async function getWeather(): Promise<Weather> {
   const e = samples[0].result.usce?.environment
   if (!e) throw new Error('No sample weather in this preview.')
-  return { location: e.location, coordinates: '', date_label: '', temperature_c: e.temperature_c, humidity_pct: e.humidity_pct,
+  const at = PLACES[e.location]
+  return { location: e.location, coordinates: at ? coordinates(at) : '', date_label: todayLabel(),
+    temperature_c: e.temperature_c, humidity_pct: e.humidity_pct,
     uv_index: e.uv_index ?? null, uv_max: e.uv_max ?? null, source: 'Sample profile' }
 }
 
@@ -59,12 +76,22 @@ export async function analyse(answers: Answers): Promise<Result> {
   // Pregnancy must match; then the same skin type; then the closest answers
   const pool = [samples.filter((s) => s.answers.pregnant === a.pregnant)].map((p) => (p.length ? p : samples))[0]
   const sameType = pool.filter((s) => s.result.skin_analysis.skin_type === own?.skin_type)
-  const best = (sameType.length ? sameType : pool)
+  const typed = sameType.length ? sameType : pool
+  // prefer a profile saved with the weather the weather page showed, so both pages agree
+  const sameWeather = typed.filter((s) => s.result.usce?.environment?.location === PAGE_WEATHER)
+  const best = (sameWeather.length ? sameWeather : typed)
     .reduce((top, s) => (similarity(a, s.answers) > similarity(a, top.answers) ? s : top))
   await new Promise((r) => setTimeout(r, 500))
+  const place = best.result.usce?.environment?.location ?? ''
+  const at = PLACES[place]
+  const location = best.result.skin_analysis.location && at
+    ? { ...best.result.skin_analysis.location, latitude: at[0], longitude: at[1], date_label: todayLabel() }
+    : best.result.skin_analysis.location
+  const env = best.result.usce?.environment
   return {
     ...best.result,
-    skin_analysis: { ...best.result.skin_analysis, ...own },
+    usce: best.result.usce && env ? { ...best.result.usce, environment: { ...env, source: 'Sample profile' } } : best.result.usce,
+    skin_analysis: { ...best.result.skin_analysis, ...own, location },
     demo: { id: best.id, title: best.title },
   }
 }
