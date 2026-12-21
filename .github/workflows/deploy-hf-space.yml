@@ -1,6 +1,7 @@
 # Copies the files the Docker image needs to the Hugging Face Space on every push to main.
 # The Space then rebuilds the image (Dockerfile) and restarts the site.
-# One-time setup (see README, "Put it online"): the HF_TOKEN secret and the HF_SPACE variable.
+# One-time setup (see README, "Put it online"): the HF_TOKEN secret. Optional HF_SPACE variable
+# (owner/name); without it the Space is <the token's username>/skiniq.
 name: Deploy to Hugging Face Spaces
 
 on:
@@ -37,8 +38,8 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE: ${{ vars.HF_SPACE }}
         run: |
-          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
-            echo "::error::Set the HF_TOKEN secret and the HF_SPACE variable (e.g. your-name/skiniq) in the repository settings."
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Add the HF_TOKEN secret (a Hugging Face token with the Write role) in the repository settings."
             exit 1
           fi
           pip install "huggingface_hub>=0.30"
@@ -46,7 +47,12 @@ jobs:
           import os
           from huggingface_hub import HfApi
           api = HfApi(token=os.environ["HF_TOKEN"])
-          space = os.environ["HF_SPACE"]
+          user = api.whoami()["name"]
+          space = os.environ.get("HF_SPACE", "").strip() or f"{user}/skiniq"
+          print(f"Token belongs to: {user}; deploying to Space: {space}")
+          if space.split("/")[0] != user:
+              print(f"::warning::HF_SPACE is '{space}', but the token's username is '{user}'. "
+                    f"Use '{user}/skiniq', or delete the HF_SPACE variable.")
           api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True)
           api.upload_folder(
               repo_id=space, repo_type="space", folder_path="space",

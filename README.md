@@ -128,7 +128,8 @@ One-time setup:
 1. Create a Hugging Face account. In **Settings > Access Tokens** create a token with the **Write** role.
 2. In this GitHub repository open **Settings > Secrets and variables > Actions**:
    - **Secrets** tab: add `HF_TOKEN` with the token as its value.
-   - **Variables** tab: add `HF_SPACE` with the Space's name, `your-hf-username/skiniq`.
+   - The Space is then `<your Hugging Face username>/skiniq`. For another name, add a variable `HF_SPACE`
+     on the **Variables** tab (for example `rwiie/skiniq`).
 3. Open the **Actions** tab, choose **Deploy to Hugging Face Spaces** and **Run workflow** (or push to
    `main`). It creates the Space if it does not exist and uploads the files.
 4. On the Space page open **Settings > Variables and secrets** and add the secret `OPENWEATHER_API_KEY`
