@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* Summer-water palette (the client's palette): blush cream, peach sorbet, soft sage,
-     ocean teal, golden sand. Text and button colors are darkened from the teal so they stay readable. */
-  --color-cream: #FDE9E1;      /* blush cream: photo placeholder, soft panels */
-  --color-peach: #F7B8A8;      /* peach sorbet: hero tint, answers card, text selection (ink text 7.5:1) */
-  --color-sage: #A7C4B0;       /* soft sage: weather card, notes (ink text 6.8:1) */
-  --color-teal: #6EA7A7;       /* ocean teal: accent; too light for white text, use with ink */
-  --color-sand: #F4D08E;       /* golden sand: selfie card, highlights (ink text 8.7:1) */
-  --color-deep: #2E6B6C;       /* primary buttons and selected answers: deep ocean teal (white text 6.1:1) */
-  --color-paper: #FEF7F3;      /* page */
-  --color-card: #FFFCFA;       /* raised surfaces */
-  --color-ink: #1E3638;        /* text (12.1:1 on paper) */
-  --color-ink-soft: #364B4C;   /* secondary text (8.7:1 on paper, 4.9:1 on sage) */
-  --color-line: #F2DDD4;
-  --color-clay: #FBDCD3;       /* cautions only: pale peach */
-  --color-warn: #9E3F2C;       /* caution text (5.1:1 on clay) */
+  /* Spring-garden palette (the client's palette): sage sky, olive stems, moss, terracotta,
+     blush petals, cream. Text colors are darkened from the olive so they stay readable. */
+  --color-sage: #99B4AA;       /* weather card, step-icon fill (ink text 6:1) */
+  --color-olive: #6B6D43;
+  --color-moss: #ABA66F;
+  --color-terracotta: #CF7D65; /* accent; too light for white text, use with ink */
+  --color-blush: #E1B8A2;      /* hero tint, answers card, text selection (ink text 7.3:1) */
+  --color-cream: #F2DEC7;
+  --color-deep: #6B6D43;       /* primary buttons and selected answers: olive (white text 5.4:1) */
+  --color-paper: #F8EFE4;      /* page */
+  --color-card: #FDF9F3;       /* raised surfaces */
+  --color-ink: #2F3122;        /* text (11.7:1 on paper) */
+  --color-ink-soft: #55573F;   /* secondary text (6.9:1 on paper) */
+  --color-line: #E3D5C2;
+  --color-clay: #F5DCD2;       /* cautions only: pale terracotta */
+  --color-warn: #9A4530;       /* caution text, dark terracotta (4.9:1 on clay) */
 
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
   --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
@@ -24,8 +25,8 @@
 
 @layer base {
   html { background: var(--color-paper); color: var(--color-ink); }
-  /* The page sits on a soft wash of the palette: sage, peach and sand on blush cream. A fixed layer, since phones ignore background-attachment: fixed. */
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60rem 40rem at 85% 10%, rgb(167 196 176 / 0.35), transparent 70%), radial-gradient(50rem 40rem at 10% 70%, rgb(247 184 168 / 0.32), transparent 70%), radial-gradient(40rem 30rem at 70% 100%, rgb(244 208 142 / 0.25), transparent 70%), var(--color-paper); }
+  /* The page sits on a soft wash of the palette: sage, blush and moss on cream. A fixed layer, since phones ignore background-attachment: fixed. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60rem 40rem at 85% 10%, rgb(153 180 170 / 0.35), transparent 70%), radial-gradient(50rem 40rem at 10% 70%, rgb(225 184 162 / 0.35), transparent 70%), radial-gradient(40rem 30rem at 70% 100%, rgb(171 166 111 / 0.18), transparent 70%), var(--color-paper); }
   body {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -36,7 +37,7 @@
   }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 500; text-wrap: balance; letter-spacing: -0.01em; }
   p, li { text-wrap: pretty; }
-  ::selection { background: var(--color-peach); }
+  ::selection { background: var(--color-blush); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
@@ -57,18 +58,18 @@
 .face-camera video { transform: scaleX(-1); }
 .face-camera [hidden] { display: none; }
 .face-camera .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.face-camera .shade { fill: rgb(30 54 56 / 0.5); }
+.face-camera .shade { fill: rgb(47 49 34 / 0.5); }
 .face-camera .outline { outline: none; fill: none; stroke: var(--color-paper); stroke-opacity: 0.8; stroke-width: 4; stroke-dasharray: 12 9; transition: stroke 0.2s; }
 .face-camera .cam.red .outline { stroke: #E0614A; stroke-opacity: 1; stroke-dasharray: none; }
 .face-camera .cam.green .outline { stroke: #9FE0B4; stroke-opacity: 1; stroke-dasharray: none; }
 .face-camera .cam.captured .guide { display: none; }
 .face-camera .status { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 0.55rem 1rem; border-radius: 999px;
-  text-align: center; font-size: 0.92rem; line-height: 1.35; color: var(--color-paper); background: rgb(30 54 56 / 0.78); }
+  text-align: center; font-size: 0.92rem; line-height: 1.35; color: var(--color-paper); background: rgb(47 49 34 / 0.78); }
 .face-camera .cam.red .status { background: rgb(122 40 22 / 0.88); }
 .face-camera .cam.green .status { background: rgb(36 92 56 / 0.9); }
 .face-camera .controls { display: flex; gap: 0.6rem; margin-top: 1rem; }
 .face-camera button { min-height: 2.75rem; padding: 0 1.5rem; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer;
-  border: 1px solid rgb(30 54 56 / 0.7); background: transparent; color: var(--color-ink); }
+  border: 1px solid rgb(47 49 34 / 0.7); background: transparent; color: var(--color-ink); }
 .face-camera button.shoot:not(:disabled) { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
 .face-camera button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (max-width: 480px) {
@@ -76,13 +77,13 @@
 }
 
 /* Skeleton screens: a slow, low-contrast sweep. */
-.skeleton { background: linear-gradient(100deg, rgb(30 54 56 / 0.07) 30%, rgb(30 54 56 / 0.12) 50%, rgb(30 54 56 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
+.skeleton { background: linear-gradient(100deg, rgb(47 49 34 / 0.07) 30%, rgb(47 49 34 / 0.12) 50%, rgb(47 49 34 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* Home hero: a still of the petal film (public/hero.mp4), shown until the film plays or when motion is reduced. */
-.hero-bg { background: var(--color-peach) url("./assets/hero.jpg") center / cover no-repeat; }
-/* Below the hero the peach settles into the page. */
-.home-bg { background-image: linear-gradient(180deg, rgb(247 184 168 / 0.4), rgb(254 247 243 / 0) 38rem); }
+.hero-bg { background: var(--color-blush) url("./assets/hero.jpg") center / cover no-repeat; }
+/* Below the hero the blush settles into the page. */
+.home-bg { background-image: linear-gradient(180deg, rgb(225 184 162 / 0.45), rgb(248 239 228 / 0) 38rem); }
 
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 .scroll-hint { animation: nudge 2.2s ease-in-out infinite; }

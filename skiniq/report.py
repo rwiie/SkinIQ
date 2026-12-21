@@ -27,9 +27,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-ACCENT = colors.HexColor("#2E6B6C")
-MUTED = colors.HexColor("#364B4C")
-BORDER = colors.HexColor("#F2DDD4")
+ACCENT = colors.HexColor("#6B6D43")
+MUTED = colors.HexColor("#55573F")
+BORDER = colors.HexColor("#E3D5C2")
 _REPLACE = {"α": "alpha", "β": "beta", "γ": "gamma", "Ⅲ": "III", "Ⅱ": "II", "Ⅰ": "I", "≥": ">=", "≤": "<=",
             "→": "->", "’": "'", "‘": "'", "“": '"', "”": '"'}
 
@@ -69,7 +69,7 @@ def _boxed(rows, widths, header=False) -> Table:
              ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 4),
              ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
     if header:
-        style += [("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#FDE9E1")),
+        style += [("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F2DEC7")),
                   ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold")]
     t.setStyle(TableStyle(style))
     return t
@@ -105,13 +105,13 @@ def _routine_part(title: str, steps: list[dict], st: dict, width: float,
         if p.get("key_ingredients"):
             parts.append("<i>Key ingredients:</i> " + _clean("; ".join(p["key_ingredients"])))
         for caution in p.get("cautions", []):
-            parts.append(f"<font color='#9E3F2C'>Caution: {_clean(caution)}</font>")
+            parts.append(f"<font color='#9A4530'>Caution: {_clean(caution)}</font>")
         if step.get("frequency"):
             parts.append(_clean(f"How often: {step['frequency']}"))
         for note in step.get("notes", []):
             parts.append(f"<i>{_clean(note)}</i>")
         if p.get("image_source"):
-            parts.append(f"<font color='#364B4C' size='7.5'>Photo: INKEEDecoder</font>")
+            parts.append(f"<font color='#55573F' size='7.5'>Photo: INKEEDecoder</font>")
         rows.append([Paragraph(_clean(step["label"]), st["cell"]), _product_photo(photos.get(p["product"]), st),
                      Paragraph("<br/>".join(parts), st["cell"])])
     photo_col = (PRODUCT_PHOTO_MM + 4) * mm
