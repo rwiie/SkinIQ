@@ -61,6 +61,17 @@ def _avoid_rule(option: str) -> Rule:
     )
 
 
+_IRRITANTS = (("fragrance", "fragrance"), ("essential_oil", "essential oils"), ("drying_alcohol", "drying alcohol"))
+
+
+def _irritants(p) -> str:
+    """Name only the irritant groups the product contains, e.g. "fragrance and drying alcohol"."""
+    names = [name for group, name in _IRRITANTS if p.has(group)]
+    if len(names) <= 2:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def _found(p, terms) -> list[str]:
     return list(dict.fromkeys(i for t in terms for i in p.containing(t)))
 
@@ -166,7 +177,7 @@ RULES: list[Rule] = [
         matches=lambda p, u: p.has("fragrance") or p.has("essential_oil") or p.has("drying_alcohol"),
         action=Action.CAUTION, weight=-0.15,
          source="Hakulinen (2025); Schachner et al. (2023)",
-        reason="Contains fragrance, essential oils or drying alcohol, which can irritate sensitive skin",
+        reason=lambda p, u: f"Contains {_irritants(p)}, which can irritate sensitive skin",
     ),
     Rule(
         "S4_sensitive_soothing", KB,

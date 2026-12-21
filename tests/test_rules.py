@@ -220,6 +220,22 @@ def test_sensitive_cautions_irritating(user):
     assert fired(user(), product(tags={"Irritating"}), "S4_sensitive_irritating") is None
 
 
+@pytest.mark.parametrize("ingredients, expected", [
+    (("Parfum",), "Contains fragrance, which"),
+    (("Lavandula Angustifolia Oil",), "Contains essential oils, which"),
+    (("Alcohol Denat.",), "Contains drying alcohol, which"),
+    (("Parfum", "Lavandula Angustifolia Oil"), "Contains fragrance and essential oils, which"),
+    (("Parfum", "Alcohol Denat."), "Contains fragrance and drying alcohol, which"),
+    (("Lavandula Angustifolia Oil", "Alcohol Denat."), "Contains essential oils and drying alcohol, which"),
+    (("Parfum", "Lavandula Angustifolia Oil", "Alcohol Denat."),
+     "Contains fragrance, essential oils and drying alcohol, which"),
+])
+def test_sensitive_fragrance_caution_names_only_what_the_product_contains(user, ingredients, expected):
+    finding = fired(user(reacts_to_products="yes"), product(*ingredients), "S4_sensitive_fragrance")
+    assert finding is not None
+    assert finding.reason.startswith(expected)
+
+
 def test_sensitive_cautions_fragrance_without_medical_condition(user):
     assert fired(user(reacts_to_products="yes"), product("Parfum"), "S4_sensitive_fragrance") is not None
     # with a medical condition fragrance is already excluded, so no duplicate caution
