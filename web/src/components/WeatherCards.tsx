@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { animate, useReducedMotion } from 'motion/react'
+import type { Environment, SkinAnalysis, Weather } from '../types'
+import { EASE_OUT } from './motion'
+
+// Today's weather: the place card and a small square card per reading (weather page and results page).
+
+/** "3.0733° N, 101.5185° E", as skiniq.environment.coordinates_label writes it. */
+const coordinatesLabel = (lat: number, lon: number) =>
+  `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? 'E' : 'W'}`
+
+const ICON = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
+const WEATHER_ICONS = {
+  temperature: <svg {...ICON} className="size-7"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z" /><path d="M12 9v7.5" /></svg>,
+  humidity: <svg {...ICON} className="size-7"><path d="M3 8c2-1.5 4-1.5 6 0s4 1.5 6 0M3 12c2-1.5 4-1.5 6 0s4 1.5 6 0M3 16c2-1.5 4-1.5 6 0" /><path d="M19 12.5c1.4 1.8 2.2 3.2 2.2 4.3a2.2 2.2 0 1 1-4.4 0c0-1.1.8-2.5 2.2-4.3z" /></svg>,
+  uv: <svg {...ICON} className="size-7"><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></svg>,
+  peak: <svg {...ICON} className="size-7"><circle cx="10" cy="14" r="3" /><path d="M10 7v1.5M10 19.5V21M3 14h1.5M15.5 14H17M5 9l1 1M14 18l1 1M5 19l1-1" /><path d="M19 10V3M16.5 5.5 19 3l2.5 2.5" /></svg>,
+}
+
+/** A reading that counts up quickly from 0 to its value (shown at once when motion is reduced). */
+function CountUp({ value }: { value: number }) {
+  const reduce = useReducedMotion()
+  const decimals = Number.isInteger(value) ? 0 : 1
+  const [shown, setShown] = useState(reduce ? value : 0)
+  useEffect(() => {
+    if (reduce) return
+    const controls = animate(0, value, { duration: 0.9, ease: EASE_OUT, onUpdate: setShown })
+    return () => controls.stop()
+  }, [value, reduce])
+  return <>{(reduce ? value : shown).toFixed(decimals)}</>
+}
+
+export function WeatherCards({ w }: { w: Weather }) {
+  const tiles: { key: keyof typeof WEATHER_ICONS; label: string; value: number; unit: string }[] = [
+    { key: 'temperature', label: 'Temperature', value: w.temperature_c, unit: '°C' },
+    { key: 'humidity', label: 'Humidity', value: w.humidity_pct, unit: '%' },
+    ...(w.uv_index != null ? [{ key: 'uv' as const, label: 'UV index', value: w.uv_index, unit: '' }] : []),
+    ...(w.uv_max != null ? [{ key: 'peak' as const, label: 'Peak UV index', value: w.uv_max, unit: '' }] : []),
+  ]
+  return (
+    <div>
+      <div className="flex items-center gap-3 rounded-2xl border border-ink/15 bg-card px-5 py-4">
+        <svg {...ICON} className="size-5 shrink-0"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+        <div className="min-w-0">
+          <p className="font-medium">{w.location}</p>
+          {(w.coordinates && w.coordinates !== w.location) || w.date_label
+            ? <p className="tabular text-sm text-ink-soft">{[w.coordinates !== w.location && w.coordinates, w.date_label].filter(Boolean).join(' · ')}</p>
+            : null}
+        </div>
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-3">
+        {tiles.map((t) => (
+          <li key={t.key} className="flex size-36 flex-col items-center justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
+            {WEATHER_ICONS[t.key]}
+            <span className="text-sm text-ink-soft">{t.label}</span>
+            <span className="tabular text-[1.75rem] font-semibold leading-none">
+              <CountUp value={t.value} />{t.unit && <span className="text-[1.1rem] font-medium">{t.unit}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-ink-soft">Averages for today{w.uv_max != null ? '; peak UV is the highest of the day' : ''}.{w.source && ` Source: ${w.source}.`}</p>
+    </div>
+  )
+}
+
+/** The results page: the weather the analysis used, from the result's environment and location. */
+export function ResultWeather({ env, location }: { env: Environment; location: SkinAnalysis['location'] }) {
+  const lat = location?.latitude, lon = location?.longitude
+  return <WeatherCards w={{
+    location: env.location, coordinates: lat != null && lon != null ? coordinatesLabel(lat, lon) : '',
+    date_label: location?.date_label ?? '', temperature_c: env.temperature_c, humidity_pct: env.humidity_pct,
+    uv_index: env.uv_index ?? null, uv_max: env.uv_max ?? null, source: env.source ?? '',
+  }} />
+}

@@ -6,6 +6,7 @@ import { MorphDialog } from './overlays'
 import { useBanner } from './banner'
 import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
+import { ResultWeather } from './WeatherCards'
 
 const concernTile: Record<string, string> = {
   acne: 'bg-blush', blackheads: 'bg-sage', hyperpigmentation: 'bg-cream',
@@ -15,6 +16,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
   const a = result.skin_analysis
+  const env = result.usce?.environment ?? null
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
   const [pdf, setPdf] = useState<'idle' | 'busy'>('idle')
   const banner = useBanner()
@@ -70,12 +72,13 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
             </ul>}
       </section>
 
-      <section className="mt-12 grid gap-4 md:grid-cols-2">
-        <div className="rounded-[24px] bg-blush p-7 text-ink">
-          <h2 className="text-[1.6rem]">Today's weather</h2>
-          {a.location?.date_label && <p className="mt-1 text-sm">{a.location.date_label}</p>}
-          <p className="mt-3">{a.environment_text}</p>
-        </div>
+      <section aria-labelledby="weather-h" className="mt-12">
+        <h2 id="weather-h" className="text-[2rem]">Today's weather</h2>
+        <div className="mt-4">{env && <ResultWeather env={env} location={a.location} />}</div>
+        <p className="mt-4 max-w-[75ch]">{a.environment_text}</p>
+      </section>
+
+      <section className="mt-12">
         {a.age_guidance && (
           <div className="rounded-[24px] bg-card p-7">
             <h2 className="text-[1.6rem]">{a.age_guidance.label}</h2>
