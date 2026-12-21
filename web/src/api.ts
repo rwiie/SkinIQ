@@ -1,5 +1,5 @@
 import * as demo from '@demo'
-import type { Answers, Location, Questionnaire, Result, Showcase, CatalogueProduct } from './types'
+import type { Answers, Location, Questionnaire, Result, Showcase, CatalogueProduct, Weather } from './types'
 
 /** Static preview build (npm run build:demo): no server; see demo.ts. */
 export const DEMO = import.meta.env.VITE_DEMO === '1'
@@ -40,6 +40,28 @@ export async function checkPhoto(photo: Blob, source: 'camera' | 'upload'): Prom
   return r.ok ? r.json() : fail(r)
 }
 
+/** A place name for coordinates, from BigDataCloud's free client-side reverse geocoding (as in the
+ *  Streamlit app); empty if it is unavailable. */
+export async function placeName(lat: number, lon: number): Promise<string> {
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+      { signal: AbortSignal.timeout(6000) })
+    if (!r.ok) return ''
+    const j = await r.json()
+    const parts = [j.locality, j.city, j.principalSubdivision, j.countryName].filter((p) => p && String(p).trim())
+    return [...new Set(parts)].join(', ')
+  } catch {
+    return ''
+  }
+}
+
+export async function getWeather(lat: number, lon: number, place?: string): Promise<Weather> {
+  if (DEMO) return demo.getWeather()
+  const q = new URLSearchParams({ lat: String(lat), lon: String(lon), ...(place ? { place } : {}) })
+  const r = await fetch(`/api/weather?${q}`)
+  return r.ok ? r.json() : fail(r)
+}
+
 export async function analyse(answers: Answers, photo: Blob | null, location: Location): Promise<Result> {
   if (DEMO) return demo.analyse(answers)
   const form = new FormData()
@@ -48,6 +70,7 @@ export async function analyse(answers: Answers, photo: Blob | null, location: Lo
   if (location?.status === 'ok') {
     form.append('lat', String(location.lat))
     form.append('lon', String(location.lon))
+    if (location.place) form.append('place', location.place)
   } else if (location) {
     form.append('location_status', location.status)
   }

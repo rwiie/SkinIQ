@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkPhoto, DEMO } from '../api'
-import type { Location } from '../types'
+import { checkPhoto, DEMO, getWeather, placeName } from '../api'
+import type { Location, Weather } from '../types'
 import { FaceCamera } from './FaceCamera'
 import { PermissionPrompt, SpringPop } from './overlays'
 import { useBanner } from './banner'
@@ -69,9 +69,6 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   return (
     <section aria-labelledby="photo-h">
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
-      <p className="mt-1 text-[0.92rem] text-ink-soft sm:text-base">
-        The photo is checked first, used for this analysis only and never stored.
-      </p>
 
       <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex">
         {tab('upload', 'Upload a photo')}
@@ -136,14 +133,32 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 export function WeatherStep({ location, setLocation }: { location: Location; setLocation: (l: Location) => void }) {
   const [locating, setLocating] = useState(false)
   const [ask, setAsk] = useState(false)
+  const [fetched, setFetched] = useState<{ key: string; data?: Weather; error?: string } | null>(null)
   const banner = useBanner()
+  const ok = location?.status === 'ok' ? location : null
+  // Today's weather for the found location (in the preview: the sample profile's weather)
+  const key = DEMO ? 'sample' : ok ? `${ok.lat},${ok.lon},${ok.place ?? ''}` : null
+  const current = fetched?.key === key ? fetched : null
+  const weather = !key ? null : !current ? { status: 'loading' as const }
+    : current.data ? { status: 'ok' as const, data: current.data } : { status: 'error' as const, message: current.error }
+
+  useEffect(() => {
+    if (!key) return
+    let live = true
+    getWeather(ok?.lat ?? 0, ok?.lon ?? 0, ok?.place)
+      .then((data) => live && setFetched({ key, data }))
+      .catch((e) => live && setFetched({ key, error: (e as Error).message }))
+    return () => { live = false }
+  }, [key])  // eslint-disable-line react-hooks/exhaustive-deps
 
   function locate() {
     if (!('geolocation' in navigator)) return setLocation({ status: 'unavailable' })
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setLocation({ status: 'ok', lat: p.coords.latitude, lon: p.coords.longitude }); setLocating(false)
+      async (p) => {
+        const { latitude: lat, longitude: lon } = p.coords
+        const place = await placeName(lat, lon)
+        setLocation({ status: 'ok', lat, lon, place: place || undefined }); setLocating(false)
         banner("Location found. Your routine will match today's weather.")
       },
       (e) => {
@@ -159,19 +174,20 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
     <section aria-labelledby="loc-h">
       <h2 id="loc-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">Today's weather</h2>
       <p className="mt-3">
-        Share your location to adjust the routine for today's UV index, humidity and temperature. Only the weather
-        for that point is looked up. You can skip this; the routine then has no weather adjustments.
+        Share your location to adjust the routine for today's UV index, humidity and temperature. You can skip this;
+        the routine then has no weather adjustments.
       </p>
-      <div className="mt-8" aria-live="polite">
+      <div className="mt-6" aria-live="polite">
         {DEMO
-          ? <p className="text-sm">This preview can't use your location. Your results show the weather saved with the sample profile.</p>
-          : location?.status === 'ok'
-          ? <p className="font-mono text-sm tabular">Location found: {location.lat.toFixed(3)}, {location.lon.toFixed(3)}</p>
-          : <>
+          ? <p className="mb-3 text-sm text-ink-soft">This preview can't use your location. It shows the weather saved with the sample profile.</p>
+          : !ok && <>
               <Pill tone="line" onClick={() => setAsk(true)} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
               {location?.status === 'denied' && <p className="mt-3 text-sm">Location access was blocked. The routine will skip weather adjustments.</p>}
               {location?.status === 'unavailable' && <p className="mt-3 text-sm">Your location could not be found. The routine will skip weather adjustments.</p>}
             </>}
+        {weather?.status === 'loading' && <p className="text-sm text-ink-soft">Fetching today's weather…</p>}
+        {weather?.status === 'error' && <Callout tone="warn">{weather.message} The routine will skip weather adjustments.</Callout>}
+        {weather?.status === 'ok' && <WeatherCards w={weather.data} />}
       </div>
 
       <PermissionPrompt open={ask} title="Share your location?" allowLabel="Continue"
@@ -180,6 +196,38 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
         temperature there, and does not keep it.
       </PermissionPrompt>
     </section>
+  )
+}
+
+function WeatherCards({ w }: { w: Weather }) {
+  const tiles = [
+    { label: 'Avg temperature', value: `${w.temperature_c}`, unit: '°C' },
+    { label: 'Avg humidity', value: `${w.humidity_pct}`, unit: '%' },
+    ...(w.uv_index != null ? [{ label: 'Avg UV index', value: `${w.uv_index}`, unit: '' }] : []),
+    ...(w.uv_max != null ? [{ label: 'Peak UV index', value: `${w.uv_max}`, unit: '' }] : []),
+  ]
+  return (
+    <div>
+      <div className="flex items-start gap-3 rounded-2xl border border-ink/15 bg-card px-5 py-4">
+        <svg viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" />
+        </svg>
+        <div className="min-w-0">
+          <p className="font-medium">{w.location}</p>
+          {w.coordinates && w.coordinates !== w.location && <p className="tabular text-sm text-ink-soft">{w.coordinates}</p>}
+          {w.date_label && <p className="text-sm text-ink-soft">{w.date_label}</p>}
+        </div>
+      </div>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        {tiles.map((t) => (
+          <li key={t.label} className="flex aspect-square flex-col justify-between rounded-2xl border border-ink/15 bg-card p-4 sm:size-44">
+            <span className="text-sm text-ink-soft">{t.label}</span>
+            <span className="tabular text-[2rem] leading-none sm:text-[2.3rem]">{t.value}<span className="ml-0.5 text-base text-ink-soft">{t.unit}</span></span>
+          </li>
+        ))}
+      </ul>
+      {w.source && <p className="mt-2 text-xs text-ink-soft">Source: {w.source}.</p>}
+    </div>
   )
 }
 

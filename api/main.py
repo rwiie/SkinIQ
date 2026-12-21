@@ -208,6 +208,30 @@ def photo_check(photo: Annotated[UploadFile, File()],
 
 # ---- analysis --------------------------------------------------------------------------------
 
+class WeatherOut(BaseModel):
+    location: str            # place name, or the coordinates when no name was found
+    coordinates: str         # e.g. "3.0733° N, 101.5185° E"
+    date_label: str          # e.g. "Monday, 21 December 2026"
+    temperature_c: float     # today's average
+    humidity_pct: float      # today's average
+    uv_index: float | None   # today's average over daylight hours
+    uv_max: float | None     # today's peak
+    source: str
+
+
+@app.get("/api/weather")
+def weather(lat: Annotated[float, Query(ge=-90, le=90)], lon: Annotated[float, Query(ge=-180, le=180)],
+            place: Annotated[str | None, Query(max_length=120)] = None) -> WeatherOut:
+    """Today's weather at the viewer's location, shown on the weather page before the analysis."""
+    try:
+        w = weather_at(lat, lon, place or None)
+    except WeatherError as e:
+        raise HTTPException(502, f"Today's weather could not be fetched ({e}).")
+    return WeatherOut(location=w.location, coordinates=coordinates_label(lat, lon), date_label=w.date_label,
+                      temperature_c=w.temperature_c, humidity_pct=w.humidity_pct, uv_index=w.uv_index,
+                      uv_max=w.uv_max, source=w.source)
+
+
 @app.post("/api/analyse")
 def run_analysis(answers: Annotated[str, Form(description="JSON object of answers keyed by question id")],
                  photo: Annotated[UploadFile | None, File()] = None,

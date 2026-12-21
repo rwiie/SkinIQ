@@ -85,6 +85,21 @@ def test_weather_note_without_location(form, reason):
     assert notes[0] == f"Weather unavailable ({reason}), so no weather adjustments were made."
 
 
+def test_weather_endpoint_returns_place_coordinates_and_readings():
+    body = client.get("/api/weather", params={"lat": 3.0733, "lon": 101.5185, "place": "Shah Alam, Selangor"}).json()
+    assert body["location"] == "Shah Alam, Selangor" and body["coordinates"] == "3.0733° N, 101.5185° E"
+    assert (body["temperature_c"], body["humidity_pct"], body["uv_index"]) == (32, 78, 10)
+
+
+def test_weather_endpoint_reports_a_failed_fetch(monkeypatch):
+    def fail(*a, **k):
+        raise WeatherError("weather service unreachable (Timeout)")
+    monkeypatch.setattr(api, "fetch_weather_at", fail)
+    r = client.get("/api/weather", params={"lat": 3.07, "lon": 101.52})
+    assert r.status_code == 502 and "unreachable" in r.json()["detail"]
+    assert client.get("/api/weather", params={"lat": 95, "lon": 0}).status_code == 422
+
+
 def test_weather_error_reason_is_shown(monkeypatch):
     def fail(*a, **k):
         raise WeatherError("Open-Meteo: timeout")

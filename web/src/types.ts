@@ -37,8 +37,13 @@ export interface Result {
   demo?: { id: string; title: string }   // static preview: the sample profile shown
   usce?: { environment?: Environment | null }  // the weather the report's table shows
 }
+/** Today's weather at the viewer's location (GET /api/weather). */
+export interface Weather {
+  location: string; coordinates: string; date_label: string
+  temperature_c: number; humidity_pct: number; uv_index: number | null; uv_max: number | null; source: string
+}
 export type Location =
-  | { status: 'ok'; lat: number; lon: number }
+  | { status: 'ok'; lat: number; lon: number; place?: string }
   | { status: 'denied' | 'unavailable' }
   | null
 

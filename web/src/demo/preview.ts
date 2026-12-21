@@ -4,7 +4,7 @@ import data from '../../demo/samples.json'
 import questionnaire from '../../demo/questions.json'
 import showcase from '../../demo/showcase.json'
 import { buildPdf, saveFile } from './pdf'
-import type { Answers, CatalogueProduct, Questionnaire, Result, Showcase } from '../types'
+import type { Answers, CatalogueProduct, Questionnaire, Result, Showcase, Weather } from '../types'
 
 interface Sample { id: string; title: string; answers: Answers; result: Result }
 const samples = (data as unknown as { samples: Sample[] }).samples
@@ -34,6 +34,14 @@ function similarity(a: Answers, b: Answers): number {
     }
   }
   return score
+}
+
+/** The preview cannot use the viewer's location: it shows the first sample profile's saved weather. */
+export async function getWeather(): Promise<Weather> {
+  const e = samples[0].result.usce?.environment
+  if (!e) throw new Error('No sample weather in this preview.')
+  return { location: e.location, coordinates: '', date_label: '', temperature_c: e.temperature_c, humidity_pct: e.humidity_pct,
+    uv_index: e.uv_index ?? null, uv_max: e.uv_max ?? null, source: 'Sample profile' }
 }
 
 export async function getQuestions(): Promise<Questionnaire> {
