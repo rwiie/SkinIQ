@@ -74,6 +74,7 @@
 .face-camera button { min-height: 2.75rem; padding: 0 1.5rem; border-radius: 999px; font: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer;
   border: 1px solid rgb(47 49 34 / 0.7); background: transparent; color: var(--color-ink); }
 .face-camera button.shoot:not(:disabled) { background: var(--color-sand); color: var(--color-ink); border-color: var(--color-sand); }
+.face-camera button:not(:disabled):hover { background: color-mix(in srgb, var(--color-cream) 75%, transparent); border-color: var(--color-cream); }
 .face-camera button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (max-width: 480px) {
   .face-camera .status { left: 8px; right: 8px; bottom: 8px; padding: 0.4rem 0.75rem; font-size: 0.8rem; border-radius: 14px; }

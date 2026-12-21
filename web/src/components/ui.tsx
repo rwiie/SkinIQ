@@ -4,8 +4,8 @@ type PillProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'ink' | 'lin
 
 export function Pill({ tone = 'ink', className = '', ...rest }: PillProps) {
   const tones = {
-    ink: 'bg-sand text-ink hover:bg-moss disabled:bg-sand/50 disabled:text-ink/60',
-    line: 'border border-ink/40 text-ink hover:border-sand hover:bg-sand disabled:opacity-40',
+    ink: 'bg-sand text-ink hover:bg-cream/75 disabled:bg-sand/50 disabled:text-ink/60',
+    line: 'border border-ink/40 text-ink hover:bg-cream/75 disabled:opacity-40',
     quiet: 'text-ink-soft underline underline-offset-4 decoration-ink/30 hover:decoration-ink px-1!',
   }
   return (

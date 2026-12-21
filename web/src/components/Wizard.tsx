@@ -112,7 +112,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           : step === 1
           ? <WeatherStep location={location} setLocation={setLocation} />
           : <div className="pb-6">
-              <h2 className="mb-3 text-[1.6rem] leading-tight sm:text-[1.9rem]">{STEPS[step].title}</h2>
+              <h2 className="mb-3 font-mono text-[1.25rem] font-normal leading-tight tracking-normal sm:text-[1.45rem]">{STEPS[step].title}</h2>
               {questions(step).map((q) => (
                 <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
                   <QuestionField q={q} answers={answers} onChange={change} invalid={missing.includes(q.id)} />

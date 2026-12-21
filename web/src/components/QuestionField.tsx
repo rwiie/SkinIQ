@@ -26,19 +26,19 @@ export function QuestionField({ q, answers, onChange, invalid }: {
           <span className="text-[0.95rem] font-medium leading-snug sm:text-base">
             {q.text}
             {q.required && <><span aria-hidden="true" className="text-alert"> *</span><span className="sr-only"> (required)</span></>}
+            {q.multi && <span className="ml-2 text-sm font-normal text-ink-soft">Choose all that apply.</span>}
           </span>
         </span>
       </legend>
       <div className="clear-both flow-root pl-11">
         {q.help && <p id={helpId} className="mt-1 text-sm text-ink-soft">{q.help}</p>}
-        {q.multi && <p className="mt-1 text-sm text-ink-soft">Choose all that apply.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {q.options.map((o) => {
             const on = selected.has(o.key)
             return (
               <label key={o.key}
                 className={`relative cursor-pointer rounded-full border px-4 py-2 text-[0.9rem] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${
-                  on ? 'border-sand bg-sand text-ink' : 'border-ink/25 bg-card hover:border-ink/60'}`}>
+                  on ? 'border-blush/75 bg-blush/75 text-ink' : 'border-ink/25 bg-card hover:border-cream hover:bg-cream/75'}`}>
                 <input type={q.multi ? 'checkbox' : 'radio'} name={q.id} value={o.key} checked={on}
                   onChange={() => toggle(o.key)} className="sr-only" />
                 {o.label}
