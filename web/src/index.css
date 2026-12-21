@@ -9,6 +9,7 @@
   --color-terracotta: #CF7D65; /* accent; too light for white text, use with ink */
   --color-blush: #E1B8A2;      /* hero tint, answers card, text selection (ink text 7.3:1) */
   --color-cream: #F2DEC7;
+  --color-dried-sage: #D6CE93; /* About page "Today's weather" card (ink text 10:1) */
   --color-sand: #F4D08E;       /* golden sand: "Start the analysis" and the analysis buttons (ink text 11:1) */
   --color-deep: #6B6D43;       /* primary buttons and selected answers: olive (white text 5.4:1) */
   --color-paper: #F8EFE4;      /* page */

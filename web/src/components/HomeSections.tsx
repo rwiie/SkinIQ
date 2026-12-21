@@ -13,7 +13,7 @@ export type SectionId = 'about' | 'routine' | 'products'
 const inputs = [
   { tile: 'bg-cream/75', title: 'An optional selfie',
     text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
-  { tile: 'bg-moss', title: "Today's weather",
+  { tile: 'bg-dried-sage', title: "Today's weather",
     text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
   { tile: 'bg-blush/75', title: 'Your answers',
     text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
@@ -61,7 +61,7 @@ function About({ onStart }: { onStart: () => void }) {
           Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
           with. It takes about five minutes.
         </p>
-        <Pill onClick={onStart} className="min-h-13 shrink-0 px-8 text-base">Start the analysis</Pill>
+        <Pill onClick={onStart} className="min-h-13 shrink-0 bg-ink! px-8 text-base text-white! hover:bg-deep!">Start the analysis</Pill>
       </div>
 
       <h3 className="mt-16 mb-6 text-[1.75rem]">What SkinIQ looks at</h3>

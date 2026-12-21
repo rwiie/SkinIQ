@@ -43,7 +43,7 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
           Discover Your Skin. Define Your Glow.
         </h1>
         <button type="button" onClick={onStart}
-          className="mt-8 min-h-13 rounded-full bg-sand px-9 text-base font-medium text-ink shadow-[0_10px_30px_-12px_rgb(47_49_34/0.55)] transition-colors hover:bg-moss sm:mt-10 sm:min-h-14 sm:px-11 sm:text-lg">
+          className="mt-8 min-h-13 rounded-full bg-sand px-9 text-base font-medium text-ink shadow-[0_10px_30px_-12px_rgb(47_49_34/0.55)] transition-colors hover:bg-ink hover:text-paper sm:mt-10 sm:min-h-14 sm:px-11 sm:text-lg">
           Start the analysis
         </button>
       </div>
