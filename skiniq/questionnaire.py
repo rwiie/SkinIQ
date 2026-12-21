@@ -170,7 +170,10 @@ def assess_skin_type(answers: dict) -> SkinTypeAssessment:
     scores = {t: round(points[t] / total, 4) for t in SKIN_TYPES}
     # Ties go to the earlier type in SKIN_TYPES order (normal, oily, dry, combination)
     label = max(SKIN_TYPES, key=lambda t: points[t])
-    reasons = [text for _, text in sorted(support[label], key=lambda s: s[0], reverse=True)]
+    # in questionnaire order (Q6-9), the combination "mixed signs" reason last
+    order = {QUESTIONS_BY_ID[q].text: i for i, q in enumerate(q.id for q in QUESTIONS)}
+    reasons = sorted((text for pts, text in support[label] if pts > 0),
+                     key=lambda t: order.get(t.split(" — ")[0], len(order)))
     return SkinTypeAssessment(label=label, scores=scores, reasons=reasons)
 
 
