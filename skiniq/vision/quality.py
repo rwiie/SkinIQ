@@ -40,11 +40,14 @@ MAX_ANALYSIS_SIDE = 1280   # large photos are downscaled for detection (faster, 
 
 # Head-and-shoulders framing, as fractions of the photo (the camera outline uses the same values)
 FRAMING = {
-    "min_face_height": 0.40,   # face box height / photo height: smaller = too far away (a face filling the outline is ~0.46)
-    "max_face_height": 0.60,   # larger = too close (shoulders not in the photo)
+    # face box height / photo height. A face filling the camera outline is about 0.51 on a computer (outline
+    # 70% of the picture height) and 0.58 on a phone (80%): smaller than min = too far away, larger than max =
+    # too close (the head no longer fits the outline)
+    "min_face_height": 0.42,
+    "max_face_height": 0.72,
     "min_centre_x": 0.35, "max_centre_x": 0.65,
     "min_centre_y": 0.25, "max_centre_y": 0.55,
-    "max_chin": 0.80,          # bottom of the face box, leaving room for neck and shoulders
+    "max_chin": 0.92,          # bottom of the face box: the chin stays in the photo with a little room
     "edge_margin": 0.02,       # the face box must not touch the photo's edges
     "max_roll_deg": 15.0,      # head tilted sideways
     "max_yaw": 0.25,           # nose off the eye midline, as a share of the eye distance (~15°): head turned

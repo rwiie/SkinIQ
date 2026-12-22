@@ -14,7 +14,7 @@ async function dataUrlToBlob(url: string): Promise<Blob> {
 interface Props {
   onPhoto: (photo: Blob) => void
   onRetake: () => void
-  /** 'fullscreen': the phone layout, the camera filling the screen with brackets around the photo area */
+  /** 'fullscreen': the phone layout, the camera filling the screen; the 3:4 area around the outline is the photo */
   variant?: 'inline' | 'fullscreen'
   onClose?: () => void
   /** with 'fullscreen' on a computer: a large window over the dimmed page instead of the whole screen */
@@ -83,11 +83,11 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
               <defs>
                 <mask id="cutout-window">
                   <rect width="640" height="480" fill="white" />
-                  <ellipse cx="320" cy="205" rx="118" ry="152" fill="black" />
+                  <ellipse cx="320" cy="215" rx="130" ry="168" fill="black" />
                 </mask>
               </defs>
               <rect className="shade" width="640" height="480" mask="url(#cutout-window)" />
-              <ellipse className="outline" cx="320" cy="205" rx="118" ry="152" />
+              <ellipse className="outline" cx="320" cy="215" rx="130" ry="168" />
             </svg>
             <div className="status" role="status" aria-live="polite">Starting camera…</div>
             {scanning && <>
@@ -117,10 +117,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
             <div className="frame-area"><div className="frame">
               <img className="still" alt="Your captured photo" hidden />
               <svg className="guide" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
-                <ellipse className="outline" cx="150" cy="180" rx="98" ry="128" />
-              </svg>
-              <svg className="brackets" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 40V2h38M260 2h38v38M298 360v38h-38M40 398H2v-38" />
+                <ellipse className="outline" cx="150" cy="178" rx="122" ry="160" />
               </svg>
               {scanning && <ScanBand />}
             </div></div>
@@ -150,11 +147,11 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
             <defs>
               <mask id="cutout">
                 <rect width="640" height="480" fill="white" />
-                <ellipse cx="320" cy="205" rx="118" ry="152" fill="black" />
+                <ellipse cx="320" cy="215" rx="130" ry="168" fill="black" />
               </mask>
             </defs>
             <rect className="shade" width="640" height="480" mask="url(#cutout)" />
-            <ellipse className="outline" cx="320" cy="205" rx="118" ry="152" />
+            <ellipse className="outline" cx="320" cy="215" rx="130" ry="168" />
           </svg>
           <div className="status" role="status" aria-live="polite">Starting camera…</div>
           {scanning && <>

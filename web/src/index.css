@@ -91,7 +91,7 @@
 .face-camera button.shoot:not(:disabled) { background: var(--color-sand); color: var(--color-ink); border-color: var(--color-sand); }
 .face-camera button:not(:disabled):hover { background: color-mix(in srgb, var(--color-cream) 75%, transparent); border-color: var(--color-cream); }
 .face-camera button:disabled { opacity: 0.4; cursor: not-allowed; }
-/* Phone layout: the camera fills the screen; brackets mark the 3:4 photo area, which is what is checked and sent. */
+/* Phone layout: the camera fills the screen; the 3:4 area around the outline (unmarked) is what is checked and sent. */
 .face-camera.fullscreen { position: fixed; inset: 0; z-index: 60; width: auto; background: #000; color: #fff; }
 .face-camera.fullscreen .cam, .face-camera.fullscreen .stage { position: absolute; inset: 0; }
 .face-camera.fullscreen .stage { aspect-ratio: auto; border-radius: 0; background: #000; }
@@ -99,10 +99,8 @@
 .face-camera.fullscreen .frame-area { position: absolute; left: 0; right: 0; display: grid; place-items: center;
   top: calc(env(safe-area-inset-top) + 4rem); bottom: calc(env(safe-area-inset-bottom) + 11.5rem); }
 .face-camera.fullscreen .frame { position: relative; width: min(86vw, calc((100svh - 15.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 3 / 4));
-  aspect-ratio: 3 / 4; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35); }
+  aspect-ratio: 3 / 4; }
 .face-camera.fullscreen .still { position: absolute; inset: 0; }
-.face-camera.fullscreen .brackets { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .face-camera.fullscreen .outline { vector-effect: non-scaling-stroke; stroke-width: 2.5; }
 .face-camera.fullscreen .cam.captured .guide { display: block; }
 .face-camera.fullscreen .cam.captured .outline { stroke: #fff; stroke-opacity: 0.55; stroke-dasharray: none; }

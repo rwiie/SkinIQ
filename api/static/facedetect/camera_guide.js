@@ -456,7 +456,7 @@ function judge(faces, frame, canon, S, parts) {
 }
 
 // The part of the video inside the guide, in video pixels: the whole stage (object-fit: cover), or the
-// `.frame` box when there is one (the full-screen phone camera, where the brackets mark the photo).
+// `.frame` box when there is one (the full-screen phone camera: the 3:4 area around the outline).
 function visibleRegion(video, stage, box) {
   const vw = video.videoWidth, vh = video.videoHeight;
   const SW = stage && stage.clientWidth, SH = stage && stage.clientHeight;

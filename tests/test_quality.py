@@ -74,7 +74,7 @@ def _face(cx=0.5, cy=0.42, h=0.45, width=640, height=480, roll=0.0, yaw=0.0):
     (_face(h=0.2), ["too_far"]),
     (_face(h=0.75), ["too_close"]),                     # also off the bottom edge: "move back" covers it
     (_face(cx=0.8), ["off_centre"]),
-    (_face(cy=0.15, h=0.4), ["cut_off"]),
+    (_face(cy=0.15, h=0.45), ["cut_off"]),
     (_face(roll=25), ["tilted"]),
     (_face(yaw=0.4), ["turned"]),
 ])
@@ -307,8 +307,9 @@ def test_face_share_counts_face_part_labels_inside_the_box(label, expected):
 
 @pytest.mark.parametrize("h, codes", [
     (0.33, ["too_far"]),   # face inside the outline but far from the camera: not accepted
-    (0.46, []),            # face filling the outline
-    (0.55, []),
+    (0.51, []),            # face filling the computer outline (70% of the picture height)
+    (0.58, []),            # face filling the phone outline (80%)
+    (0.78, ["too_close"]), # head bigger than the outline
 ])
 def test_camera_photo_needs_the_face_to_fill_the_outline(h, codes):
     assert framing_problems(_face(h=h, cy=0.42), 640, 480) == codes
