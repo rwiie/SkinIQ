@@ -416,11 +416,12 @@ const LIVE_HINTS = {
   too_far: "Move closer — fit your face in the outline",
   too_close: "Move back — your whole face should fit inside the outline",
   off_centre: "Center your face in the outline",
-  cut_off: "Move back or center your face — your whole face must be inside the outline",
-  tilted: "Keep your head straight",
+  cut_off: "Center your face in the outline",
+  tilted: "Face the camera straight on",
   turned: "Face the camera straight on",
   hand: "Move your hands away from your face",
   eye_hidden: "Keep both eyes open and uncovered",
+  eye_covered: "Keep both eyes open and uncovered",
   forehead_covered: "Your forehead is covered — pull your hair back or remove your hat",
 };
 
@@ -436,10 +437,10 @@ function judge(faces, frame, canon, S, parts) {
   if (placed) {
     const m = faceVisibility(frame, f, canon);
     let vis;
-    if (parts.loading) return ["red", "Loading face checks…", ["checking"]];   // never green before the models run
+    if (parts.loading) return ["red", "", ["checking"]];   // never green before the models run
     if (parts.models) {
       // trained-model checks (latest result, refreshed every ~0.6 s) plus the lighting measures
-      if (!parts.codes || performance.now() - parts.time > PARTS_FRESH_MS) return ["red", "Checking your face…", ["checking"]];
+      if (!parts.codes || performance.now() - parts.time > PARTS_FRESH_MS) return ["red", "", ["checking"]];
       vis = [...parts.codes];
       if (m.crushed > S.lighting.max_crushed && !vis.includes("too_dark")) vis.push("too_dark");
       else if (m.clipped > S.lighting.max_clipped && !vis.includes("too_dark")) vis.push("too_bright");
@@ -524,7 +525,6 @@ export default function (component) {
     const canon = document.createElement("canvas");
     canon.width = CW; canon.height = CH;
     let errors = 0, passes = 0;
-    const startedAt = performance.now();
     setState("red", "Looking for your face…");
     let busy = false;
     // trained face-part and hand models: loaded in the background, run every PARTS_EVERY_MS
@@ -548,7 +548,6 @@ export default function (component) {
     inst.timer = setInterval(async () => {
       if (!inst.detector || busy) return;
       if (video.readyState < 2 || !video.videoWidth) {
-        if (performance.now() - startedAt > 8000) setState("red", "Waiting for the camera picture…");
         return;
       }
       const detect = inst.detector;
@@ -576,9 +575,8 @@ export default function (component) {
       inst.lastCodes = codes;
       passes = cls === "green" ? passes + 1 : 0;
       inst.aligned = passes >= PASS_FRAMES;
-      if (cls === "green" && !inst.aligned) setState("red", "Hold still…");
-      else setState(cls, text);
-      shoot.disabled = !inst.aligned;
+      setState(cls, text);
+      shoot.disabled = !inst.aligned;   // the shutter turns on once the face has passed a few frames in a row
     }, 120);
   };
 

@@ -67,6 +67,7 @@
 .face-camera .controls button { flex-shrink: 0; }
 .face-camera .controls .aside { min-width: 0; }
 .face-camera .cam.captured .status { display: none; }
+.face-camera .status:empty { display: none; }   /* no message while the face checks load */
 .face-camera .scan-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.35); pointer-events: none; }
 .face-camera .scan-title { position: absolute; left: 1.25rem; right: 1.25rem; top: 1rem; margin: 0; color: #fff;
   font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
