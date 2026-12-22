@@ -434,7 +434,9 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
         pdf.text(`${c.advice} (${c.products.join(' + ')})`, { ...S.body, color: WARN }, w)]), WIDTH, CLAY_BG, { pad: 4 }), gap(6 * PT)]))
     }
   }
-  pdf.put(stack([gap(12 * PT), pdf.text(result.disclaimer, S.small, WIDTH)]))
+  // the footer already says "not a medical diagnosis" on every page, so keep only the advice to see a dermatologist
+  const disclaimer = result.disclaimer.replace(/^SkinIQ gives general skincare guidance, not a medical diagnosis\.\s*/, '')
+  pdf.put(stack([gap(12 * PT), pdf.text(disclaimer, S.small, WIDTH)]))
   pdf.frame()
   return pdf.doc.output('blob')
 }

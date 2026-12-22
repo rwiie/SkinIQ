@@ -477,7 +477,9 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
                                                     ParagraphStyle("ca", parent=st["small"], textColor=WARN))],
                                          width, CLAY_BG, pad=4 * mm)]
 
-    story += [Spacer(1, 10), KeepTogether([Paragraph(_clean(result["disclaimer"]), st["small"])])]
+    # the footer already says "not a medical diagnosis" on every page, so keep only the advice to see a dermatologist
+    disclaimer = re.sub(r"^SkinIQ gives general skincare guidance, not a medical diagnosis\.\s*", "", result["disclaimer"])
+    story += [Spacer(1, 10), KeepTogether([Paragraph(_clean(disclaimer), st["small"])])]
 
     def page(canvas, doc_):
         canvas.saveState()
