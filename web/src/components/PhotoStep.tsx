@@ -95,17 +95,23 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
+  const run = useRef(0)   // the latest check: an older one that finishes after a retake or a new photo is ignored
   async function choose(file: Blob | undefined, source: 'camera' | 'upload') {
     if (!file) return
+    const id = ++run.current
     setPhoto({ blob: file, status: 'checking', problems: [] })
+    let next: PhotoState
     try {
       const [r] = await Promise.all([checkPhoto(file, source), new Promise((ok) => setTimeout(ok, SCAN_MIN_MS))])
-      setPhoto({ blob: file, status: r.ok ? 'ok' : 'rejected', problems: r.problems })
+      next = { blob: file, status: r.ok ? 'ok' : 'rejected', problems: r.problems }
     } catch (e) {
-      setPhoto({ blob: file, status: 'error', problems: [(e as Error).message] })
+      next = { blob: file, status: 'error', problems: [(e as Error).message] }
     }
+    if (id !== run.current) return
+    setPhoto(next)
     setOpen(false)   // the full-screen camera closes once the photo is checked
   }
+  function retake() { run.current++; setPhoto(empty) }   // also while the photo is being checked
 
   const chip = photo.blob && preview && (
     <div className="flex items-center gap-3 rounded-xl bg-white/90 py-1.5 pr-2 pl-1.5">
@@ -165,7 +171,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                     <span className="text-[1.05rem] font-medium">Open camera</span>
                   </button>}
               {open && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
-                onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} onClose={() => setOpen(false)} />}
+                onPhoto={(b) => choose(b, 'camera')} onRetake={retake} onClose={() => { run.current++; if (photo.status === 'checking') setPhoto(empty); setOpen(false) }} />}
             </>
           : mode === 'camera'
           ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>

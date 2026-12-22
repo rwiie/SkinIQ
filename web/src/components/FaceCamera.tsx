@@ -101,7 +101,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
               <p className="scan-title" role="status">Analyzing your photo…</p>
             </>}
           </div>
-          <div className="controls" style={scanning ? { visibility: 'hidden' } : undefined}>
+          <div className="controls">   {/* Retake stays available while the photo is checked */}
             <button type="button" className="shoot" disabled aria-label="Take photo"></button>
             <button type="button" className="retake" hidden>Retake</button>
           </div>
