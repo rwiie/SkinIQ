@@ -43,7 +43,14 @@ export function RoutineCard({ s, index, part, sourceName }: {
         )}
       </div>
 
-      <p className="mt-3 text-[0.92rem] font-semibold leading-snug">{p.brand}</p>
+      {p.image_source
+        ? <a href={p.image_source} target="_blank" rel="noreferrer"
+            className="mt-2 self-end text-[0.8rem] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            Full ingredients on {sourceName}<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        : <p className="mt-2 self-end text-[0.8rem] text-ink-soft">Not available on {sourceName}</p>}
+
+      <p className="mt-2 text-[0.92rem] font-semibold leading-snug">{p.brand}</p>
       <h4 className="font-sans text-[0.95rem] leading-snug tracking-normal">{p.name}</h4>
       {frequency && <p className="mt-3 text-sm"><span className="font-semibold">How often:</span> {frequency}</p>}
       {s.notes.map((n) => <p key={n} className="mt-2 text-sm text-ink-soft">{n}</p>)}
@@ -81,12 +88,6 @@ export function RoutineCard({ s, index, part, sourceName }: {
           )}
         </AnimatePresence>
       </div>
-      {p.image_source && (
-        <a href={p.image_source} target="_blank" rel="noreferrer"
-          className="mt-3 self-start text-[0.8rem] underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-          Full ingredients on {sourceName}<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      )}
     </article>
   )
 }

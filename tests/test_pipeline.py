@@ -141,11 +141,11 @@ def test_wash_off_masks_share_the_exfoliation_step():
 def test_exfoliator_notes_strength_and_sensitive_skin_warning(answers, kl_afternoon):
     normal = analyse(answers(), environment=kl_afternoon)
     sensitive = analyse(answers(sensitivity="highly"), environment=kl_afternoon)
-    for r, warning in ((normal, "If your skin becomes irritated"), (sensitive, "Your skin is sensitive")):
+    for r, warning in ((normal, ["If your skin becomes irritated"]), (sensitive, [])):
         ex = [s for s in r["routine"]["evening"] if s["step"] == "exfoliator"]
         assert len(ex) == 1
         assert ex[0]["notes"][0].startswith(("Strong exfoliator", "Gentle exfoliator"))
-        assert ex[0]["notes"][1].startswith(warning)
+        assert [n[:30] for n in ex[0]["notes"][1:]] == warning   # sensitive: "How often" says it, no repeat
     assert ex[0]["notes"][0].startswith("Gentle exfoliator")      # sensitive skin gets a gentle one
     assert ex[0]["frequency"].startswith("1–3 times a week (not daily")
     assert all(s["notes"] == [] for s in normal["routine"]["morning"])

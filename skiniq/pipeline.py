@@ -151,12 +151,11 @@ def addresses_wrinkles(product: Product) -> bool:
 
 
 def exfoliator_notes(product: Product, usce: USCE) -> list[str]:
-    """How strong the exfoliator is, and not to use it daily on sensitive skin."""
+    """How strong the exfoliator is, and (for skin that isn't sensitive) not to use it daily if it gets irritated.
+    Sensitive skin gets no extra note: its "How often" already says not daily because the skin is sensitive."""
     strength, why = exfoliation_strength(product)
     notes = [f"{strength.capitalize()} exfoliator ({why})."]
-    if usce.is_sensitive:
-        notes.append("Your skin is sensitive: start 1–2 times a week and stop if it stings.")
-    else:
+    if not usce.is_sensitive:
         notes.append("If your skin becomes irritated or sensitive, do not use it daily.")
     return notes
 

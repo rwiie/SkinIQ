@@ -157,7 +157,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
           </div>
         </div>
         <p className="mt-3 text-ink-soft">Use the steps in this order.</p>
-        <div id="routine-panel" role="tabpanel" className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div id="routine-panel" role="tabpanel" className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
           {steps.map((s, i) => (
             <RoutineCard key={`${part}-${s.step}`} s={s} index={i} part={part} sourceName={result.photo_source_name} />
           ))}
