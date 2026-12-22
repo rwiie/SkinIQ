@@ -156,7 +156,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
           ? <>
               {/* the same dashed box as the upload tab: the whole box opens the camera */}
               {chip
-                ? <div className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 px-5 py-5">
+                ? <div className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 p-2.5">
                     {chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill>
                   </div>
                 : <button type="button" onClick={() => setOpen(true)}
@@ -175,8 +175,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex flex-col justify-center rounded-3xl border-2 border-dashed px-5 transition-colors ${
-                  chip ? 'items-start py-5' : 'items-center py-6 text-center sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
+                className={`flex flex-col justify-center rounded-3xl border-2 border-dashed transition-colors ${
+                  chip ? 'items-start p-2.5' : 'items-center px-5 py-6 text-center sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
                   <ImageAdd />
                   <p className="mt-2 text-[0.94rem] font-semibold">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
