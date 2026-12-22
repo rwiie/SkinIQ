@@ -141,7 +141,11 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
 }
 
 /** Explains a browser permission before the browser asks; blurs the page in to focus the choice. */
-export function PermissionPrompt({ open, title, children, allowLabel, onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm'> & { allowLabel: string; onAllow: () => void }) {
+export interface PermissionPoint { icon: ReactNode; text: string }
+
+/** A narrow card that explains a browser permission before the browser asks: optional points, each with an
+    icon, then a full-width peach Continue and a quiet Not now. */
+export function PermissionPrompt({ open, title, children, points, allowLabel, onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm' | 'children'> & { children?: ReactNode; points?: PermissionPoint[]; allowLabel: string; onAllow: () => void }) {
   const ref = useModal(open, onCancel)
   const id = useId()
   return (
@@ -150,14 +154,21 @@ export function PermissionPrompt({ open, title, children, allowLabel, onAllow, o
         <Backdrop blur onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
+            className="pointer-events-auto w-full max-w-[21rem] rounded-[26px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
-            <h2 id={id} className="text-[1.7rem] leading-tight">{title}</h2>
-            <div className="mt-3 text-ink-soft">{children}</div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Pill onClick={onAllow}>{allowLabel}</Pill>
-              <Pill tone="line" onClick={onCancel}>Not now</Pill>
+            <h2 id={id} className="text-[1.6rem] leading-tight">{title}</h2>
+            {points && (
+              <ul className="mt-4 space-y-3.5 text-[0.95rem] leading-snug text-ink-soft">
+                {points.map((p) => (
+                  <li key={p.text} className="flex gap-3"><span className="mt-px shrink-0 text-olive">{p.icon}</span>{p.text}</li>
+                ))}
+              </ul>
+            )}
+            {children && <div className="mt-3 text-ink-soft">{children}</div>}
+            <div className="mt-6 flex flex-col gap-1">
+              <Pill className="min-h-12! w-full bg-blush! text-ink! hover:bg-blush/80!" onClick={onAllow}>{allowLabel}</Pill>
+              <Pill tone="quiet" className="min-h-11 w-full no-underline!" onClick={onCancel}>Not now</Pill>
             </div>
           </motion.div>
         </div>

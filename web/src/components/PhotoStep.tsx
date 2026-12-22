@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { checkPhoto, DEMO, getWeather, placeName } from '../api'
 import type { Location, Weather } from '../types'
 import { FaceCamera } from './FaceCamera'
@@ -42,6 +42,17 @@ function usePhoneCamera() {
     (cb) => { const m = window.matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
     () => window.matchMedia(PHONE).matches, () => false)
 }
+const icon = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+)
+const CAMERA_POINTS = [
+  { icon: icon(<><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="12.5" r="3.2" /></>),
+    text: 'Your browser will ask for permission to access your camera.' },
+  { icon: icon(<><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M9 10v.5M15 10v.5M9.5 15a3.5 3.5 0 0 0 5 0" /></>),
+    text: 'Your photo will be analyzed for visible skin concerns.' },
+  { icon: icon(<><path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z" /><path d="m9 12 2.2 2.2L15.2 10" /></>),
+    text: 'Your photo will not be stored.' },
+]
 const SCAN_MIN_MS = 1200   // the "Analyzing your photo…" screen stays up at least this long
 
 const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
@@ -168,11 +179,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
 
-      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue"
-        onAllow={startCamera} onCancel={() => setAsk(false)}>
-        Your browser will ask for permission to access your camera. The photo you take is sent for analysis, and it
-        will not be stored.
-      </PermissionPrompt>
+      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue" points={CAMERA_POINTS}
+        onAllow={startCamera} onCancel={() => setAsk(false)} />
     </section>
   )
 }
