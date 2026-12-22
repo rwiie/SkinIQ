@@ -17,18 +17,10 @@ const SKIP_POINTS = [
     text: 'You can come back and add a photo before you see your results.' },
 ]
 
-function Chevron({ left = false }: { left?: boolean }) {
+function Chevron({ left = false, className }: { left?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" className={`size-4 shrink-0 ${left ? '-ml-1.5' : '-mr-1.5'}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 20 20" className={`shrink-0 ${className ?? `size-4 ${left ? '-ml-1.5' : '-mr-1.5'}`}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={left ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5'} />
-    </svg>
-  )
-}
-
-function ArrowLeft({ className = 'size-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M19 12H5M11 6l-6 6 6 6" />
     </svg>
   )
 }
@@ -107,7 +99,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       {step === 0 && (
         <button type="button" onClick={onExit} aria-label="Back to the home page"
           className="-mt-2.5 -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-cream xl:absolute xl:top-0 xl:right-full xl:mr-4 xl:ml-0">
-          <ArrowLeft />
+          <Chevron left className="size-6" />
         </button>
       )}
       <ol aria-label="Progress" className="grid flex-1 grid-cols-5 gap-2 sm:gap-3">
