@@ -13,7 +13,6 @@ from skiniq.fusion import USCE
 from skiniq.product_images import product_image
 from skiniq.products import Product, ingredient_info
 from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
-from skiniq.rules.safety_medical import PREFER_LABELS
 
 CONCERN_LABELS = {
     "acne": "acne", "blackheads": "blackheads", "hyperpigmentation": "dark spots / hyperpigmentation",
@@ -143,9 +142,6 @@ def personalised_advice(usce: USCE) -> list[str]:
     if usce.other_conditions:
         tips.append("SkinIQ has no specific rules for " + ", ".join(usce.other_conditions)
                     + ", so gentle products were chosen. Check with a dermatologist before starting new actives.")
-    preferred = [PREFER_LABELS[p] for p in usce.prefer_ingredients] + usce.prefer_custom
-    if preferred:
-        tips.append("Products containing " + ", ".join(preferred) + " were ranked higher, as you asked.")
     if usce.avoid_custom:
         tips.append("Products containing " + ", ".join(usce.avoid_custom) + " were left out, as you asked.")
     detected = set(usce.detected_conditions)

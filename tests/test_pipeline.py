@@ -321,4 +321,4 @@ def test_preferred_ingredient_moves_up_the_routine(answers, kl_afternoon):
     plain = analyse(answers(), environment=kl_afternoon)
     typed = analyse(answers(prefer_ingredients=["other"], prefer_other="snail mucin"), environment=kl_afternoon)
     assert snail_steps(typed) > snail_steps(plain)
-    assert any("ranked higher" in tip and "Snail Secretion Filtrate" in tip for tip in typed["advice"])
+    assert not any("ranked higher" in tip for tip in typed["advice"])   # the routine shows it; no advice line
