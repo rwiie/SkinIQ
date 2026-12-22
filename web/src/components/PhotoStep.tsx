@@ -11,9 +11,9 @@ import { WeatherCards } from './WeatherCards'
 export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 'ok' | 'rejected' | 'error'; problems: string[] }
 
 const UPLOAD_RULES = [
-  'Keep your whole face visible and centered, looking straight at the camera.',
-  'Remove glasses, masks and anything covering your face.',
-  'Use even lighting and avoid makeup or filters.',
+  'Whole face visible and centered, looking straight at the camera.',
+  'No glasses, masks and anything covering your face.',
+  'Even lighting and avoid makeup or filters.',
 ]
 
 function ImageAdd() {
