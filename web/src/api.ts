@@ -87,7 +87,7 @@ async function toBase64(blob: Blob): Promise<string> {
 }
 
 export async function downloadReport(result: Result, photo: Blob | null, answers?: Answers): Promise<void> {
-  if (DEMO) return demo.downloadReport(result, photo)
+  if (DEMO) return demo.downloadReport(result, photo, answers)
   const r = await fetch('/api/report', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -25,6 +25,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    Flowable,
     BaseDocTemplate,
     Frame,
     PageTemplate,
@@ -197,25 +198,68 @@ def _coords(sa: dict) -> str:
 
 # ---- Your Responses ------------------------------------------------------------------------------
 
-def _answer_text(q, answers: dict) -> str:
+def _answer_list(q, answers: dict) -> list[str]:
     raw = answers.get(q.id)
     keys = raw if isinstance(raw, list) else [raw] if raw else []
     other = str(answers.get(q.other_id) or "").strip() if q.other_id else ""
-    return ", ".join(f"{q.options.get(k, k)}: {other}" if k == "other" and other else q.options.get(k, k) for k in keys)
+    return [f"{q.options.get(k, k)}: {other}" if k == "other" and other else q.options.get(k, k) for k in keys]
 
 
-def _responses(answers: dict, st: dict, width: float) -> list:
-    """The questionnaire answers, section by section (the "Your Responses" page)."""
+SAGE_CHIP = _tint("#99B4AA", 0.4)   # bg-sage/40, the answer chips of "My Responses"
+
+
+class Chips(Flowable):
+    """Answers as rounded chips that wrap onto more lines, as in the "My Responses" panel."""
+
+    def __init__(self, items: list[str], font: str, size: float = 8.5, gap: float = 1.5 * mm):
+        super().__init__()
+        self.items, self.font, self.size, self.gap = [_clean(t) for t in items], font, size, gap
+        self.pad_x, self.chip_h = 3 * mm, size + 6
+
+    def _layout(self, width: float):
+        x, y, placed = 0.0, 0.0, []
+        for t in self.items:
+            w = min(pdfmetrics.stringWidth(t, self.font, self.size) + 2 * self.pad_x, width)
+            if x and x + w > width:
+                x, y = 0.0, y + self.chip_h + self.gap
+            placed.append((t, x, y, w))
+            x += w + self.gap
+        return placed, (y + self.chip_h if placed else 0)
+
+    def wrap(self, aw, ah):
+        self.width = aw
+        self._placed, self.height = self._layout(aw)
+        return aw, self.height
+
+    def draw(self):
+        c = self.canv
+        for t, x, y, w in self._placed:
+            top = self.height - y
+            c.setFillColor(SAGE_CHIP)
+            c.roundRect(x, top - self.chip_h, w, self.chip_h, self.chip_h / 2, stroke=0, fill=1)
+            c.setFillColor(PINE)
+            c.setFont(self.font, self.size)
+            c.drawString(x + self.pad_x, top - self.chip_h + (self.chip_h - self.size) / 2 + 1.6, t)
+
+
+def _responses(answers: dict, st: dict, width: float, fonts: dict[str, str]) -> list:
+    """The questionnaire answers, section by section, as the "My Responses" panel shows them."""
     out: list = []
+    heading = ParagraphStyle("sec", parent=st["strong"], fontSize=8.5, leading=11, textColor=OLIVE)
+    question = ParagraphStyle("q", parent=st["soft"], fontSize=9, leading=12)
     for section in SECTIONS:
         qs = [q for q in QUESTIONS if q.section == section and (q.number or answers.get(q.id))]
         if not qs:
             continue
-        out += [Spacer(1, 16), Paragraph(_clean(section.upper()), ParagraphStyle("sec", parent=st["label"], textColor=OLIVE)),
-                Spacer(1, 2)]
-        rows = [[Paragraph(q.number, st["question"]), Paragraph(_clean(q.text), st["question"]),
-                 Paragraph(_clean(_answer_text(q, answers) or "-"), st["answer"])] for q in qs]
-        out.append(_rows(rows, [8 * mm, width * 0.56, width * 0.44 - 8 * mm], pad=3.2))
+        out += [Spacer(1, 18), Paragraph(_clean(section), heading), Spacer(1, 2)]
+        rows = [[Paragraph(q.number, ParagraphStyle("n", parent=question, fontSize=8.5)), Paragraph(_clean(q.text), question),
+                 Chips(a, fonts["sans"]) if (a := _answer_list(q, answers)) else Paragraph("-", question)] for q in qs]
+        t = Table(rows, colWidths=[9 * mm, (width - 9 * mm) / 2, (width - 9 * mm) / 2], hAlign="LEFT")
+        t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                               ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm), ("RIGHTPADDING", (-1, 0), (-1, -1), 0),
+                               ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                               ("LINEBELOW", (0, 0), (-1, -2), 0.6, _tint("#2F3122", 0.1))]))   # divide-y ink/10
+        out.append(t)
     return out
 
 
@@ -397,7 +441,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
                                  ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
         story = [top]
     if answers:
-        story += _responses(answers, st, width)
+        story += _responses(answers, st, width, f)
         story.append(PageBreak())
     else:
         story.append(Spacer(1, 14))
