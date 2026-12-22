@@ -154,6 +154,14 @@ def test_camera_guide_files_are_served():
     assert client.get("/static/facedetect/ort-wasm-simd-threaded.wasm").headers["content-type"] == "application/wasm"
 
 
+def test_face_part_worker_is_served():
+    """The face-part models run in a worker so they do not freeze the page; the guide loads it by name."""
+    r = client.get("/static/facedetect/parts_worker.js")
+    assert r.status_code == 200 and "javascript" in r.headers["content-type"]
+    assert "self.onmessage" in r.text
+    assert "parts_worker.js" in client.get("/static/facedetect/camera_guide.js").text
+
+
 def test_only_browser_models_are_served(tmp_path, monkeypatch):
     model = tmp_path / "palm.onnx"
     model.write_bytes(b"x")

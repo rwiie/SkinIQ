@@ -244,19 +244,36 @@ const PARSE = 512, CROP_SCALE = 1.7;
 const L_SKIN = 1, L_LEYE = 4, L_REYE = 5, L_GLASSES = 6, L_NOSE = 10, L_MOUTH = 11, L_ULIP = 12, L_LLIP = 13, L_HAIR = 17, L_HAT = 18;
 const PARTS_EVERY_MS = 600, PARTS_FRESH_MS = 2000;
 
+// The models run in a worker (parts_worker.js): face parsing takes 1-2 s, which on the page's own thread
+// froze the video and the live face check. M.call(op, data, transfer) runs one model there.
 let partsPromise = null;
 function loadPartsModels(base, files) {
   if (!partsPromise) {
     partsPromise = (async () => {
       const root = new URL(base, document.baseURI).href;
-      const ort = await import(root + "ort.wasm.bundle.min.mjs");   // already loaded for YuNet
       const modelsRoot = new URL("static/photo_check/", document.baseURI).href;
-      const [parse, palm, anchors] = await Promise.all([
-        ort.InferenceSession.create(modelsRoot + files.face_parsing, { executionProviders: ["wasm"] }),
-        ort.InferenceSession.create(modelsRoot + files.palm, { executionProviders: ["wasm"] }),
+      const worker = new Worker(root + "parts_worker.js", { type: "module" });
+      const pending = new Map();
+      let next = 0;
+      worker.onmessage = (e) => {
+        const { id, ok, result, error } = e.data, p = pending.get(id);
+        pending.delete(id);
+        if (p) (ok ? p.resolve(result) : p.reject(new Error(error)));
+      };
+      worker.onerror = (e) => {
+        for (const p of pending.values()) p.reject(new Error(e.message || "face-part worker failed"));
+        pending.clear();
+      };
+      const call = (op, data = {}, transfer = []) => new Promise((resolve, reject) => {
+        const id = next++;
+        pending.set(id, { resolve, reject });
+        worker.postMessage({ id, op, ...data }, transfer);
+      });
+      const [anchors] = await Promise.all([
         fetch(root + "palm_anchors.json").then((r) => r.json()),
+        call("init", { files: { face_parsing: modelsRoot + files.face_parsing, palm: modelsRoot + files.palm } }),
       ]);
-      return { ort, parse, palm, anchors };
+      return { call, anchors };
     })().catch((e) => { console.warn("SkinIQ face-part models unavailable:", e); return null; });
   }
   return partsPromise;
@@ -280,12 +297,9 @@ async function parseFace(M, frame, f) {
   const px = ctx.getImageData(0, 0, PARSE, PARSE).data, n = PARSE * PARSE;
   const input = new Float32Array(3 * n), mean = [0.485, 0.456, 0.406], sd = [0.229, 0.224, 0.225];
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) input[k * n + i] = (px[4 * i + k] / 255 - mean[k]) / sd[k];
-  const out = await M.parse.run({ input: new M.ort.Tensor("float32", input, [1, 3, PARSE, PARSE]) }, ["output"]);
-  const logits = out.output.data, labels = new Uint8Array(n), valid = new Uint8Array(n);
+  const { labels } = await M.call("parse", { input, size: PARSE }, [input.buffer]);
+  const valid = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
-    let best = 0, bv = logits[i];
-    for (let k = 1; k < 19; k++) { const v = logits[k * n + i]; if (v > bv) { bv = v; best = k; } }
-    labels[i] = best;
     const fx = (i % PARSE) / s + x0, fy = Math.floor(i / PARSE) / s + y0;
     valid[i] = fx >= 0 && fy >= 0 && fx < frame.width && fy < frame.height && Math.max(px[4 * i], px[4 * i + 1], px[4 * i + 2]) > 6 ? 1 : 0;
   }
@@ -349,8 +363,8 @@ async function palms(M, src, threshold) {
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, S, S); ctx.drawImage(src, left, top, rw, rh);
   const px = ctx.getImageData(0, 0, S, S).data, input = new Float32Array(S * S * 3);
   for (let i = 0; i < S * S; i++) { input[3 * i] = px[4 * i] / 255; input[3 * i + 1] = px[4 * i + 1] / 255; input[3 * i + 2] = px[4 * i + 2] / 255; }
-  const out = await M.palm.run({ input_1: new M.ort.Tensor("float32", input, [1, S, S, 3]) });
-  const reg = out.Identity.data, raw = out.Identity_1.data, scale = Math.max(w, h);
+  const { reg, raw } = await M.call("palm", { input, size: S }, [input.buffer]);
+  const scale = Math.max(w, h);
   const padX = Math.floor(left / ratio), padY = Math.floor(top / ratio), cands = [];
   for (let i = 0; i < M.anchors.length; i++) {
     const score = 1 / (1 + Math.exp(-raw[i]));
