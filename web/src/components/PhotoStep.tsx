@@ -200,7 +200,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
 
-      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue" points={CAMERA_POINTS}
+      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Enable camera" points={CAMERA_POINTS}
         onAllow={startCamera} onCancel={() => setAsk(false)} />
     </section>
   )

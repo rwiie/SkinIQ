@@ -158,7 +158,10 @@ export function PermissionPrompt({ open, title, subtitle, children, points, allo
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
             <h2 id={id} className="text-center text-[1.35rem] leading-tight">{title}</h2>
-            {subtitle && <p className="mt-2 text-center text-[0.9rem] leading-snug text-ink-soft">{subtitle}</p>}
+            {subtitle && <>
+              <p className="mt-2 text-center text-[0.9rem] leading-snug text-ink-soft">{subtitle}</p>
+              <hr className="mt-4 border-line" />
+            </>}
             {points && (
               <ul className="mt-4 space-y-3.5 text-[0.95rem] leading-snug text-ink-soft">
                 {points.map((p) => (
