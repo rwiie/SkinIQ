@@ -1,11 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { analyse } from '../api'
 import type { Answers, Location, Question, Questionnaire, Result } from '../types'
-import { ConfirmDialog } from './overlays'
+import { PermissionPrompt } from './overlays'
 import { PhotoStep, WeatherStep, type PhotoState } from './PhotoStep'
 import { ResultsSkeleton } from './Skeleton'
 import { QuestionField } from './QuestionField'
 import { Callout, Pill } from './ui'
+
+const pointIcon = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+)
+const SKIP_POINTS = [
+  { icon: pointIcon(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></>),
+    text: 'Your skin concerns will come from your answers only.' },
+  { icon: pointIcon(<><path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M17 3v6M14 6h6" /><circle cx="9" cy="9.5" r="1.6" /><path d="m4.5 18.5 5-5a1.5 1.5 0 0 1 2.1 0l5.9 5.9" /></>),
+    text: 'You can come back and add a photo before you see your results.' },
+]
 
 function ArrowLeft({ className = 'size-6' }: { className?: string }) {
   return (
@@ -134,12 +144,9 @@ export function Wizard({ questionnaire, onDone, onExit }: {
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
-      <ConfirmDialog open={confirmSkip} title="Skip the photo?" hideTitle
-        confirmLabel="Skip" cancelLabel="Close"
-        onConfirm={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)}>
-        If you skip, concerns will come from your answers only. You can come back and add a photo before you see your
-        results.
-      </ConfirmDialog>
+      <PermissionPrompt open={confirmSkip} title="Continue without a photo?" points={SKIP_POINTS}
+        allowLabel="Continue without photo" cancelLabel="Go back"
+        onAllow={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)} />
     </main>
   )
 }

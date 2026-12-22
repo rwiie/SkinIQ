@@ -145,7 +145,7 @@ export interface PermissionPoint { icon: ReactNode; text: string }
 
 /** A narrow card that explains a browser permission before the browser asks: optional points, each with an
     icon, then a full-width peach Continue and a quiet Not now. */
-export function PermissionPrompt({ open, title, children, points, allowLabel, onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm' | 'children'> & { children?: ReactNode; points?: PermissionPoint[]; allowLabel: string; onAllow: () => void }) {
+export function PermissionPrompt({ open, title, children, points, allowLabel, cancelLabel = 'Not now', onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm' | 'children'> & { children?: ReactNode; points?: PermissionPoint[]; allowLabel: string; cancelLabel?: string; onAllow: () => void }) {
   const ref = useModal(open, onCancel)
   const id = useId()
   return (
@@ -168,7 +168,7 @@ export function PermissionPrompt({ open, title, children, points, allowLabel, on
             {children && <div className="mt-3 text-ink-soft">{children}</div>}
             <div className="mt-6 flex flex-col gap-1">
               <Pill className="min-h-12! w-full bg-blush! text-ink! hover:bg-blush/80!" onClick={onAllow}>{allowLabel}</Pill>
-              <Pill tone="quiet" className="min-h-11 w-full no-underline!" onClick={onCancel}>Not now</Pill>
+              <Pill tone="quiet" className="min-h-11 w-full no-underline!" onClick={onCancel}>{cancelLabel}</Pill>
             </div>
           </motion.div>
         </div>
