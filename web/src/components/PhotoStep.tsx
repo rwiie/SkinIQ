@@ -127,7 +127,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
           ? DEMO
             ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
             : <>
-                <FaceCamera onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
+                <FaceCamera scanning={photo.status === 'checking'}
+                  aside={photo.status !== 'checking' && photo.status !== 'empty' && <Verdict photo={photo} />} onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
               </>
           : <>
               <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
@@ -145,7 +146,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       </div>
 
       <div aria-live="polite" className={`mt-4 ${mode === 'upload' ? 'w-0 min-w-full' : ''}`}>
-        {!scanning && <Verdict photo={photo} />}
+        {!scanning && !(liveCamera && !phone) && <Verdict photo={photo} />}
       </div>
       </div>
       </div>

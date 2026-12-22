@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 // The live guide's logic (YuNet face detection, framing, glasses/mask/hand/lighting checks) is the
@@ -21,9 +21,11 @@ interface Props {
   onClose?: () => void
   /** the taken photo is being checked: show the scan band over it */
   scanning?: boolean
+  /** shown beside the Take photo / Retake button (the photo check's verdict) */
+  aside?: ReactNode
 }
 
-export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, scanning = false }: Props) {
+export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, scanning = false, aside }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const callbacks = useRef({ onPhoto, onRetake })
@@ -120,10 +122,16 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, sca
             <ellipse className="outline" cx="320" cy="205" rx="118" ry="152" />
           </svg>
           <div className="status" role="status" aria-live="polite">Starting camera…</div>
+          {scanning && <>
+            <div className="scan-dim" aria-hidden="true" />
+            <ScanBand />
+            <p className="scan-title" role="status">Analyzing your photo…</p>
+          </>}
         </div>
         <div className="controls">
           <button type="button" className="shoot" disabled>Take photo</button>
           <button type="button" className="retake" hidden>Retake</button>
+          {aside && <div className="aside" aria-live="polite">{aside}</div>}
         </div>
       </div>
     </div>
