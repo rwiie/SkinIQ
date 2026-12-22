@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // The live guide's logic (YuNet face detection, framing, glasses/mask/hand/lighting checks) is the
 // browser code in api/static/facedetect/camera_guide.js, served by the API.
@@ -11,11 +13,23 @@ async function dataUrlToBlob(url: string): Promise<Blob> {
   return (await fetch(url)).blob()
 }
 
-export function FaceCamera({ onPhoto, onRetake }: { onPhoto: (photo: Blob) => void; onRetake: () => void }) {
+interface Props {
+  onPhoto: (photo: Blob) => void
+  onRetake: () => void
+  /** 'fullscreen': the phone layout, the camera filling the screen with brackets around the photo area */
+  variant?: 'inline' | 'fullscreen'
+  onClose?: () => void
+  /** the taken photo is being checked: show the scan band over it */
+  scanning?: boolean
+}
+
+export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, scanning = false }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const callbacks = useRef({ onPhoto, onRetake })
   useLayoutEffect(() => { callbacks.current = { onPhoto, onRetake } })
+  const onCloseRef = useRef(onClose)
+  useLayoutEffect(() => { onCloseRef.current = onClose })
 
   useEffect(() => {
     let cleanup: (() => void) | undefined
@@ -42,10 +56,51 @@ export function FaceCamera({ onPhoto, onRetake }: { onPhoto: (photo: Blob) => vo
     return () => { cancelled = true; cleanup?.() }
   }, [])
 
+  useEffect(() => {
+    if (variant !== 'fullscreen') return
+    const html = document.documentElement, before = html.style.overflow
+    html.style.overflow = 'hidden'   // the page underneath does not scroll
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current?.() }
+    window.addEventListener('keydown', esc)
+    return () => { html.style.overflow = before; window.removeEventListener('keydown', esc) }
+  }, [variant])
+
   if (error) {
     return <p role="alert" className="rounded-2xl bg-clay px-5 py-4 text-sm text-warn">
       The camera could not start ({error}). Upload a photo instead.
     </p>
+  }
+
+  if (variant === 'fullscreen') {
+    return createPortal(
+      <div ref={ref} className="face-camera fullscreen" role="dialog" aria-modal="true" aria-label="Take a selfie">
+        <div className="cam">
+          <div className="stage">
+            <video playsInline muted></video>
+            <div className="frame-area"><div className="frame">
+              <img className="still" alt="Your captured photo" hidden />
+              <svg className="guide" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                <ellipse className="outline" cx="150" cy="180" rx="98" ry="128" />
+              </svg>
+              <svg className="brackets" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 40V2h38M260 2h38v38M298 360v38h-38M40 398H2v-38" />
+              </svg>
+              {scanning && <ScanBand />}
+            </div></div>
+            <div className="status" role="status" aria-live="polite">Starting camera…</div>
+          </div>
+          <div className="controls">
+            <button type="button" className="shoot" disabled aria-label="Take photo"></button>
+            <button type="button" className="retake" hidden>Retake</button>
+          </div>
+        </div>
+        <button type="button" className="close" onClick={onClose} aria-label="Close the camera">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
+        </button>
+        {scanning && <p className="scanning" role="status">Analyzing your photo…</p>}
+      </div>,
+      document.body,
+    )
   }
 
   return (
@@ -72,5 +127,15 @@ export function FaceCamera({ onPhoto, onRetake }: { onPhoto: (photo: Blob) => vo
         </div>
       </div>
     </div>
+  )
+}
+
+/** A soft band sweeping down and up the photo while it is checked. */
+function ScanBand() {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div aria-hidden="true" className="scan-band"
+      initial={{ top: '8%' }} animate={reduce ? { top: '40%' } : { top: ['8%', '72%'] }}
+      transition={reduce ? { duration: 0 } : { duration: 1.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }} />
   )
 }

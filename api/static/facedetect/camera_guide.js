@@ -439,17 +439,40 @@ function judge(faces, frame, canon, S, parts) {
   return ["green", "Face detected — hold still and take the photo", []];
 }
 
-// The part of the video shown in the 4:3 stage (object-fit: cover), in video pixels.
-function visibleRegion(video) {
+// The part of the video inside the guide, in video pixels: the whole stage (object-fit: cover), or the
+// `.frame` box when there is one (the full-screen phone camera, where the brackets mark the photo).
+function visibleRegion(video, stage, box) {
   const vw = video.videoWidth, vh = video.videoHeight;
-  const scale = Math.max(FRAME_W / vw, FRAME_H / vh);
-  const w = FRAME_W / scale, h = FRAME_H / scale;
-  return [(vw - w) / 2, (vh - h) / 2, w, h];
+  const SW = stage && stage.clientWidth, SH = stage && stage.clientHeight;
+  if (!SW || !SH) {   // not laid out: the centre 4:3 crop, as before
+    const scale = Math.max(FRAME_W / vw, FRAME_H / vh);
+    const w = FRAME_W / scale, h = FRAME_H / scale;
+    return [(vw - w) / 2, (vh - h) / 2, w, h];
+  }
+  const scale = Math.max(SW / vw, SH / vh);
+  const ox = (SW - vw * scale) / 2, oy = (SH - vh * scale) / 2;
+  let bx = 0, by = 0, bw = SW, bh = SH;
+  if (box) {
+    const s = stage.getBoundingClientRect(), b = box.getBoundingClientRect();
+    bx = b.left - s.left; by = b.top - s.top; bw = b.width; bh = b.height;
+  }
+  bx = SW - bx - bw;   // the video is shown mirrored
+  const x = Math.max(0, (bx - ox) / scale), y = Math.max(0, (by - oy) / scale);
+  return [x, y, Math.min(vw - x, bw / scale), Math.min(vh - y, bh / scale)];
+}
+
+// Size of the canvas a region is checked on: 640 px across a landscape region, 480 px across a portrait one.
+function frameSize(region) {
+  const [, , w, h] = region;
+  const W = w >= h ? FRAME_W : FRAME_H;
+  return [W, Math.round(W * h / w)];
 }
 
 export default function (component) {
   const { data, parentElement, setStateValue } = component;
   const root = parentElement.querySelector(".cam");
+  const stage = parentElement.querySelector(".stage");
+  const box = parentElement.querySelector(".frame");
   const video = parentElement.querySelector("video");
   const still = parentElement.querySelector(".still");
   const status = parentElement.querySelector(".status");
@@ -496,7 +519,7 @@ export default function (component) {
     const runParts = (faces) => {
       if (!parts.models || parts.busy || faces.length !== 1 || performance.now() - parts.last < PARTS_EVERY_MS) return;
       const snap = document.createElement("canvas");
-      snap.width = FRAME_W; snap.height = FRAME_H;
+      snap.width = frame.width; snap.height = frame.height;
       snap.getContext("2d").drawImage(frame, 0, 0);
       parts.busy = true; parts.last = performance.now();
       const t0 = performance.now();
@@ -518,7 +541,10 @@ export default function (component) {
       busy = true;
       let verdict;
       try {
-        fctx.drawImage(video, ...visibleRegion(video), 0, 0, FRAME_W, FRAME_H);  // unmirrored, as captured
+        const region = visibleRegion(video, stage, box);
+        const [fw, fh] = frameSize(region);
+        if (frame.width !== fw || frame.height !== fh) { frame.width = fw; frame.height = fh; }
+        fctx.drawImage(video, ...region, 0, 0, fw, fh);  // unmirrored, as captured
         const faces = await detect(frame);
         verdict = judge(faces, frame, canon, data.settings, parts);
         if (!verdict[2].length || verdict[2].every((c) => c === "checking" || !["too_far", "too_close", "off_centre", "cut_off", "several_faces"].includes(c))) runParts(faces);
@@ -573,7 +599,7 @@ export default function (component) {
 
   shoot.onclick = () => {
     if (shoot.disabled || video.readyState < 2) return;
-    const [sx, sy, sw, sh] = visibleRegion(video);   // exactly what the guide checked
+    const [sx, sy, sw, sh] = visibleRegion(video, stage, box);   // exactly what the guide checked
     const c = document.createElement("canvas");
     c.width = Math.round(sw); c.height = Math.round(sh);
     c.getContext("2d").drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
