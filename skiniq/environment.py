@@ -3,8 +3,10 @@ user's exact location (proposal 3.4, 3.6.2, 3.7).
 
 The browser supplies the device's GPS / Wi-Fi position (latitude, longitude); weather
 for that point is fetched from Open-Meteo (free, no key) as today's hourly forecast,
-averaged over the local day. OpenWeatherMap (with an API key) is the fallback for
-temperature and humidity; its free plan has no UV index.
+averaged over the local day. When Open-Meteo refuses (its free daily limit is shared by every site on the
+same cloud server address, so it can run out in the evening), MET Norway (free, no key) gives temperature,
+humidity and a clear-sky UV index for the next 24 hours. OpenWeatherMap (with an API key) is the last
+fallback, for temperature and humidity only: its free plan has no UV index.
 
 UV: the average over daylight hours is reported as asked, and the day's peak is kept
 too. Sun-protection rules use the peak, because the WHO UV Index categories describe the
@@ -100,6 +102,8 @@ class EnvironmentData:
 # ---- live weather by coordinates ----------------------------------------------------------
 
 OPEN_METEO_FORECAST = "https://api.open-meteo.com/v1/forecast"
+METNO_FORECAST = "https://api.met.no/weatherapi/locationforecast/2.0/complete"
+METNO_HEADERS = {"User-Agent": "SkinIQ/1.0 weather lookup"}   # MET Norway's terms require an identifying User-Agent
 OWM_FORECAST = "https://api.openweathermap.org/data/2.5/forecast"
 OWM_REVERSE = "https://api.openweathermap.org/geo/1.0/reverse"
 TIMEOUT_S = 8
@@ -110,11 +114,11 @@ class WeatherError(RuntimeError):
     """Weather could not be fetched (network or API problem)."""
 
 
-def _get(url: str, params: dict) -> dict | list:
+def _get(url: str, params: dict, headers: dict | None = None) -> dict | list:
     resp = None
     for attempt in range(RETRIES + 1):
         try:
-            resp = requests.get(url, params=params, timeout=TIMEOUT_S)
+            resp = requests.get(url, params=params, timeout=TIMEOUT_S, **({"headers": headers} if headers else {}))
         except requests.RequestException as e:
             if attempt < RETRIES:
                 continue
@@ -154,6 +158,26 @@ def _open_meteo_today(lat: float, lon: float) -> dict:
     return {"temperature_c": temp, "humidity_pct": humidity,
             "uv_index": _mean(daylight) if daylight else (0.0 if uv_hours else None),
             "uv_max": peak if peak is not None else (max(uv_hours) if uv_hours else None), "date": day}
+
+
+def _metno_next_day(lat: float, lon: float) -> dict:
+    """MET Norway locationforecast: the next 24 hourly values (it has no past hours, so in the evening this
+    covers tomorrow's daytime, which the next morning's routine needs). Its UV index assumes a clear sky,
+    so on a cloudy day it is higher than the real value."""
+    data = _get(METNO_FORECAST, {"lat": round(lat, 4), "lon": round(lon, 4)}, METNO_HEADERS)
+    series = ((data.get("properties") or {}).get("timeseries") or [])[:24]
+    details = [((s.get("data") or {}).get("instant") or {}).get("details") or {} for s in series]
+    temp = _mean(d.get("air_temperature") for d in details)
+    humidity = _mean(d.get("relative_humidity") for d in details)
+    if temp is None or humidity is None:
+        raise WeatherError("MET Norway returned incomplete data")
+    uv_hours = [float(d["ultraviolet_index_clear_sky"]) for d in details if d.get("ultraviolet_index_clear_sky") is not None]
+    daylight = [v for v in uv_hours if v > 0]
+    # local date from the longitude (MET Norway answers in UTC): close enough for the date label
+    today = (datetime.now(timezone.utc) + timedelta(hours=round(lon / 15))).date()
+    return {"temperature_c": temp, "humidity_pct": humidity,
+            "uv_index": _mean(daylight) if daylight else (0.0 if uv_hours else None),
+            "uv_max": max(uv_hours) if uv_hours else None, "date": today.isoformat()}
 
 
 def _owm_today(lat: float, lon: float, api_key: str) -> dict:
@@ -198,11 +222,16 @@ def fetch_weather_at(lat: float, lon: float, place: str | None = None, api_key: 
         w, source = _open_meteo_today(lat, lon), "Open-Meteo"
     except WeatherError as e:
         errors.append(f"Open-Meteo: {e}")
+        try:
+            w, source = _metno_next_day(lat, lon), "MET Norway (UV index for a clear sky)"
+        except WeatherError as e2:
+            errors.append(f"MET Norway: {e2}")
+    if w is None:
         if api_key:
             try:
                 w, source = _owm_today(lat, lon, api_key), "OpenWeatherMap"  # free plan: no UV index
-            except WeatherError as e2:
-                errors.append(f"OpenWeatherMap: {e2}")
+            except WeatherError as e3:
+                errors.append(f"OpenWeatherMap: {e3}")
     if w is None:
         raise WeatherError("; ".join(errors))
     name = place or (_owm_place(lat, lon, api_key) if api_key else "") or coordinates_label(lat, lon)

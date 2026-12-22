@@ -18,7 +18,7 @@ class Resp:
 
 
 def router(routes, calls=None):
-    def fake_get(url, params=None, timeout=None):
+    def fake_get(url, params=None, timeout=None, headers=None):
         if calls is not None:
             calls.append((url, params))
         for prefix, resp in routes.items():
@@ -80,6 +80,7 @@ def test_owm_fallback_averages_today_and_reverse_geocodes(monkeypatch):
                          {"dt": now + 1, "main": {"temp": 26.0, "humidity": 90}}]})
     monkeypatch.setattr(requests, "get", router({
         env.OPEN_METEO_FORECAST: Resp({}, status=429),
+        env.METNO_FORECAST: Resp({}, status=503),
         env.OWM_FORECAST: owm,
         env.OWM_REVERSE: Resp([{"name": "Shah Alam", "state": "Selangor", "country": "MY"}]),
     }))
@@ -91,8 +92,9 @@ def test_owm_fallback_averages_today_and_reverse_geocodes(monkeypatch):
 
 def test_all_sources_failing_raises_with_reasons(monkeypatch):
     monkeypatch.setattr(requests, "get", router({env.OPEN_METEO_FORECAST: Resp({}, status=500),
+                                                 env.METNO_FORECAST: Resp({}, status=503),
                                                  env.OWM_FORECAST: Resp({}, status=401)}))
-    with pytest.raises(WeatherError, match="Open-Meteo.*HTTP 500.*rejected the API key"):
+    with pytest.raises(WeatherError, match="Open-Meteo.*HTTP 500.*MET Norway.*HTTP 503.*rejected the API key"):
         fetch_weather_at(*SHAH_ALAM, api_key="bad")
 
 
@@ -117,7 +119,7 @@ def test_network_failure_retries_once_then_gives_up(monkeypatch):
     monkeypatch.setattr(requests, "get", boom)
     with pytest.raises(WeatherError, match="unreachable"):
         fetch_weather_at(*SHAH_ALAM)
-    assert len(calls) == 2
+    assert len(calls) == 4   # Open-Meteo and MET Norway, each tried twice
 
 
 def test_invalid_coordinates():
@@ -128,3 +130,46 @@ def test_invalid_coordinates():
 def test_environment_backwards_compatible_with_single_uv():
     e = EnvironmentData(30, 80, 9)
     assert e.uv_peak == 9 and e.flags["high_uv"] and e.summary().endswith("UV index 9 (very high).")
+
+
+def _metno(hours):
+    """MET Norway locationforecast rows: (temperature, humidity, clear-sky UV) per hour."""
+    return Resp({"properties": {"timeseries": [
+        {"time": f"2026-12-22T{i % 24:02d}:00:00Z", "data": {"instant": {"details": {
+            "air_temperature": t, "relative_humidity": h, "ultraviolet_index_clear_sky": uv}}}}
+        for i, (t, h, uv) in enumerate(hours)]}})
+
+
+def test_met_norway_when_open_meteo_refuses(monkeypatch):
+    # Open-Meteo's free daily limit is shared by the cloud server's address: "Daily API request limit exceeded"
+    calls = []
+    hours = [(t, h, uv) for t, h, uv in zip(TEMPS, HUMIDITY, UV)] + [(0.0, 0, 99)] * 10   # only 24 h are used
+    monkeypatch.setattr(requests, "get", router({env.OPEN_METEO_FORECAST: Resp({"error": True}, status=429),
+                                                 env.METNO_FORECAST: _metno(hours)}, calls))
+    w = fetch_weather_at(*SHAH_ALAM)
+    assert (w.temperature_c, w.humidity_pct) == (28.0, 80)
+    assert w.uv_index == 5.2 and w.uv_max == 10          # daylight average and peak of the next 24 h
+    assert w.source.startswith("MET Norway") and "clear sky" in w.source
+    url, params = calls[-1]
+    assert url == env.METNO_FORECAST and params == {"lat": 3.0733, "lon": 101.5185}
+
+
+def test_met_norway_sends_an_identifying_user_agent(monkeypatch):
+    seen = {}
+
+    def fake_get(url, params=None, timeout=None, headers=None):
+        if url.startswith(env.OPEN_METEO_FORECAST):
+            return Resp({}, status=429)
+        seen["headers"] = headers
+        return _metno([(28.0, 80, 0)] * 24)
+    monkeypatch.setattr(requests, "get", fake_get)
+    w = fetch_weather_at(*SHAH_ALAM)
+    assert seen["headers"]["User-Agent"].startswith("SkinIQ")
+    assert (w.uv_index, w.uv_max) == (0.0, 0.0)            # a night with no sun: UV 0, not "unavailable"
+
+
+def test_met_norway_incomplete_data_falls_through(monkeypatch):
+    monkeypatch.setattr(requests, "get", router({env.OPEN_METEO_FORECAST: Resp({}, status=429),
+                                                 env.METNO_FORECAST: Resp({"properties": {"timeseries": []}})}))
+    with pytest.raises(WeatherError, match="MET Norway returned incomplete data"):
+        fetch_weather_at(*SHAH_ALAM)
