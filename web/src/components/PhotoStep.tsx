@@ -117,9 +117,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {tab('camera', 'Take a selfie')}
       </div>
 
-      {/* upload tab, from md up: the drop zone and the verdict end where step 03 of the progress bar above ends
-          (back arrow 2.25rem + gap 1rem, then 3 of 5 columns with 0.75rem gaps = 60% + 1rem of the page width) */}
-      <div className={mode === 'upload' ? 'max-w-full md:w-[calc(60cqw+1rem)]' : ''}>
+      {/* upload tab, from md up: the drop zone and the verdict reach up to the "Analyzing your photo" column
+          (page width minus that column's 18rem and the 2rem gap before it), whether or not it is showing */}
+      <div className={mode === 'upload' ? 'max-w-full md:w-[calc(100cqw-20rem)]' : ''}>
       <div className="mt-4">
         {mode === 'camera' && phone && !DEMO
           ? <>
