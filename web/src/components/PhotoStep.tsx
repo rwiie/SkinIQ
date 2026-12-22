@@ -238,7 +238,7 @@ function Scanning({ src }: { src: string }) {
 function Verdict({ photo }: { photo: PhotoState }) {
   if (photo.status === 'checking') return <p className="text-sm">Analyzing your photo…</p>
   if (photo.status === 'ok') {
-    return <SpringPop><Callout tone="note">
+    return <SpringPop><Callout tone="ok">
       <span className="flex items-center gap-2">
         <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="10" cy="10" r="8" /><path d="M6.5 10.2 9 12.7l4.5-5" />

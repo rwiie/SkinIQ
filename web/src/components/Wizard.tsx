@@ -123,6 +123,8 @@ export function Wizard({ questionnaire, onDone, onExit }: {
 
       {error && <div className="mt-6"><Callout tone="warn">{error}</Callout></div>}
 
+      {/* room between the page and the footer line, however long the page is */}
+      <div aria-hidden="true" className="h-8 shrink-0" />
       <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 mt-auto`}>
         {step > 0 && <Pill tone="line" onClick={() => setStep(step - 1)} disabled={busy}><ArrowLeft className="-ml-1 size-4" />Previous</Pill>}
         <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
