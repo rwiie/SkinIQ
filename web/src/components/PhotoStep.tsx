@@ -147,7 +147,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                   <ImageAdd />
                   <p className="mt-3 text-[1.15rem] font-semibold sm:text-[1.25rem]">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
                   <p className="mt-1.5 text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
-                  <p className="mt-3 rounded-full bg-cream px-3 py-1 text-sm tracking-wide">JPG · PNG · JPEG</p>
+                  <p className="mt-3 rounded-full bg-cream px-3 py-1 text-sm tracking-wide">JPG · PNG · JPEG · WEBP</p>
                   <Pill className="mt-4" onClick={browse}>Browse files</Pill>
                 </>}
               </div>
