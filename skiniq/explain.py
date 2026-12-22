@@ -13,6 +13,7 @@ from skiniq.fusion import USCE
 from skiniq.product_images import product_image
 from skiniq.products import Product, ingredient_info
 from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
+from skiniq.rules.safety_medical import PREFERENCE_REASON, and_list
 
 CONCERN_LABELS = {
     "acne": "acne", "blackheads": "blackheads", "hyperpigmentation": "dark spots / hyperpigmentation",
@@ -182,6 +183,22 @@ def key_ingredients(product: Product, usce: USCE, limit: int = 3, focus: str | N
     return [item for _, _, item in found[:limit]]
 
 
+def _merge_preferences(benefits: list[str]) -> list[str]:
+    """The ingredient-preference reasons as one bullet: "Contains Hyaluronic acid and Ceramides: your ingredient
+    preferences", in the place of the first one."""
+    prefs = [b.removeprefix("Contains ").removesuffix(PREFERENCE_REASON) for b in benefits if b.endswith(PREFERENCE_REASON)]
+    if len(prefs) < 2:
+        return list(benefits)
+    out, done = [], False
+    for b in benefits:
+        if not b.endswith(PREFERENCE_REASON):
+            out.append(b)
+        elif not done:
+            out.append(f"Contains {and_list(prefs)}{PREFERENCE_REASON}")
+            done = True
+    return out
+
+
 def explain_product(rec: Recommendation, usce: USCE) -> dict:
     """Section 4: why this product, with its key ingredients, rule reasons and cautions."""
     focus = STEP_FOCUS.get(rec.product.step)
@@ -191,7 +208,7 @@ def explain_product(rec: Recommendation, usce: USCE) -> dict:
         does = ", ".join(FUNCTION_LABELS.get(f, f.replace("_", " ")) for f in k["functions"])
         helps = f" — helps with {', '.join(_label(c) for c in k['helps_with'])}" if k["helps_with"] else ""
         reasons.append(f"{k['ingredient']}: {does}{helps}")
-    benefits = [b for b in rec.assessment.benefits]
+    benefits = _merge_preferences(rec.assessment.benefits)
     photo = product_image(rec.product.brand, rec.product.name) or {}
     return {
         "product": rec.product.title,

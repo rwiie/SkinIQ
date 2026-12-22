@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from skiniq.products import Product
-from skiniq.rules.base import Action, Rule
+from skiniq.rules.base import Action, Rule, ingredient_list
 
 KB = "ingredient_compatibility"
 OVERLOAD = "Poelhekken & van der Bent (2026)"
@@ -45,7 +45,7 @@ RULES: list[Rule] = [
          applies=lambda u: u.is_sensitive,
          matches=lambda p, u: p.has("pha") and not p.has("aha"),
          action=Action.PREFER, weight=0.1, source="Hakulinen (2025); Schachner et al. (2023)",
-         reason="Exfoliates with gentle PHAs (e.g. gluconolactone), milder than AHAs for sensitive skin"),
+         reason=lambda p, u: f"Exfoliates with gentle PHAs ({ingredient_list(p, 'pha')}), milder than AHAs for sensitive skin"),
 ]
 
 

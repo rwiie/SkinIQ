@@ -42,6 +42,7 @@ PREFER_LABELS = {
     "ceramides": "ceramides", "vitamin_c": "vitamin C", "snail_mucin": "snail mucin", "green_tea": "green tea",
     "panthenol": "panthenol", "propolis": "propolis",
 }
+PREFERENCE_REASON = ": your ingredient preferences"   # explain.py merges these into one bullet
 PREFER_WEIGHT = 0.25  # per preferred ingredient found; adds 0.125 to the ranking score (RULE_SCORE_WEIGHT 0.5)
 ECZEMA_LIKE = ("eczema", "dermatitis", "seborrheic_dermatitis", "psoriasis")
 
@@ -72,6 +73,26 @@ def _irritants(p) -> str:
     return ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def and_list(items: list[str]) -> str:
+    """"a", "a and b", "a, b and c"."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def _soothing(p) -> str:
+    """Name what the product has: centella soothes, ceramides repair the barrier."""
+    if p.has("centella") and p.has("ceramide"):
+        return "Contains centella asiatica (cica) to soothe and ceramides to repair the skin barrier"
+    if p.has("centella"):
+        return "Contains centella asiatica (cica), which soothes the skin"
+    if p.has("ceramide"):
+        return "Contains ceramides, which repair the skin barrier"
+    return "Contains ingredients that reduce irritation"
+
+
 def _found(p, terms) -> list[str]:
     return list(dict.fromkeys(i for t in terms for i in p.containing(t)))
 
@@ -86,8 +107,7 @@ def _prefer_rule(option: str) -> Rule:
         matches=lambda p, u, t=terms: bool(_found(p, t)),
         action=Action.PREFER, weight=PREFER_WEIGHT,
         source="User preference (questionnaire Q12)",
-        reason=lambda p, u, o=option, t=terms: (
-            f"Contains {', '.join(_found(p, t))}: you asked for {PREFER_LABELS[o]}"),
+        reason=lambda p, u, o=option: f"Contains {_cap(PREFER_LABELS[o])}{PREFERENCE_REASON}",
     )
 
 
@@ -138,7 +158,7 @@ RULES: list[Rule] = [
         matches=lambda p, u: bool(_found(p, u.prefer_custom)),
         action=Action.PREFER, weight=PREFER_WEIGHT,
         source="User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table",
-        reason=lambda p, u: f"Contains {', '.join(_found(p, u.prefer_custom))}, which you asked for",
+        reason=lambda p, u: f"Contains {and_list([t for t in u.prefer_custom if p.containing(t)])}{PREFERENCE_REASON}",
     ),
     Rule(
         "S3_medical_fragrance", KB,
@@ -186,6 +206,6 @@ RULES: list[Rule] = [
         matches=lambda p, u: "Reduces Irritation" in p.tags or p.has("centella") or p.has("ceramide"),
         action=Action.PREFER, weight=0.1,
          source="Schachner et al. (2023); product dataset tags",
-        reason="Contains soothing or barrier-repairing ingredients (e.g. centella, ceramides)",
+        reason=lambda p, u: _soothing(p),
     ),
 ]

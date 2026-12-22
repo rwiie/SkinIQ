@@ -11,6 +11,7 @@ from skiniq.fusion import ImageAnalysis, build_usce
 from skiniq.products import Product, clean_catalogue, ingredient_groups, load_products, split_ingredients
 from skiniq.rules import ALL_RULES, Action, apply_rules, check_routine
 from skiniq.rules.base import assess
+from skiniq.rules.safety_medical import PREFER_LABELS
 
 TESTED: set[str] = set()
 
@@ -151,7 +152,8 @@ def test_typed_other_ingredient_excludes_product(user, typed, ingredient):
 def test_preferred_ingredient_ranks_product_higher(user, option, ingredient):
     u = user(prefer_ingredients=[option])
     f = fired(u, product("Water", ingredient), f"S2_prefer_{option}")
-    assert f.action is Action.PREFER and f.weight > 0 and ingredient in f.reason
+    assert f.action is Action.PREFER and f.weight > 0
+    assert f.reason == f"Contains {PREFER_LABELS[option][:1].upper()}{PREFER_LABELS[option][1:]}: your ingredient preferences"
     assert fired(u, product("Water", "Glycerin"), f"S2_prefer_{option}") is None
     assert fired(user(), product("Water", ingredient), f"S2_prefer_{option}") is None   # no preference given
 
@@ -164,14 +166,16 @@ def test_preferred_ingredient_ranks_product_higher(user, option, ingredient):
 def test_typed_preferred_ingredient_ranks_product_higher(user, typed, ingredient):
     u = user(prefer_ingredients=["other"], prefer_other=typed)
     f = fired(u, product("Water", ingredient), "S2_prefer_custom")
-    assert f is not None and f.action is Action.PREFER and ingredient in f.reason
+    assert f is not None and f.action is Action.PREFER and f.reason.endswith(": your ingredient preferences")
+    named = f.reason.removeprefix("Contains ").removesuffix(": your ingredient preferences")
+    assert named.lower() in ingredient.lower()   # the standardized name typed, e.g. "Artemisia" for mugwort
     assert fired(u, product("Water", "Glycerin"), "S2_prefer_custom") is None
 
 
 def test_avoiding_still_wins_over_preferring(user):
     u = user(prefer_ingredients=["other"], prefer_other="retinol", avoid_ingredients=["retinol"])
     a = assess(product("Water", "Retinol"), u, ALL_RULES)
-    assert not a.eligible and any("asked for" in b for b in a.benefits)
+    assert not a.eligible and any("your ingredient preferences" in b for b in a.benefits)
 
 
 @pytest.mark.parametrize("typed", ["", None, "  ,  ", "ab"])
@@ -247,6 +251,16 @@ def test_sensitive_prefers_soothing(user):
     assert f.action is Action.PREFER and f.weight > 0
 
 
+@pytest.mark.parametrize("ingredients, reason", [
+    (("Centella Asiatica Extract",), "Contains centella asiatica (cica), which soothes the skin"),
+    (("Ceramide NP",), "Contains ceramides, which repair the skin barrier"),
+    (("Madecassoside", "Ceramide NP"), "Contains centella asiatica (cica) to soothe and ceramides to repair the skin barrier"),
+])
+def test_soothing_reason_names_what_the_product_has(user, ingredients, reason):
+    f = fired(user(sensitivity="moderately"), product("Water", *ingredients), "S4_sensitive_soothing")
+    assert f.reason == reason and "e.g." not in f.reason
+
+
 # ---- dermatological -------------------------------------------------------------------
 
 def test_acne_cautions_acne_trigger_unless_also_acne_fighting(user, image):
@@ -319,7 +333,8 @@ def test_hydroquinone_with_retinoid_caution(user):
 
 def test_sensitive_prefers_pha_not_aha(user):
     u = user(sensitivity="highly")
-    assert fired(u, product("Gluconolactone"), "I4_sensitive_pha").action is Action.PREFER
+    f = fired(u, product("Gluconolactone"), "I4_sensitive_pha")
+    assert f.action is Action.PREFER and "(Gluconolactone)" in f.reason and "e.g." not in f.reason
     assert fired(u, product("Gluconolactone", "Glycolic Acid"), "I4_sensitive_pha") is None
     assert fired(user(), product("Gluconolactone"), "I4_sensitive_pha") is None
 

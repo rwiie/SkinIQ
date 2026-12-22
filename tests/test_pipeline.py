@@ -322,3 +322,14 @@ def test_preferred_ingredient_moves_up_the_routine(answers, kl_afternoon):
     typed = analyse(answers(prefer_ingredients=["other"], prefer_other="snail mucin"), environment=kl_afternoon)
     assert snail_steps(typed) > snail_steps(plain)
     assert not any("ranked higher" in tip for tip in typed["advice"])   # the routine shows it; no advice line
+
+
+def test_ingredient_preferences_are_one_short_bullet(answers, kl_afternoon):
+    r = analyse(answers(prefer_ingredients=["hyaluronic_acid", "centella", "ceramides"]), environment=kl_afternoon)
+    whys = [s["product"]["why"] for part in ("morning", "evening") for s in r["routine"][part]]
+    prefs = [[w for w in why if "ingredient preferences" in w] for why in whys]
+    assert any(prefs) and all(len(p) <= 1 for p in prefs)          # never more than one bullet per product
+    assert not any("you asked for" in w or "e.g." in w for why in whys for w in why)
+    two = next(p[0] for p in prefs if p and " and " in p[0])
+    assert two.startswith("Contains ") and two.endswith(": your ingredient preferences")
+    assert "Sodium Hyaluronate" not in two                          # the preference's name, not the INCI list
