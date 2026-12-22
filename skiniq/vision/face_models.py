@@ -88,6 +88,12 @@ def _onnx(name: str):
 
     opts = ort.SessionOptions()
     opts.log_severity_level = 3
+    # no memory arena or pre-planned buffers: they keep the largest run's memory reserved, and the free
+    # 512 MB server ran out of memory with them (photo check + analysis reached 517 MB)
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC   # no extra pre-packed weight copies
+    opts.add_session_config_entry("session.disable_prepacking", "1")
     return ort.InferenceSession(str(model_path(name)), opts, providers=["CPUExecutionProvider"])
 
 

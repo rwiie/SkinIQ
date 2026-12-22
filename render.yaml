@@ -8,7 +8,8 @@ services:
     dockerfilePath: ./Dockerfile
     branch: main
     autoDeploy: true            # redeploy on every push to main
-    # The server uses about 300 MB after photo analysis, within the free plan's 512 MB.
+    # Measured (Dec 2026): about 450 MB once the photo models and the skin-concern model are loaded, with
+    # peaks near 516 MB while a photo is checked: at the free plan's 512 MB limit.
     # The free plan's small CPU share makes photo analysis slow; Hugging Face Spaces is faster (README).
     plan: free
     healthCheckPath: /api/health
