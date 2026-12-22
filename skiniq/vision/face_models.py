@@ -58,7 +58,12 @@ PARTS = {
     "min_skin_redness": 3.0,       # median a* of the skin; below = sheet/clay mask or a colour filter
     "min_highlights": 65.0,        # L* of the brightest 5% of the photo; below = photo too dark
     "max_greyscale_saturation": 25,  # 90th percentile HSV saturation of the photo; below = black and white
+    # share of the detected face box labelled as a face part (skin, brows, eyes, glasses, ears, nose, lips).
+    # The face detector sometimes scores a non-face (e.g. a flower) above its threshold; real upright faces
+    # in the dataset score 0.54 or more (median 0.81), the flower photo that prompted this check 0.0.
+    "min_face_share": 0.25,
 }
+FACE_PARTS = (SKIN, LBROW, RBROW, LEYE, REYE, GLASSES, LEAR, REAR, NOSE, MOUTH, ULIP, LLIP)
 HANDS = {"palm_score": 0.8, "landmark_conf": 0.5, "palm_candidate": 0.3, "min_overlap": 0.15}
 
 
@@ -118,6 +123,7 @@ class FaceParse:
     valid: np.ndarray      # True where the crop is inside the photo
     points: np.ndarray     # 5 landmarks (eye, eye, nose, mouth, mouth) in crop pixels
     crop: np.ndarray       # the RGB crop
+    box: tuple[float, float] = (0.0, 0.0)   # half width and half height of the face box in crop pixels
 
 
 def parse_face(rgb: np.ndarray, face: np.ndarray) -> FaceParse:
@@ -133,7 +139,15 @@ def parse_face(rgb: np.ndarray, face: np.ndarray) -> FaceParse:
     blob = ((crop / 255.0 - mean) / std).transpose(2, 0, 1)[None].astype(np.float32)
     logits = _onnx("face_parsing").run(None, {"input": blob})[0][0]
     points = np.c_[np.asarray(face[4:14], np.float64).reshape(5, 2), np.ones(5)] @ m.T
-    return FaceParse(logits.argmax(0).astype(np.uint8), valid, points, crop)
+    return FaceParse(logits.argmax(0).astype(np.uint8), valid, points, crop, (w * s / 2, h * s / 2))
+
+
+def face_share(p: FaceParse) -> float:
+    """Share of the face box (inside the photo) labelled as a face part; low = not actually a face."""
+    c, (hw, hh) = PARSE_SIZE / 2, p.box
+    rows, cols = slice(max(0, int(c - hh)), int(c + hh)), slice(max(0, int(c - hw)), int(c + hw))
+    lab, valid = p.labels[rows, cols], p.valid[rows, cols]
+    return float(np.isin(lab[valid], FACE_PARTS).mean()) if valid.any() else 0.0
 
 
 def _box(arr: np.ndarray, cx: float, cy: float, half_w: float, half_h: float) -> np.ndarray:

@@ -83,6 +83,7 @@ LIGHTING = {
 }
 
 MESSAGES = {
+    "no_face": "Face not detected.",
     "too_far": "Move closer: your face looks too small in the photo.",
     "too_close": "Move back a little: your whole face must fit in the photo, with some room around it.",
     "off_centre": "Center your face in the photo.",
@@ -274,10 +275,11 @@ def framing_problems(face: np.ndarray, width: int, height: int, framing: dict | 
 
 # ---- the check ----------------------------------------------------------------------------------
 
-def model_problems(rgb: np.ndarray, face: np.ndarray, measures: dict[str, float]) -> list[str]:
+def model_problems(rgb: np.ndarray, face: np.ndarray, measures: dict[str, float],
+                   parse: "fm.FaceParse | None" = None) -> list[str]:
     """Problem codes from the trained models plus the lighting measures (raises ModelsUnavailable)."""
     grey = fm.is_greyscale(rgb)
-    parse = fm.parse_face(rgb, face)
+    parse = parse if parse is not None else fm.parse_face(rgb, face)
     parts = fm.parts_measures(parse)
     measures.update({f"parts_{k}": v for k, v in parts.items()})
     codes = ["greyscale"] if grey else []
@@ -308,6 +310,19 @@ def _faces(rgb: np.ndarray) -> np.ndarray:
     return faces[faces[:, -1] >= FACE_SCORE_THRESHOLD]
 
 
+def _real_faces(rgb: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, list]:
+    """Drop detections that the face-parsing model does not see as a face (the detector can score things like
+    flowers above its threshold). Returns the faces kept and their parses (None each without the models)."""
+    if len(faces) == 0 or len(faces) > 4:      # several faces are rejected anyway; keep the check quick
+        return faces, [None] * len(faces)
+    try:
+        parses = [fm.parse_face(rgb, f) for f in faces]
+    except fm.ModelsUnavailable:
+        return faces, [None] * len(faces)
+    keep = [k for k, p in enumerate(parses) if fm.face_share(p) >= fm.PARTS["min_face_share"]]
+    return faces[keep].reshape(-1, faces.shape[1]), [parses[k] for k in keep]
+
+
 def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     """Return whether the photo is good enough, with user-facing reasons if not.
 
@@ -326,17 +341,17 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     if scale < 1.0:
         image = image.resize((round(image.width * scale), round(image.height * scale)))
     rgb = np.asarray(image)
-    faces = _faces(rgb)
+    faces, parses = _real_faces(rgb, _faces(rgb))
     if len(faces) == 0:
-        return QualityReport(False, ["No face was detected. Use a front-facing photo of your face, "
-                                     "with nothing covering it, in good light."], codes=["no_face"])
+        return QualityReport(False, [MESSAGES["no_face"]], codes=["no_face"])
     if len(faces) > 1:
         # a much smaller second face (e.g. someone in the background) is tolerated
         areas = sorted((f[2] * f[3] for f in faces), reverse=True)
         if areas[1] > 0.25 * areas[0]:
             return QualityReport(False, ["More than one face was detected. Use a photo with only your face."],
                                  faces=len(faces), codes=["several_faces"])
-    face = max(faces, key=lambda f: f[2] * f[3])
+    i = max(range(len(faces)), key=lambda k: faces[k][2] * faces[k][3])
+    face, parse = faces[i], parses[i]
     x, y, fw, fh = (float(v) for v in face[:4])
     w, h = image.size
     box = (max(0, int(x)), max(0, int(y)), min(w, int(x + fw)), min(h, int(y + fh)))
@@ -348,7 +363,7 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
         framing.append("too_far")
     measures = face_visibility(rgb, face)
     try:
-        visibility = model_problems(rgb, face, measures)
+        visibility = model_problems(rgb, face, measures, parse)
     except fm.ModelsUnavailable:
         visibility = visibility_problems(measures)      # rule-based fallback (offline)
     # something covering the face can shift the landmarks and look like a turned head: report it first

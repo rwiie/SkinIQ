@@ -267,3 +267,39 @@ def test_small_photo_is_rejected():
 def test_large_photo_is_accepted(framed):
     big = cv2.resize(framed[0], (2560, 1920), interpolation=cv2.INTER_CUBIC)
     assert check_photo(Image.fromarray(big)).ok
+
+
+# ---- detections that are not faces --------------------------------------------------------------
+
+def _fake_detection(score: float = 0.76) -> np.ndarray:
+    # x, y, w, h, 5 landmarks (eye, eye, nose, mouth corners), score: a plausible face-sized box
+    return np.array([[270, 140, 100, 130, 300, 190, 340, 190, 320, 215, 302, 240, 338, 240, score]], np.float32)
+
+
+def test_detection_the_face_parser_does_not_see_as_a_face_is_no_face(monkeypatch):
+    """A flower scored above the detector threshold used to get six unrelated problems; it is 'no face'."""
+    from skiniq.vision import face_models as fm
+    monkeypatch.setattr(q, "_faces", lambda rgb: _fake_detection())
+    monkeypatch.setattr(fm, "parse_face", lambda rgb, f: object())
+    monkeypatch.setattr(fm, "face_share", lambda p: 0.0)
+    r = check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="upload")
+    assert not r.ok and r.codes == ["no_face"] and r.problems == ["Face not detected."]
+
+
+def test_detection_the_face_parser_confirms_is_checked_as_a_face(monkeypatch):
+    from skiniq.vision import face_models as fm
+    monkeypatch.setattr(q, "_faces", lambda rgb: _fake_detection())
+    monkeypatch.setattr(fm, "parse_face", lambda rgb, f: object())
+    monkeypatch.setattr(fm, "face_share", lambda p: 0.8)
+    monkeypatch.setattr(q, "model_problems", lambda rgb, face, measures, parse=None: [])
+    r = check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="upload")
+    assert "no_face" not in r.codes
+
+
+@pytest.mark.parametrize("label, expected", [(1, 1.0), (0, 0.0), (17, 0.0)])   # skin, background, hair
+def test_face_share_counts_face_part_labels_inside_the_box(label, expected):
+    from skiniq.vision import face_models as fm
+    n = fm.PARSE_SIZE
+    p = fm.FaceParse(np.full((n, n), label, np.uint8), np.ones((n, n), bool), np.zeros((5, 2)),
+                     np.zeros((n, n, 3), np.uint8), (100.0, 120.0))
+    assert fm.face_share(p) == expected

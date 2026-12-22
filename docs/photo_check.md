@@ -26,6 +26,7 @@ If the models cannot be downloaded, the server falls back to the earlier rule-ba
 
 | Problem | How it is detected | Threshold (`face_models.PARTS`, `HANDS`, `quality.LIGHTING`) |
 |---|---|---|
+| Not a face (e.g. a flower the face detector scored as a face) | Share of the detected face box that face parsing labels as a face part (skin, eyebrows, eyes, glasses, ears, nose, lips); reported only as "Face not detected" | < 25% (dataset selfies: ≥ 54%, median 81%) |
 | Eye closed or covered | Visible eye pixels (white, iris) around each eye landmark, per eye | < 0.0015 × (eye distance)² |
 | Glasses / sunglasses | Glasses pixels over **both** eyes (a phone or lens over one eye does not count); sunglasses if the lenses are dark | ≥ 15% of both eye areas; lens lightness < 0.55 × skin |
 | Face mask over nose or mouth | Nose or lip pixels missing where the landmarks put them | nose < 10% or lips < 5% of their areas |
