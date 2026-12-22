@@ -283,8 +283,9 @@ function Scanning({ src }: { src: string }) {
     <div className="relative aspect-[3/4] w-full max-w-xs overflow-hidden rounded-3xl bg-ink">
       <img src={src} alt="" className="size-full object-cover" />
       <div className="absolute inset-0 bg-ink/45" />
-      <motion.div aria-hidden="true" className="absolute inset-x-0 h-0.5 bg-white/90"
-        initial={{ top: '12%' }} animate={reduce ? { top: '12%' } : { top: ['12%', '96%'] }}
+      {/* the same light pink band as the camera's scan */}
+      <motion.div aria-hidden="true" className="absolute inset-x-0 h-[20%] border-t-2 border-petal bg-linear-to-b from-petal/55 to-petal/10"
+        initial={{ top: '8%' }} animate={reduce ? { top: '40%' } : { top: ['8%', '72%'] }}
         transition={reduce ? { duration: 0 } : { duration: 1.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }} />
       <p role="status" className="absolute inset-x-5 top-5 text-[1.6rem] font-medium leading-tight text-white md:text-[1.3rem]">Analyzing your photo…</p>
     </div>
@@ -294,7 +295,7 @@ function Scanning({ src }: { src: string }) {
 function Verdict({ photo }: { photo: PhotoState }) {
   if (photo.status === 'checking') return <p className="text-sm">Analyzing your photo…</p>
   if (photo.status === 'ok') {
-    return <SpringPop><Callout tone="ok">
+    return <SpringPop><Callout tone="ok" small>
       <span className="flex items-center gap-2">
         <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="10" cy="10" r="8" /><path d="M6.5 10.2 9 12.7l4.5-5" />
@@ -305,7 +306,7 @@ function Verdict({ photo }: { photo: PhotoState }) {
   }
   if (photo.status === 'rejected' || photo.status === 'error') {
     return (
-      <Callout tone="warn" title={photo.status === 'rejected' ? 'Photo not accepted' : 'The photo could not be checked'}>
+      <Callout tone="warn" small title={photo.status === 'rejected' ? 'Photo not accepted' : 'The photo could not be checked'}>
         <ul className="list-disc pl-5">{photo.problems.map((p) => <li key={p}>{p}</li>)}</ul>
         <p className="mt-2">Try another photo, or skip the photo to continue with your answers only.</p>
       </Callout>

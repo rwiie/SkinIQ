@@ -18,6 +18,7 @@
   --color-ink: #2F3122;        /* text (11.7:1 on paper) */
   --color-ink-soft: #55573F;   /* secondary text (6.9:1 on paper) */
   --color-line: #E3D5C2;
+  --color-pine: #36574C;       /* "Photo accepted" text: deep sage (5.5:1 on the sage/40 box) */
   --color-clay: #F5DCD2;       /* cautions only: pale terracotta */
   --color-warn: #9A4530;
   --color-alert: #D61F1F;      /* bright red: required-question marks and "answer all marked questions" (4.5:1 on paper) */       /* caution text, dark terracotta (4.9:1 on clay) */

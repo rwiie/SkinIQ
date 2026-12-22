@@ -25,12 +25,12 @@ export function Wordmark({ className = '' }: { className?: string }) {
   )
 }
 
-export function Callout({ tone, title, children }: { tone: 'note' | 'ok' | 'warn'; title?: string; children: ReactNode }) {
+export function Callout({ tone, title, small = false, children }: { tone: 'note' | 'ok' | 'warn'; title?: string; small?: boolean; children: ReactNode }) {
   const style = tone === 'warn' ? 'bg-clay text-warn'
-    : tone === 'ok' ? 'border border-sage bg-sage/40 text-ink'   // light, see-through green for good news
+    : tone === 'ok' ? 'bg-sage/40 text-pine'   // light, see-through green for good news, deep green text
     : 'bg-sage text-ink'
   return (
-    <div role={tone === 'warn' ? 'alert' : 'status'} className={`rounded-2xl px-5 py-4 text-[0.95rem] ${style}`}>
+    <div role={tone === 'warn' ? 'alert' : 'status'} className={`rounded-2xl px-5 py-4 ${small ? 'text-[0.9rem]' : 'text-[0.95rem]'} ${style}`}>
       {title && <p className="mb-1 font-semibold">{title}</p>}
       {children}
     </div>
