@@ -30,7 +30,7 @@ export function QuestionField({ q, answers, onChange, invalid }: {
               <span className="whitespace-nowrap">{q.text.slice(q.text.lastIndexOf(' ') + 1)}<span aria-hidden="true" className="text-alert">{'\u00a0'}*</span></span>
               <span className="sr-only"> (required)</span>
             </> : q.text}
-            {q.multi && <span className="ml-2 text-sm font-normal text-ink-soft">Choose all that apply.</span>}
+            {q.multi && <>{' '}<span className="text-sm font-normal text-ink-soft">Choose all that apply.</span></>}
           </span>
         </span>
       </legend>
