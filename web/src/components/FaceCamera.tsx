@@ -19,13 +19,15 @@ interface Props {
   /** 'fullscreen': the phone layout, the camera filling the screen with brackets around the photo area */
   variant?: 'inline' | 'fullscreen'
   onClose?: () => void
+  /** with 'fullscreen' on a computer: a large window over the dimmed page instead of the whole screen */
+  windowed?: boolean
   /** the taken photo is being checked: show the scan band over it */
   scanning?: boolean
   /** shown beside the Take photo / Retake button (the photo check's verdict) */
   aside?: ReactNode
 }
 
-export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, scanning = false, aside }: Props) {
+export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = false, onClose, scanning = false, aside }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const callbacks = useRef({ onPhoto, onRetake })
@@ -74,8 +76,9 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, sca
   }
 
   if (variant === 'fullscreen') {
-    return createPortal(
-      <div ref={ref} className="face-camera fullscreen" role="dialog" aria-modal="true" aria-label="Take a selfie">
+    return createPortal(<>
+      {windowed && <div className="camera-backdrop" onClick={onClose} aria-hidden="true" />}
+      <div ref={ref} className={`face-camera fullscreen${windowed ? ' windowed' : ''}`} role="dialog" aria-modal="true" aria-label="Take a selfie">
         <div className="cam">
           <div className="stage">
             <video playsInline muted></video>
@@ -100,8 +103,8 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', onClose, sca
           <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
         </button>
         {scanning && <p className="scanning" role="status">Analyzing your photo…</p>}
-      </div>,
-      document.body,
+      </div>
+    </>, document.body,
     )
   }
 

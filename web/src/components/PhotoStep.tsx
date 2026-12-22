@@ -63,7 +63,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
     if (m === 'camera' && !DEMO) return setAsk(true)
     setPhoto(empty); setMode(m)
   }
-  function startCamera() { setAsk(false); setPhoto(empty); setMode('camera'); if (phone) setOpen(true) }
+  function startCamera() { setAsk(false); setPhoto(empty); setMode('camera'); setOpen(true) }
   const browse = () => uploadRef.current?.click()
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
@@ -119,25 +119,21 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
       {/* upload tab, from md up: the drop zone and the verdict reach up to the "Analyzing your photo" column
           (page width minus that column's 18rem and the 2rem gap before it), whether or not it is showing */}
-      <div className={mode === 'upload' ? 'max-w-full md:w-[calc(100cqw-20rem)]' : ''}>
+      <div className="max-w-full md:w-[calc(100cqw-20rem)]">
       <div className="mt-4">
-        {mode === 'camera' && phone && !DEMO
+        {/* the camera opens in a window over the page: full screen on phones, almost full screen on computers */}
+        {mode === 'camera' && !DEMO
           ? <>
               <div className="flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border border-ink/20 bg-card p-3">
                 {chip
                   ? <>{chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill></>
                   : <Pill onClick={() => setOpen(true)}>Open camera</Pill>}
               </div>
-              {open && <FaceCamera variant="fullscreen" scanning={photo.status === 'checking'}
+              {open && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
                 onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} onClose={() => setOpen(false)} />}
             </>
           : mode === 'camera'
-          ? DEMO
-            ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
-            : <>
-                <FaceCamera scanning={photo.status === 'checking'}
-                  aside={photo.status !== 'checking' && photo.status !== 'empty' && <Verdict photo={photo} />} onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
-              </>
+          ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
           : <>
               <input ref={uploadRef} type="file" accept="image/*" className="sr-only" tabIndex={-1}
                 onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
@@ -158,7 +154,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       </div>
 
       <div aria-live="polite" className="mt-4">
-        {!scanning && !(liveCamera && !phone) && <Verdict photo={photo} />}
+        {!scanning && <Verdict photo={photo} />}
       </div>
 
       {/* the selfie camera's outline and hints show the same things live; hidden once the photo is accepted */}
