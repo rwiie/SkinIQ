@@ -303,3 +303,16 @@ def test_face_share_counts_face_part_labels_inside_the_box(label, expected):
     p = fm.FaceParse(np.full((n, n), label, np.uint8), np.ones((n, n), bool), np.zeros((5, 2)),
                      np.zeros((n, n, 3), np.uint8), (100.0, 120.0))
     assert fm.face_share(p) == expected
+
+
+@pytest.mark.parametrize("h, codes", [
+    (0.33, ["too_far"]),   # face inside the outline but far from the camera: not accepted
+    (0.46, []),            # face filling the outline
+    (0.55, []),
+])
+def test_camera_photo_needs_the_face_to_fill_the_outline(h, codes):
+    assert framing_problems(_face(h=h, cy=0.42), 640, 480) == codes
+
+
+def test_uploads_keep_the_smaller_minimum_face_size():
+    assert framing_problems(_face(h=0.33, cy=0.5), 640, 480, q.UPLOAD_FRAMING) == []

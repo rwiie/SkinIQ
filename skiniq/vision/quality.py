@@ -40,7 +40,7 @@ MAX_ANALYSIS_SIDE = 1280   # large photos are downscaled for detection (faster, 
 
 # Head-and-shoulders framing, as fractions of the photo (the camera outline uses the same values)
 FRAMING = {
-    "min_face_height": 0.30,   # face box height / photo height: smaller = too far away
+    "min_face_height": 0.40,   # face box height / photo height: smaller = too far away (a face filling the outline is ~0.46)
     "max_face_height": 0.60,   # larger = too close (shoulders not in the photo)
     "min_centre_x": 0.35, "max_centre_x": 0.65,
     "min_centre_y": 0.25, "max_centre_y": 0.55,
@@ -54,6 +54,7 @@ FRAMING = {
 # the photo with a little room around it, centred and facing the camera. Captured photos keep FRAMING.
 UPLOAD_FRAMING = {
     **FRAMING,
+    "min_face_height": 0.30,   # a smaller face is fine in an upload (it is checked at full resolution)
     "max_face_height": 1.0,    # no "too close" limit
     "max_chin": 1.0,           # the chin may be near the bottom (neck not needed)
     "max_centre_y": 0.65,      # a close-up face sits around the middle of the photo
