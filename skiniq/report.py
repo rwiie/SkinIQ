@@ -188,8 +188,9 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
         story.append(Spacer(1, 4))
         story.append(_boxed([[Paragraph(_clean(k), st["small"]) for k, _ in cells],
                              [Paragraph(f"<b>{_clean(v)}</b>", st["body"]) for _, v in cells]], [w] * len(cells)))
-        if env.get("source"):
-            story.append(Paragraph(_clean(f"Source: {env['source']}."), st["small"]))
+        span = ("Averages over the next 24 hours; the peak UV index is the highest in that time."
+                if env.get("period") == "next_24h" else "Averages over today; the peak UV index is the day's highest.")
+        story.append(Paragraph(_clean(span + (f" Source: {env['source']}." if env.get("source") else "")), st["small"]))
     else:
         story.append(Paragraph(_clean(sa["environment_text"]), st["body"]))
 

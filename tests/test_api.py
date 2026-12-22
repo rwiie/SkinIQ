@@ -87,6 +87,7 @@ def test_weather_endpoint_returns_place_coordinates_and_readings():
     body = client.get("/api/weather", params={"lat": 3.0733, "lon": 101.5185, "place": "Shah Alam, Selangor"}).json()
     assert body["location"] == "Shah Alam, Selangor" and body["coordinates"] == "3.0733° N, 101.5185° E"
     assert (body["temperature_c"], body["humidity_pct"], body["uv_index"]) == (32, 78, 10)
+    assert body["period"] == "today"
 
 
 def test_weather_endpoint_reports_a_failed_fetch(monkeypatch):

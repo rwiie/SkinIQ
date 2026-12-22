@@ -64,7 +64,12 @@ export function WeatherCards({ w }: { w: Weather }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 w-0 min-w-full text-xs text-ink-soft">Averages over today; the peak UV index is the day's highest.{w.source && ` Source: ${w.source}.`}</p>
+      <p className="mt-2 w-0 min-w-full text-xs text-ink-soft">
+        {w.period === 'next_24h'
+          ? 'Averages over the next 24 hours; the peak UV index is the highest in that time.'
+          : "Averages over today; the peak UV index is the day's highest."}
+        {w.source && ` Source: ${w.source}.`}
+      </p>
     </div>
   )
 }
@@ -75,6 +80,6 @@ export function ResultWeather({ env, location }: { env: Environment; location: S
   return <WeatherCards w={{
     location: env.location, coordinates: lat != null && lon != null ? coordinatesLabel(lat, lon) : '',
     date_label: location?.date_label ?? '', temperature_c: env.temperature_c, humidity_pct: env.humidity_pct,
-    uv_index: env.uv_index ?? null, uv_max: env.uv_max ?? null, source: env.source ?? '',
+    uv_index: env.uv_index ?? null, uv_max: env.uv_max ?? null, source: env.source ?? '', period: env.period,
   }} />
 }

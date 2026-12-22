@@ -48,6 +48,7 @@ class EnvironmentData:
     longitude: float | None = None
     source: str = ""
     date: str = ""                      # local calendar date of the forecast, ISO "YYYY-MM-DD"
+    period: str = "today"               # hours averaged: "today" (local calendar day) or "next_24h"
 
     def __post_init__(self) -> None:
         if not 0 <= self.humidity_pct <= 100:
@@ -85,6 +86,11 @@ class EnvironmentData:
             return ""
         return f"{d:%A}, {d.day} {d:%B %Y}"
 
+    @property
+    def period_text(self) -> str:
+        """'today' or 'the next 24 hours': the hours the averages and the peak cover."""
+        return "the next 24 hours" if self.period == "next_24h" else "today"
+
     def summary(self) -> str:
         """One line for the results page."""
         where = f" in {self.location}" if self.location else ""
@@ -96,7 +102,8 @@ class EnvironmentData:
             bits.append(f"UV index {self.uv_peak:g} ({self.uv_level.replace('_', ' ')})")
         else:
             bits.append("UV index unavailable")
-        return f"Today's average{where}: " + ", ".join(bits) + "."
+        lead = "Average over the next 24 hours" if self.period == "next_24h" else "Today's average"
+        return f"{lead}{where}: " + ", ".join(bits) + "."
 
 
 # ---- live weather by coordinates ----------------------------------------------------------
@@ -157,7 +164,8 @@ def _open_meteo_today(lat: float, lon: float) -> dict:
         raise WeatherError("weather service returned incomplete data")
     return {"temperature_c": temp, "humidity_pct": humidity,
             "uv_index": _mean(daylight) if daylight else (0.0 if uv_hours else None),
-            "uv_max": peak if peak is not None else (max(uv_hours) if uv_hours else None), "date": day}
+            "uv_max": peak if peak is not None else (max(uv_hours) if uv_hours else None), "date": day,
+            "period": "today"}
 
 
 def _metno_next_day(lat: float, lon: float) -> dict:
@@ -177,7 +185,7 @@ def _metno_next_day(lat: float, lon: float) -> dict:
     today = (datetime.now(timezone.utc) + timedelta(hours=round(lon / 15))).date()
     return {"temperature_c": temp, "humidity_pct": humidity,
             "uv_index": _mean(daylight) if daylight else (0.0 if uv_hours else None),
-            "uv_max": max(uv_hours) if uv_hours else None, "date": today.isoformat()}
+            "uv_max": max(uv_hours) if uv_hours else None, "date": today.isoformat(), "period": "next_24h"}
 
 
 def _owm_today(lat: float, lon: float, api_key: str) -> dict:
@@ -186,13 +194,14 @@ def _owm_today(lat: float, lon: float, api_key: str) -> dict:
     offset = timedelta(seconds=(data.get("city") or {}).get("timezone", 0))
     today = (datetime.now(timezone.utc) + offset).date()
     items = [i for i in data.get("list", []) if (datetime.fromtimestamp(i["dt"], timezone.utc) + offset).date() == today]
+    period = "today" if items else "next_24h"
     items = items or data.get("list", [])[:8]  # late evening: next 24 h
     temp = _mean(i["main"]["temp"] for i in items)
     humidity = _mean(i["main"]["humidity"] for i in items)
     if temp is None or humidity is None:
         raise WeatherError("OpenWeatherMap returned incomplete data")
     return {"temperature_c": temp, "humidity_pct": humidity, "uv_index": None, "uv_max": None,
-            "date": today.isoformat()}
+            "date": today.isoformat(), "period": period}
 
 
 def _owm_place(lat: float, lon: float, api_key: str) -> str:
@@ -242,4 +251,4 @@ def fetch_weather_at(lat: float, lon: float, place: str | None = None, api_key: 
     return EnvironmentData(temperature_c=r(w["temperature_c"]), humidity_pct=round(float(w["humidity_pct"])),
                            uv_index=r(w["uv_index"]), location=name, uv_max=r(w["uv_max"]),
                            latitude=round(lat, 5), longitude=round(lon, 5), source=source,
-                           date=w.get("date") or "")
+                           date=w.get("date") or "", period=w["period"])

@@ -217,6 +217,7 @@ class WeatherOut(BaseModel):
     uv_index: float | None   # today's average over daylight hours
     uv_max: float | None     # today's peak
     source: str
+    period: str = "today"    # hours the averages and peak cover: "today" or "next_24h"
 
 
 @app.get("/api/weather")
@@ -229,7 +230,7 @@ def weather(lat: Annotated[float, Query(ge=-90, le=90)], lon: Annotated[float, Q
         raise HTTPException(502, f"Today's weather could not be fetched ({e}).")
     return WeatherOut(location=w.location, coordinates=coordinates_label(lat, lon), date_label=w.date_label,
                       temperature_c=w.temperature_c, humidity_pct=w.humidity_pct, uv_index=w.uv_index,
-                      uv_max=w.uv_max, source=w.source)
+                      uv_max=w.uv_max, source=w.source, period=w.period)
 
 
 @app.post("/api/analyse")

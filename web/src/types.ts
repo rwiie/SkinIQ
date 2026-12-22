@@ -28,7 +28,7 @@ export interface SkinAnalysis {
 export interface Conflict { reason: string; advice: string; products: string[]; [k: string]: unknown }
 export interface Environment {
   temperature_c: number; humidity_pct: number; uv_index?: number | null; uv_max?: number | null
-  location: string; source?: string
+  location: string; source?: string; period?: string
 }
 export interface Result {
   skin_analysis: SkinAnalysis; advice: string[]
@@ -41,6 +41,7 @@ export interface Result {
 export interface Weather {
   location: string; coordinates: string; date_label: string
   temperature_c: number; humidity_pct: number; uv_index: number | null; uv_max: number | null; source: string
+  period?: string   // "today" or "next_24h" (MET Norway has no past hours)
 }
 export type Location =
   | { status: 'ok'; lat: number; lon: number; place?: string }

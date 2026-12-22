@@ -45,6 +45,7 @@ def test_daily_averages_at_coordinates(monkeypatch):
     assert (w.latitude, w.longitude, w.location) == (3.0733, 101.5185, "Seksyen 13, Shah Alam")
     params = calls[0][1]
     assert params["latitude"] == 3.0733 and params["timezone"] == "auto" and params["forecast_days"] == 1
+    assert w.period == "today" and w.period_text == "today"
 
 
 def test_forecast_date_is_the_local_day(monkeypatch):
@@ -150,6 +151,8 @@ def test_met_norway_when_open_meteo_refuses(monkeypatch):
     assert (w.temperature_c, w.humidity_pct) == (28.0, 80)
     assert w.uv_index == 5.2 and w.uv_max == 10          # daylight average and peak of the next 24 h
     assert w.source.startswith("MET Norway") and "clear sky" in w.source
+    assert w.period == "next_24h" and w.period_text == "the next 24 hours"
+    assert w.summary().startswith("Average over the next 24 hours in 3.0733° N, 101.5185° E: 28 °C")
     url, params = calls[-1]
     assert url == env.METNO_FORECAST and params == {"lat": 3.0733, "lon": 101.5185}
 
@@ -173,3 +176,14 @@ def test_met_norway_incomplete_data_falls_through(monkeypatch):
                                                  env.METNO_FORECAST: Resp({"properties": {"timeseries": []}})}))
     with pytest.raises(WeatherError, match="MET Norway returned incomplete data"):
         fetch_weather_at(*SHAH_ALAM)
+
+
+def test_owm_late_evening_falls_back_to_the_next_24_hours(monkeypatch):
+    # no forecast rows left for today: the next 24 h are averaged, and the period says so
+    import time
+    later = int(time.time()) + 2 * 86400
+    owm = Resp({"city": {"timezone": 0}, "list": [{"dt": later, "main": {"temp": 27.0, "humidity": 85}}]})
+    monkeypatch.setattr(requests, "get", router({env.OPEN_METEO_FORECAST: Resp({}, status=429),
+                                                 env.METNO_FORECAST: Resp({}, status=503),
+                                                 env.OWM_FORECAST: owm, env.OWM_REVERSE: Resp([])}))
+    assert fetch_weather_at(*SHAH_ALAM, api_key="KEY").period == "next_24h"
