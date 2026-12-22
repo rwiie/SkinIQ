@@ -27,6 +27,14 @@ function ImageAdd() {
   )
 }
 
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor">
+      <path fillRule="evenodd" d="M9.2 4h5.6a1.5 1.5 0 0 1 1.3.75L17 6.3h2.5A2.5 2.5 0 0 1 22 8.8v9.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5V8.8a2.5 2.5 0 0 1 2.5-2.5H7l.9-1.55A1.5 1.5 0 0 1 9.2 4ZM12 17.6a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0-1.9a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4ZM18.6 9.3a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z" />
+    </svg>
+  )
+}
+
 function Check() {
   return (
     <svg viewBox="0 0 20 20" className="mt-1 size-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -146,7 +154,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div className="flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border border-ink/20 bg-card p-3">
                 {chip
                   ? <>{chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill></>
-                  : <Pill onClick={() => setOpen(true)}>Open camera</Pill>}
+                  : <Pill onClick={() => setOpen(true)}><CameraIcon />Open camera</Pill>}
               </div>
               {open && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
                 onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} onClose={() => setOpen(false)} />}
