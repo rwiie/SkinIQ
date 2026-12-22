@@ -144,7 +144,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
-      <PermissionPrompt open={confirmSkip} title="Continue without a photo?" points={SKIP_POINTS}
+      <PermissionPrompt open={confirmSkip} title="Skipping photo?" points={SKIP_POINTS}
         subtitle="No worries!"
         allowLabel="Continue without photo" cancelLabel="Go back"
         onAllow={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)} />
