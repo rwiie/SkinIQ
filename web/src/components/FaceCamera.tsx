@@ -83,11 +83,11 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
               <defs>
                 <mask id="cutout-window">
                   <rect width="640" height="480" fill="white" />
-                  <ellipse cx="320" cy="215" rx="130" ry="168" fill="black" />
+                  <ellipse cx="320" cy="220" rx="139" ry="180" fill="black" />
                 </mask>
               </defs>
               <rect className="shade" width="640" height="480" mask="url(#cutout-window)" />
-              <ellipse className="outline" cx="320" cy="215" rx="130" ry="168" />
+              <ellipse className="outline" cx="320" cy="220" rx="139" ry="180" />
             </svg>
             <div className="status" role="status" aria-live="polite">Starting camera…</div>
             {scanning && <>
@@ -147,11 +147,11 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
             <defs>
               <mask id="cutout">
                 <rect width="640" height="480" fill="white" />
-                <ellipse cx="320" cy="215" rx="130" ry="168" fill="black" />
+                <ellipse cx="320" cy="220" rx="139" ry="180" fill="black" />
               </mask>
             </defs>
             <rect className="shade" width="640" height="480" mask="url(#cutout)" />
-            <ellipse className="outline" cx="320" cy="215" rx="130" ry="168" />
+            <ellipse className="outline" cx="320" cy="220" rx="139" ry="180" />
           </svg>
           <div className="status" role="status" aria-live="polite">Starting camera…</div>
           {scanning && <>

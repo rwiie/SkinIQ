@@ -40,10 +40,10 @@ MAX_ANALYSIS_SIDE = 1280   # large photos are downscaled for detection (faster, 
 
 # Head-and-shoulders framing, as fractions of the photo (the camera outline uses the same values)
 FRAMING = {
-    # face box height / photo height. A face filling the camera outline is about 0.51 on a computer (outline
-    # 70% of the picture height) and 0.58 on a phone (80%): smaller than min = too far away, larger than max =
-    # too close (the head no longer fits the outline)
-    "min_face_height": 0.42,
+    # face box height / photo height. A face filling the camera outline is about 0.55 on a computer (outline
+    # 75% of the picture height) and 0.58 on a phone (80%): smaller than min = too far away (the head clearly
+    # smaller than the outline), larger than max = too close (the head no longer fits the outline)
+    "min_face_height": 0.48,
     "max_face_height": 0.72,
     "min_centre_x": 0.35, "max_centre_x": 0.65,
     "min_centre_y": 0.25, "max_centre_y": 0.55,

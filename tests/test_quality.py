@@ -55,7 +55,7 @@ def test_mask_edge_is_not_also_reported_as_glasses():
     assert "mask" in codes and "glasses" not in codes
 
 
-def _face(cx=0.5, cy=0.42, h=0.45, width=640, height=480, roll=0.0, yaw=0.0):
+def _face(cx=0.5, cy=0.42, h=0.55, width=640, height=480, roll=0.0, yaw=0.0):
     """A YuNet-style row for a face of height h (share of the photo) centred at (cx, cy)."""
     fh = h * height
     fw = fh * 0.8
@@ -74,7 +74,7 @@ def _face(cx=0.5, cy=0.42, h=0.45, width=640, height=480, roll=0.0, yaw=0.0):
     (_face(h=0.2), ["too_far"]),
     (_face(h=0.75), ["too_close"]),                     # also off the bottom edge: "move back" covers it
     (_face(cx=0.8), ["off_centre"]),
-    (_face(cy=0.15, h=0.45), ["cut_off"]),
+    (_face(cy=0.15, h=0.55), ["cut_off"]),
     (_face(roll=25), ["tilted"]),
     (_face(yaw=0.4), ["turned"]),
 ])
@@ -307,7 +307,8 @@ def test_face_share_counts_face_part_labels_inside_the_box(label, expected):
 
 @pytest.mark.parametrize("h, codes", [
     (0.33, ["too_far"]),   # face inside the outline but far from the camera: not accepted
-    (0.51, []),            # face filling the computer outline (70% of the picture height)
+    (0.44, ["too_far"]),   # head clearly smaller than the outline
+    (0.55, []),            # face filling the computer outline (75% of the picture height)
     (0.58, []),            # face filling the phone outline (80%)
     (0.78, ["too_close"]), # head bigger than the outline
 ])
