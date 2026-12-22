@@ -10,14 +10,11 @@ import { WeatherCards } from './WeatherCards'
 
 export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 'ok' | 'rejected' | 'error'; problems: string[] }
 
-const RULES_REST = [
+const UPLOAD_RULES = [
+  'Your whole face in the photo, centered and looking straight at the camera',
   'Nothing covering your face: no glasses, sunglasses, mask, hands or hair',
   'Even light on both sides, no makeup or filters',
 ]
-const RULES = {
-  upload: ['Your whole face in the photo, centered and looking straight at the camera', ...RULES_REST],
-  camera: ['Your face inside the outline, looking straight at the camera', ...RULES_REST],
-}
 
 function Check() {
   return (
@@ -104,9 +101,11 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {tab('camera', 'Take a selfie')}
       </div>
 
-      <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
-        {RULES[mode].map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
-      </ul>
+      {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
+        <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
+          {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
+        </ul>
+      )}
 
       <div className="mt-4">
         {mode === 'camera' && phone && !DEMO
@@ -123,7 +122,6 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
           ? DEMO
             ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
             : <>
-                <p className="mb-2 text-sm text-ink-soft">The outline turns green when your face is framed, uncovered and evenly lit; then take the photo.</p>
                 <FaceCamera onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} />
               </>
           : <>
