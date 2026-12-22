@@ -157,7 +157,7 @@ export function PermissionPrompt({ open, title, children, points, allowLabel, ca
             className="pointer-events-auto w-full max-w-[21rem] rounded-[26px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
-            <h2 id={id} className="text-[1.6rem] leading-tight">{title}</h2>
+            <h2 id={id} className="text-center text-[1.35rem] leading-tight">{title}</h2>
             {points && (
               <ul className="mt-4 space-y-3.5 text-[0.95rem] leading-snug text-ink-soft">
                 {points.map((p) => (
