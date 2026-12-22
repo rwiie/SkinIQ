@@ -29,7 +29,7 @@ function ImageAdd() {
 
 function CameraIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="currentColor">
+    <svg viewBox="0 0 24 24" className="size-[1.1rem] -translate-y-[1.5px]" aria-hidden="true" fill="currentColor">
       <path fillRule="evenodd" d="M9.2 4h5.6a1.5 1.5 0 0 1 1.3.75L17 6.3h2.5A2.5 2.5 0 0 1 22 8.8v9.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5V8.8a2.5 2.5 0 0 1 2.5-2.5H7l.9-1.55A1.5 1.5 0 0 1 9.2 4ZM12 17.6a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0-1.9a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4ZM18.6 9.3a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z" />
     </svg>
   )
