@@ -83,6 +83,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
     </div>
   )
   const liveCamera = mode === 'camera' && !DEMO
+  const scanning = photo.status === 'checking' && !!preview && !liveCamera && !open
 
   const tab = (m: 'upload' | 'camera', label: string) => (
     <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
@@ -101,6 +102,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {tab('camera', 'Take a selfie')}
       </div>
 
+      {/* while an uploaded photo is checked, the scan view sits beside the tips and the photo (below them on phones) */}
+      <div className="flex flex-col md:flex-row md:items-start md:gap-8">
+      <div className="min-w-0 flex-1">
       {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
         <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
@@ -140,7 +144,10 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       </div>
 
       <div aria-live="polite" className="mt-4">
-        {photo.status === 'checking' && preview && !liveCamera && !open ? <Scanning src={preview} /> : <Verdict photo={photo} />}
+        {!scanning && <Verdict photo={photo} />}
+      </div>
+      </div>
+      {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-3 md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue"
@@ -231,7 +238,7 @@ function Scanning({ src }: { src: string }) {
       <motion.div aria-hidden="true" className="absolute inset-x-0 h-0.5 bg-white/90"
         initial={{ top: '12%' }} animate={reduce ? { top: '12%' } : { top: ['12%', '96%'] }}
         transition={reduce ? { duration: 0 } : { duration: 1.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }} />
-      <p role="status" className="absolute inset-x-5 top-5 text-[1.6rem] font-medium leading-tight text-white">Analyzing your photo…</p>
+      <p role="status" className="absolute inset-x-5 top-5 text-[1.6rem] font-medium leading-tight text-white md:text-[1.3rem]">Analyzing your photo…</p>
     </div>
   )
 }
