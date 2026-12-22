@@ -123,8 +123,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue to the camera"
         onAllow={startCamera} onCancel={() => setAsk(false)}>
-        Your browser will ask to use the camera next. The picture stays on screen while the guide checks your
-        framing; only the photo you take is sent for analysis, and it is never stored.
+        Your browser will ask to access the camera. The photo you take is sent for analysis, and it will not be stored.
       </PermissionPrompt>
     </section>
   )
