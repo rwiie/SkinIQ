@@ -213,6 +213,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 export function WeatherStep({ location, setLocation }: { location: Location; setLocation: (l: Location) => void }) {
   const [locating, setLocating] = useState(false)
   const [ask, setAsk] = useState(false)
+  // whether the browser already lets this site read the location: then it is found straight away, with no
+  // button and no prompt; 'checking' until the browser answers (nothing is shown meanwhile)
+  const [allowed, setAllowed] = useState<'checking' | 'yes' | 'no'>(DEMO || location ? 'no' : 'checking')
   const [fetched, setFetched] = useState<{ key: string; data?: Weather; error?: string } | null>(null)
   const banner = useBanner()
   const ok = location?.status === 'ok' ? location : null
@@ -230,6 +233,15 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
       .catch((e) => live && setFetched({ key, error: (e as Error).message }))
     return () => { live = false }
   }, [key])  // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (allowed !== 'checking') return
+    let live = true
+    const decide = (granted: boolean) => { if (!live) return; setAllowed(granted ? 'yes' : 'no'); if (granted) locate() }
+    if (!navigator.permissions?.query) { decide(false); return }   // older browsers: ask with the button
+    navigator.permissions.query({ name: 'geolocation' }).then((s) => decide(s.state === 'granted'), () => decide(false))
+    return () => { live = false }
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   function locate() {
     if (!('geolocation' in navigator)) return setLocation({ status: 'unavailable' })
@@ -260,9 +272,11 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
       <div className="mt-6" aria-live="polite">
         {DEMO
           ? <p className="mb-3 text-sm text-ink-soft">This preview can't use your location. It shows the weather saved with the sample profile.</p>
-          : !ok && <>
+          : !ok && allowed === 'yes' && locating
+          ? <p className="text-sm text-ink-soft">Finding your location…</p>
+          : !ok && allowed !== 'checking' && <>
               <Pill tone="line" onClick={() => setAsk(true)} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
-              {location?.status === 'denied' && <p className="mt-3 text-sm">Location access was blocked. The routine will skip weather adjustments.</p>}
+              {location?.status === 'denied' && <p className="mt-3 text-sm">Location access is blocked for this site, so your browser can't ask again. To use it, allow location in your browser's site settings (the icon beside the address bar) and try again. Otherwise the routine skips weather adjustments.</p>}
               {location?.status === 'unavailable' && <p className="mt-3 text-sm">Your location could not be found. The routine will skip weather adjustments.</p>}
             </>}
         {weather?.status === 'loading' && <p className="text-sm text-ink-soft">Fetching today's weather…</p>}
