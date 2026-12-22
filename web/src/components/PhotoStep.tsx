@@ -11,10 +11,21 @@ import { WeatherCards } from './WeatherCards'
 export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 'ok' | 'rejected' | 'error'; problems: string[] }
 
 const UPLOAD_RULES = [
-  'Your whole face in the photo, centered and looking straight at the camera',
-  'Nothing covering your face: no glasses, sunglasses, mask, hands or hair',
-  'Even light on both sides, no makeup or filters',
+  'Keep your whole face visible and centered, looking straight at the camera.',
+  'Remove glasses, masks and anything covering your face.',
+  'Use even lighting and avoid makeup or filters.',
 ]
+
+function ImageAdd() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-12 text-olive" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+      <path d="M17 3v6M14 6h6" />
+      <circle cx="9" cy="9.5" r="1.6" />
+      <path d="m4.5 18.5 5-5a1.5 1.5 0 0 1 2.1 0l5.9 5.9" />
+    </svg>
+  )
+}
 
 function Check() {
   return (
@@ -87,8 +98,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   const tab = (m: 'upload' | 'camera', label: string) => (
     <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
-      className={`min-h-10 border px-4 text-[0.92rem] transition-colors first:rounded-l-xl last:rounded-r-xl not-first:-ml-px ${
-        mode === m ? 'relative border-blush bg-blush/75 text-ink' : 'border-ink/20 bg-card text-ink hover:bg-cream/75'}`}>
+      className={`min-h-11 rounded-full px-5 text-[0.97rem] transition-colors ${
+        mode === m ? 'bg-blush/75 text-ink' : 'text-ink-soft hover:bg-cream/75 hover:text-ink'}`}>
       {label}
     </button>
   )
@@ -99,18 +110,12 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       <div className="flex flex-col md:flex-row md:items-start md:gap-8">
       <div className="min-w-0 flex-1">
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
+      <p className="mt-1 text-ink-soft">Let's take a closer look at your skin.</p>
 
-      <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex">
+      <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex gap-1">
         {tab('upload', 'Upload a photo')}
         {tab('camera', 'Take a selfie')}
       </div>
-
-      <div className={mode === 'upload' ? 'w-fit max-w-full' : ''}>   {/* card and message as wide as the tips */}
-      {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
-        <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
-          {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
-        </ul>
-      )}
 
       <div className="mt-4">
         {mode === 'camera' && phone && !DEMO
@@ -136,19 +141,28 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex min-h-[4.5rem] w-0 min-w-full flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
+                className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
+                  chip ? 'py-6' : 'py-8 sm:py-10'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
-                      <Pill onClick={browse}>Upload a photo</Pill>
-                      <span className="hidden text-sm text-ink-soft sm:inline">or drag one here</span>
-                    </>}
+                  <ImageAdd />
+                  <p className="mt-3 text-[1.15rem] font-semibold sm:text-[1.25rem]">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
+                  <p className="mt-1.5 text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
+                  <p className="mt-3 rounded-full bg-cream px-3 py-1 text-sm tracking-wide">JPG · PNG · JPEG</p>
+                  <Pill className="mt-4" onClick={browse}>Browse files</Pill>
+                </>}
               </div>
             </>}
       </div>
 
-      <div aria-live="polite" className={`mt-4 ${mode === 'upload' ? 'w-0 min-w-full' : ''}`}>
+      <div aria-live="polite" className="mt-4">
         {!scanning && !(liveCamera && !phone) && <Verdict photo={photo} />}
       </div>
-      </div>
+
+      {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
+        <ul className="mt-2 space-y-3 text-[0.97rem]">
+          {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-3"><span className="text-olive"><Check /></span>{r}</li>)}
+        </ul>
+      )}
       </div>
       {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>

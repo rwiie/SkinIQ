@@ -58,8 +58,8 @@
 /* Live camera guide (FaceCamera.tsx; class names are fixed by camera_guide.js). */
 .face-camera { width: min(100%, calc(46svh * 4 / 3)); }
 /* centred on the page, Take photo centred under it; sized so the whole step, Next and Skip included, fits the
-   window (about 29rem of the page is not the camera), never smaller than 15rem tall */
-.face-camera:not(.fullscreen) { margin-inline: auto; width: min(100%, calc(max(15rem, 100svh - 29rem) * 4 / 3)); }
+   window (about 32rem of the page is not the camera), never smaller than 12rem tall */
+.face-camera:not(.fullscreen) { margin-inline: auto; width: min(100%, calc(max(12rem, 100svh - 32rem) * 4 / 3)); }
 /* the row under the camera may be wider than it, so Retake and the photo check's message sit side by side */
 .face-camera:not(.fullscreen) .controls { justify-content: center; align-items: center; gap: 0.75rem; margin-top: 0.75rem;
   position: relative; left: 50%; translate: -50% 0; width: min(calc(100vw - 2rem), 46rem); }
