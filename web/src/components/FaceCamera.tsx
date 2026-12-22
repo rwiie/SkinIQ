@@ -73,7 +73,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
   if (variant === 'fullscreen' && windowed) {
     // computers: the in-page camera's look (the whole picture is the photo) in a large window over the page
     return createPortal(<>
-      <div className="camera-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="camera-backdrop" aria-hidden="true" />   {/* only the close button closes the camera */}
       <div ref={ref} className="face-camera fullscreen windowed" role="dialog" aria-modal="true" aria-label="Take a selfie">
         <div className="cam">
           <div className="stage">
