@@ -12,7 +12,7 @@ const pointIcon = (d: ReactNode) => (
 )
 const SKIP_POINTS = [
   { icon: pointIcon(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></>),
-    text: 'Your skin concerns will come from your answers only.' },
+    text: 'Your questionnaire answers will be used to personalize your recommendations.' },
   { icon: pointIcon(<><path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M17 3v6M14 6h6" /><circle cx="9" cy="9.5" r="1.6" /><path d="m4.5 18.5 5-5a1.5 1.5 0 0 1 2.1 0l5.9 5.9" /></>),
     text: 'You can come back and add a photo before you see your results.' },
 ]
@@ -145,6 +145,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       </div>
 
       <PermissionPrompt open={confirmSkip} title="Continue without a photo?" points={SKIP_POINTS}
+        subtitle="No worries! You can still explore your skincare recommendations."
         allowLabel="Continue without photo" cancelLabel="Go back"
         onAllow={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)} />
     </main>

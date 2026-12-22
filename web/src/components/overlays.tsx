@@ -145,7 +145,7 @@ export interface PermissionPoint { icon: ReactNode; text: string }
 
 /** A narrow card that explains a browser permission before the browser asks: optional points, each with an
     icon, then a full-width peach Continue and a quiet Not now. */
-export function PermissionPrompt({ open, title, children, points, allowLabel, cancelLabel = 'Not now', onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm' | 'children'> & { children?: ReactNode; points?: PermissionPoint[]; allowLabel: string; cancelLabel?: string; onAllow: () => void }) {
+export function PermissionPrompt({ open, title, subtitle, children, points, allowLabel, cancelLabel = 'Not now', onAllow, onCancel }: Omit<ConfirmProps, 'confirmLabel' | 'cancelLabel' | 'onConfirm' | 'children'> & { subtitle?: string; children?: ReactNode; points?: PermissionPoint[]; allowLabel: string; cancelLabel?: string; onAllow: () => void }) {
   const ref = useModal(open, onCancel)
   const id = useId()
   return (
@@ -158,6 +158,7 @@ export function PermissionPrompt({ open, title, children, points, allowLabel, ca
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
             <h2 id={id} className="text-center text-[1.35rem] leading-tight">{title}</h2>
+            {subtitle && <p className="mt-2 text-center text-[0.9rem] leading-snug text-ink-soft">{subtitle}</p>}
             {points && (
               <ul className="mt-4 space-y-3.5 text-[0.95rem] leading-snug text-ink-soft">
                 {points.map((p) => (
