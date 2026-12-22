@@ -92,16 +92,16 @@ MESSAGES = {
     "tilted": "Keep your head straight, not tilted to one side.",
     "turned": "Face the camera straight on, not turned to one side.",
     "sunglasses": "Sunglasses detected. Remove them so your eyes and the skin around them can be seen.",
-    "glasses": "Glasses detected. Remove them so the skin around your eyes can be analysed.",
+    "glasses": "Glasses detected. Remove them so the skin around your eyes can be analyzed.",
     "mask": "Your nose or mouth is covered (for example by a face mask). Remove anything covering your face.",
     "eye_hidden": "One or both of your eyes are closed or covered. Keep both eyes open, look at the camera, "
                   "and move hair or hands away from them.",
     "forehead_covered": "Your forehead is covered (by hair, a hat or a headband). Pull your hair back so your "
                         "whole forehead shows.",
     "hand": "A hand is touching or covering your face. Keep your hands away from your face.",
-    "unnatural_skin": "Your skin colour looks unnatural, as if covered by a sheet or clay mask or changed by a "
+    "unnatural_skin": "Your skin color looks unnatural, as if covered by a sheet or clay mask or changed by a "
                       "filter. Remove any mask and use a photo without filters.",
-    "greyscale": "This is a black-and-white photo. Use a colour photo so your skin can be analysed.",
+    "greyscale": "This is a black-and-white photo. Use a color photo so your skin can be analyzed.",
     "eye_covered": "One of your eyes is covered. Move hair, hands or objects away and look at the camera.",
     "half_covered": "Part of your face is covered on one side. Move hair, hands or objects away from your face.",
     "too_dark": "The photo is too dark. Face a window or a light so your whole face is lit.",

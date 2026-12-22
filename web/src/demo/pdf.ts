@@ -206,10 +206,10 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
   pdf.doc.setProperties({ title: 'SkinIQ results', author: 'SkinIQ' })
   const sa = result.skin_analysis
   pdf.para('SkinIQ: your skincare results', S.title, { after: 0.5 })
-  pdf.para(`Personalised Korean skincare advice · generated ${stamp(new Date())}`, S.small, { after: 2 })
+  pdf.para(`Personalized Korean skincare advice · generated ${stamp(new Date())}`, S.small, { after: 2 })
   if (result.demo) {
     pdf.para(`Preview report: the skin type comes from your answers; the rest comes from the closest sample profile ` +
-      `(${result.demo.id}, ${result.demo.title}), which the full app's pipeline analysed beforehand.`, S.small)
+      `(${result.demo.id}, ${result.demo.title}), which the full app's pipeline analyzed beforehand.`, S.small)
   }
   for (const note of result.notes ?? []) pdf.para(note, S.small)
 

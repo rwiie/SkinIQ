@@ -193,7 +193,7 @@ def analyse(answers: dict, image: Image.Image | None = None, environment: Enviro
         classifier = classifier or load_classifier()
         if classifier is None:
             reason = f" ({LAST_MODEL_ERROR[0]})" if LAST_MODEL_ERROR else ""
-            notes.append(f"The photo could not be analysed{reason}; results use your answers only.")
+            notes.append(f"The photo could not be analyzed{reason}; results use your answers only.")
         else:
             image_analysis = analyse_image(image, classifier)
     if environment is None:

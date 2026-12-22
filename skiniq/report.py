@@ -137,7 +137,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
     sa = result["skin_analysis"]
     story: list = [
         Paragraph("SkinIQ: your skincare results", st["title"]),
-        Paragraph(_clean(f"Personalised Korean skincare advice · generated {generated:%d %B %Y, %H:%M}"),
+        Paragraph(_clean(f"Personalized Korean skincare advice · generated {generated:%d %B %Y, %H:%M}"),
                   st["small"]),
         Spacer(1, 6),
     ]

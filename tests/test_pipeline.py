@@ -90,7 +90,7 @@ def test_without_photo_or_weather_still_works_with_notes(answers):
 def test_missing_model_skips_photo_with_note(answers, selfie, monkeypatch):
     monkeypatch.setattr(pipeline, "load_classifier", lambda *a: None)
     r = analyse(answers(), selfie, EnvironmentData(25, 50, 3))
-    assert any("could not be analysed" in n for n in r["notes"])
+    assert any("could not be analyzed" in n for n in r["notes"])
     assert r["skin_analysis"]["photo_used"] is False
 
 

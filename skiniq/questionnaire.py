@@ -37,7 +37,7 @@ class Question:
 
 
 SECTION_A = "A. Personal information and skin background"
-SECTION_B = "B. Skin characteristics and behaviour"
+SECTION_B = "B. Skin characteristics and behavior"
 SECTION_C = "C. Skincare goals"
 SECTION_D = "D. Ingredient preferences & restrictions"
 SECTIONS = (SECTION_A, SECTION_B, SECTION_C, SECTION_D)
