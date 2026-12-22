@@ -272,7 +272,8 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   return (
     <section aria-labelledby="loc-h">
       <h2 id="loc-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">Today's weather</h2>
-      <p className="mt-1 text-sm text-ink-soft">
+      {/* plain wrapping: Safari's text-wrap: pretty evens out the lines and left the right third empty on phones */}
+      <p className="mt-1 text-sm text-ink-soft [text-wrap:wrap]">
         Discover how today's weather affects your skin and receive personalized skincare adjustments to keep your skin
         healthy and balanced.
       </p>
