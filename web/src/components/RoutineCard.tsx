@@ -34,7 +34,7 @@ export function RoutineCard({ s, index, part, sourceName }: {
         )}
         {photo === 'ok' && (
           <motion.div className="h-[86%]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter(0.4)}>
-            <ZoomImage src={src} alt={p.product} className="h-full cursor-zoom-in"
+            <ZoomImage src={src} alt={p.product} blend={false} className="h-full cursor-zoom-in"
               caption={<>
                 <p className="text-[0.92rem] font-semibold">{p.brand}</p>
                 <p className="font-display text-[1.3rem] leading-snug">{p.name}</p>

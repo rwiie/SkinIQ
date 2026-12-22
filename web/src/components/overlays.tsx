@@ -216,7 +216,9 @@ export function SpringPop({ children }: { children: ReactNode }) {
 
 /** A tapped photo zooms up from where it sits (shared layout) and back down when closed. */
 /** A photo that grows into a dialog when pressed. `visual` replaces the <img> (e.g. a sprite-sheet tile). */
-export function ZoomImage({ src, alt, caption, className, children, visual }: { src?: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode; visual?: ReactNode }) {
+/** `blend` multiplies the photo onto the tile color, hiding a white background but also tinting the product;
+ *  routine photos come with their background already removed, so they show their true colors (blend off). */
+export function ZoomImage({ src, alt, caption, className, children, visual, blend = true }: { src?: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode; visual?: ReactNode; blend?: boolean }) {
   const [open, setOpen] = useState(false)
   const layoutId = useId()
   const ref = useModal(open, () => setOpen(false))
@@ -226,7 +228,7 @@ export function ZoomImage({ src, alt, caption, className, children, visual }: { 
         {visual
           ? <motion.div layoutId={layoutId} transition={enter(0.45)} className="h-full w-full">{visual}</motion.div>
           : <motion.img layoutId={layoutId} src={src} alt="" transition={enter(0.45)}
-              className="h-full w-full object-contain mix-blend-multiply" />}
+              className={`h-full w-full object-contain ${blend ? 'mix-blend-multiply' : ''}`} />}
         {children}
       </button>
       <AnimatePresence>
@@ -241,7 +243,7 @@ export function ZoomImage({ src, alt, caption, className, children, visual }: { 
                   ? <motion.div layoutId={layoutId} transition={enter(0.45)} role="img" aria-label={alt}
                       className="mx-auto aspect-square w-full max-w-sm">{visual}</motion.div>
                   : <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
-                      className="mx-auto aspect-square w-full max-w-sm object-contain mix-blend-multiply" />}
+                      className={`mx-auto aspect-square w-full max-w-sm object-contain ${blend ? 'mix-blend-multiply' : ''}`} />}
                 {caption && <div className="mt-4 text-center">{caption}</div>}
               </motion.div>
               <button type="button" onClick={() => setOpen(false)}
