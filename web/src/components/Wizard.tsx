@@ -17,6 +17,14 @@ const SKIP_POINTS = [
     text: 'You can come back and add a photo before you see your results.' },
 ]
 
+function Chevron({ left = false }: { left?: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" className={`size-4 ${left ? '-ml-1.5' : '-mr-1.5'}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={left ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5'} />
+    </svg>
+  )
+}
+
 function ArrowLeft({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -94,10 +102,11 @@ export function Wizard({ questionnaire, onDone, onExit }: {
 
   return (
     <main className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col px-4 pb-6 sm:px-8">
-      <div className="mt-2 flex items-start gap-3 sm:gap-4">
+      {/* on wide screens the back arrow sits in the margin, left of the content's edge */}
+      <div className="relative mt-2 flex items-start gap-3 sm:gap-4">
       {step === 0 && (
         <button type="button" onClick={onExit} aria-label="Back to the home page"
-          className="-mt-2.5 -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-cream">
+          className="-mt-2.5 -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-cream xl:absolute xl:top-0 xl:right-full xl:mr-4 xl:ml-0">
           <ArrowLeft />
         </button>
       )}
@@ -136,11 +145,12 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       {/* room between the page and the footer line, however long the page is */}
       <div aria-hidden="true" className="h-8 shrink-0" />
       <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 mt-auto`}>
-        {step > 0 && <Pill tone="line" onClick={() => setStep(step - 1)} disabled={busy}><ArrowLeft className="-ml-1 size-4" />Previous</Pill>}
-        <Pill onClick={() => next()} disabled={busy || photo.status === 'checking'}>
+        {step > 0 && <Pill tone="line" onClick={() => setStep(step - 1)} disabled={busy}><Chevron left />Previous</Pill>}
+        <Pill tone="line" onClick={() => next()} disabled={busy || photo.status === 'checking'}>
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
+          {!busy && step > 0 && !last && <Chevron />}
         </Pill>
-        {step === 0 && <Pill tone="line" onClick={() => setConfirmSkip(true)}>Skip</Pill>}
+        {step === 0 && <Pill tone="line" onClick={() => setConfirmSkip(true)}>Skip<Chevron /></Pill>}
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
