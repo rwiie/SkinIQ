@@ -95,6 +95,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   return (
     <section aria-labelledby="photo-h">
+      {/* while an uploaded photo is checked, the scan view sits on the right, level with the heading (below on phones) */}
+      <div className="flex flex-col md:flex-row md:items-start md:gap-8">
+      <div className="min-w-0 flex-1">
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
 
       <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex">
@@ -102,9 +105,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {tab('camera', 'Take a selfie')}
       </div>
 
-      {/* while an uploaded photo is checked, the scan view sits beside the tips and the photo (below them on phones) */}
-      <div className="flex flex-col md:flex-row md:items-start md:gap-8">
-      <div className="min-w-0 flex-1">
+      <div className={mode === 'upload' ? 'w-fit max-w-full' : ''}>   {/* card and message as wide as the tips */}
       {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
         <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
@@ -134,7 +135,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
+                className={`flex min-h-[4.5rem] w-0 min-w-full flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
                 {chip || <>
                       <Pill onClick={browse}>Upload a photo</Pill>
                       <span className="hidden text-sm text-ink-soft sm:inline">or drag one here</span>
@@ -143,11 +144,12 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
             </>}
       </div>
 
-      <div aria-live="polite" className="mt-4">
+      <div aria-live="polite" className={`mt-4 ${mode === 'upload' ? 'w-0 min-w-full' : ''}`}>
         {!scanning && <Verdict photo={photo} />}
       </div>
       </div>
-      {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-3 md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
+      </div>
+      {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue"
