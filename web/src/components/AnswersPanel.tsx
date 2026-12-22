@@ -27,9 +27,10 @@ export function AnswersPanel({ open, onClose, questionnaire, answers, photo, pla
     <Panel open={open} onClose={onClose} title="My Responses"
       subtitle="What your results are based on. To change anything, start a new analysis.">
       <dl className="mt-4 grid grid-cols-2 gap-3">
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3">
-          {photoUrl && <img src={photoUrl} alt="Your photo" className="h-16 w-12 shrink-0 rounded-lg object-cover" />}
-          <div className="min-w-0">
+        <div className="flex rounded-2xl border border-line bg-paper p-2">
+          {/* the photo fills the card's height with a small even gap around it; radius 16 - 8 px gap = 8 px (rounded-lg) */}
+          {photoUrl && <img src={photoUrl} alt="Your photo" className="min-h-20 w-16 shrink-0 rounded-lg object-cover sm:w-20" />}
+          <div className="min-w-0 self-center px-3 py-1">
             <dt className="text-xs text-ink-soft">Photo</dt>
             <dd className="mt-0.5 font-medium">{photo ? 'Analyzed' : 'Not used'}</dd>
           </div>
