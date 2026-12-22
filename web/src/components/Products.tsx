@@ -74,7 +74,8 @@ export function Products({ showcase }: { showcase: Showcase }) {
 
       {/* Filters */}
       <div className="mt-10">
-        <fieldset>
+        {/* min-w-0: a fieldset is otherwise as wide as all its chips, which widened the whole page on phones */}
+        <fieldset className="min-w-0">
           <legend className="mb-3 text-sm font-medium">Category</legend>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
             {[ALL, ...showcase.categories].map((c) => {

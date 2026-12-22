@@ -153,9 +153,10 @@ function Routine({ showcase }: { showcase: Showcase }) {
 
       {/* Phones: the steps down one straight line */}
       <ol className="relative mt-8 md:hidden">
-        <span className="absolute top-5 bottom-5 left-5 w-px bg-ink/30" aria-hidden="true" />
         {steps.map((s, i) => (
           <li key={`${part}-${s.step}`} className="relative flex gap-4 pb-6 last:pb-0">
+            {/* the line runs from this icon to the next one, so it ends at the last icon */}
+            {i < steps.length - 1 && <span className="absolute top-5 bottom-0 left-5 w-px bg-ink/30" aria-hidden="true" />}
             <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 bg-white">
               <StepIcon step={s.step} className="h-7 w-7" />
             </span>

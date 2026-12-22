@@ -283,7 +283,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
           ? <p className="text-sm text-ink-soft">Finding your location…</p>
           : !ok && allowed !== 'checking' && <>
               <Pill tone="line" onClick={() => setAsk(true)} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
-              {location?.status === 'denied' && <p className="mt-3 text-sm">Location access is blocked for this site, so your browser can't ask again. To use it, allow location in your browser's site settings (the icon beside the address bar) and try again. Otherwise the routine skips weather adjustments.</p>}
+              {location?.status === 'denied' && <p className="mt-3 text-sm">Location access is blocked for this site, so your browser can't ask again. To use it, allow location for this site in your browser or phone settings, then try again. Otherwise the routine skips weather adjustments.</p>}
               {location?.status === 'unavailable' && <p className="mt-3 text-sm">Your location could not be found. The routine will skip weather adjustments.</p>}
             </>}
         {weather?.status === 'loading' && <p className="text-sm text-ink-soft">Fetching today's weather…</p>}

@@ -24,8 +24,12 @@ export function QuestionField({ q, answers, onChange, invalid }: {
         <span className="flex gap-4">
           <span className="tabular w-7 shrink-0 pt-px font-mono text-sm text-ink-soft">{q.number}</span>
           <span className="text-[0.95rem] font-medium leading-snug sm:text-base">
-            {q.text}
-            {q.required && <><span aria-hidden="true" className="text-alert"> *</span><span className="sr-only"> (required)</span></>}
+            {q.required ? <>
+              {/* the asterisk stays on the same line as the question's last word, even on a narrow screen */}
+              {q.text.slice(0, q.text.lastIndexOf(' ') + 1)}
+              <span className="whitespace-nowrap">{q.text.slice(q.text.lastIndexOf(' ') + 1)}<span aria-hidden="true" className="text-alert">{'\u00a0'}*</span></span>
+              <span className="sr-only"> (required)</span>
+            </> : q.text}
             {q.multi && <span className="ml-2 text-sm font-normal text-ink-soft">Choose all that apply.</span>}
           </span>
         </span>
