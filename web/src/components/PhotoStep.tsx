@@ -18,7 +18,7 @@ const UPLOAD_RULES = [
 
 function ImageAdd() {
   return (
-    <svg viewBox="0 0 24 24" className="size-12 text-olive" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className="size-9 text-olive" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
       <path d="M17 3v6M14 6h6" />
       <circle cx="9" cy="9.5" r="1.6" />
@@ -110,13 +110,15 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       <div className="flex flex-col md:flex-row md:items-start md:gap-8">
       <div className="min-w-0 flex-1">
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
-      <p className="mt-1 text-ink-soft">Let's take a closer look at your skin.</p>
+      <p className="mt-1 text-sm text-ink-soft">Let's take a closer look at your skin.</p>
 
       <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex gap-1">
         {tab('upload', 'Upload a photo')}
         {tab('camera', 'Take a selfie')}
       </div>
 
+      {/* upload tab: the drop zone and the verdict are as wide as the tips */}
+      <div className={mode === 'upload' ? 'w-fit max-w-full' : ''}>
       <div className="mt-4">
         {mode === 'camera' && phone && !DEMO
           ? <>
@@ -141,12 +143,12 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
-                  chip ? 'py-6' : 'py-8 sm:py-10'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
+                className={`flex w-0 min-w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
+                  chip ? 'py-5' : 'py-6 sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
                   <ImageAdd />
-                  <p className="mt-3 text-[1.15rem] font-semibold sm:text-[1.25rem]">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
-                  <p className="mt-1.5 text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
+                  <p className="mt-2 font-semibold">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
+                  <p className="mt-0.5 text-sm text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
                   <p className="mt-3 rounded-full bg-cream px-3 py-1 text-sm tracking-wide">JPG · PNG · JPEG · WEBP</p>
                   <Pill className="mt-4" onClick={browse}>Browse files</Pill>
                 </>}
@@ -154,15 +156,19 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
             </>}
       </div>
 
-      <div aria-live="polite" className="mt-4">
+      <div aria-live="polite" className={`mt-4 ${mode === 'upload' ? 'w-0 min-w-full' : ''}`}>
         {!scanning && !(liveCamera && !phone) && <Verdict photo={photo} />}
       </div>
 
-      {mode === 'upload' && (   // the selfie camera's outline and hints show the same things live
-        <ul className="mt-2 space-y-3 text-[0.97rem]">
+      {/* the selfie camera's outline and hints show the same things live. Once the photo is accepted the tips are
+          hidden but keep their width, so the boxes above do not change size */}
+      {mode === 'upload' && (
+        <ul aria-hidden={photo.status === 'ok' || undefined}
+          className={`space-y-3 text-[0.97rem] ${photo.status === 'ok' ? 'invisible h-0 overflow-hidden' : 'mt-2'}`}>
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-3"><span className="text-olive"><Check /></span>{r}</li>)}
         </ul>
       )}
+      </div>
       </div>
       {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
@@ -268,7 +274,7 @@ function Verdict({ photo }: { photo: PhotoState }) {
         <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="10" cy="10" r="8" /><path d="M6.5 10.2 9 12.7l4.5-5" />
         </svg>
-        {DEMO ? 'Photo added. In the full app it is checked and analyzed.' : 'Photo accepted: one clear face detected.'}
+        {DEMO ? 'Photo added. In the full app it is checked and analyzed.' : 'Photo accepted'}
       </span>
     </Callout></SpringPop>
   }
