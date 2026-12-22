@@ -525,7 +525,7 @@ export default function (component) {
     const canon = document.createElement("canvas");
     canon.width = CW; canon.height = CH;
     let errors = 0, passes = 0;
-    setState("red", "Looking for your face…");
+    setState("red", "");   // no message until the first check (the pill is hidden while empty)
     let busy = false;
     // trained face-part and hand models: loaded in the background, run every PARTS_EVERY_MS
     const parts = { models: null, loading: !!data.parts_models, codes: null, time: 0, busy: false, last: 0 };
@@ -602,7 +602,7 @@ export default function (component) {
         : "No camera found. Upload a photo instead.");
       return;
     }
-    setState(null, "Loading face guide…");
+    setState(null, "");
     inst.detector = await loadDetector(data.static_base);
     if (!inst.stream) return;  // camera stopped (photo taken or page left) while loading
     if (inst.detector) startLoop();
