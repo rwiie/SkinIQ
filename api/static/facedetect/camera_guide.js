@@ -1,4 +1,4 @@
-// Camera with a head-and-shoulders guide and live face checks, used by the React app
+// Camera with a face outline guide and live face checks, used by the React app
 // (web/src/components/FaceCamera.tsx).
 // The checks mirror skiniq/vision/quality.py; thresholds are passed in as data.settings.
 // Expected DOM: .cam > .stage > (video, img.still, svg.guide, .status) and .controls > (button.shoot, button.retake).
@@ -400,9 +400,9 @@ async function modelProblems(M, frame, f, S) {
 // Short hints for the live guide; other problems use the server check's messages.
 const LIVE_HINTS = {
   too_far: "Move closer — fit your face in the outline",
-  too_close: "Move back — your head and shoulders should fit the outline",
-  off_centre: "Centre your face in the outline",
-  cut_off: "Move back or centre your face — your whole face must be inside the outline",
+  too_close: "Move back — your whole face should fit inside the outline",
+  off_centre: "Center your face in the outline",
+  cut_off: "Move back or center your face — your whole face must be inside the outline",
   tilted: "Keep your head straight",
   turned: "Face the camera straight on",
   hand: "Move your hands away from your face",

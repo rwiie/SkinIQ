@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { checkPhoto, DEMO, getWeather, placeName } from '../api'
 import type { Location, Weather } from '../types'
 import { FaceCamera } from './FaceCamera'
@@ -15,7 +16,7 @@ const RULES_REST = [
 ]
 const RULES = {
   upload: ['Your whole face in the photo, centered and looking straight at the camera', ...RULES_REST],
-  camera: ['Head and shoulders, facing the camera', ...RULES_REST],
+  camera: ['Your face inside the outline, looking straight at the camera', ...RULES_REST],
 }
 
 function Check() {
@@ -26,12 +27,23 @@ function Check() {
   )
 }
 
+// Phones open their own camera app (a file input with `capture`) instead of the live guide in the page
+const PHONE = '(pointer: coarse)'   // touch screens: phones and tablets
+function usePhoneCamera() {
+  return useSyncExternalStore(
+    (cb) => { const m = window.matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => window.matchMedia(PHONE).matches, () => false)
+}
+const SCAN_MIN_MS = 1200   // the "Analyzing your photo…" screen stays up at least this long
+
 const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
 const fileSize = (b: Blob) => (b.size >= 1e6 ? `${(b.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b.size / 1e3))} KB`)
 
 /** First page: upload a face photo or take one with the live camera guide, then the photo check. */
 export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p: PhotoState) => void }) {
   const uploadRef = useRef<HTMLInputElement>(null)
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const phone = usePhoneCamera()
   const [mode, setMode] = useState<'upload' | 'camera'>('upload')
   const preview = useMemo(() => (photo.blob ? URL.createObjectURL(photo.blob) : null), [photo.blob])
   const [ask, setAsk] = useState(false)   // the camera permission is explained before the browser asks
@@ -40,7 +52,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   function pick(m: 'upload' | 'camera') {
     if (m === mode) return
-    if (m === 'camera' && !DEMO) return setAsk(true)
+    if (m === 'camera' && !DEMO && !phone) return setAsk(true)   // the phone's camera app asks for itself
     setPhoto(empty); setMode(m)
   }
   function startCamera() { setAsk(false); setPhoto(empty); setMode('camera') }
@@ -52,12 +64,27 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
     if (!file) return
     setPhoto({ blob: file, status: 'checking', problems: [] })
     try {
-      const r = await checkPhoto(file, source)
+      const [r] = await Promise.all([checkPhoto(file, source), new Promise((ok) => setTimeout(ok, SCAN_MIN_MS))])
       setPhoto({ blob: file, status: r.ok ? 'ok' : 'rejected', problems: r.problems })
     } catch (e) {
       setPhoto({ blob: file, status: 'error', problems: [(e as Error).message] })
     }
   }
+
+  const chip = photo.blob && preview && (
+    <div className="flex items-center gap-3 rounded-xl bg-white/90 py-1.5 pr-2 pl-1.5">
+      <img src={preview} alt="Your selected photo" className="size-10 rounded-lg object-cover" />
+      <div className="min-w-0">
+        <p className="max-w-[12rem] truncate text-sm sm:max-w-[18rem]">{fileName(photo.blob)}</p>
+        <p className="text-xs text-ink-soft">{fileSize(photo.blob)}</p>
+      </div>
+      <button type="button" onClick={() => setPhoto(empty)} aria-label="Remove the photo"
+        className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-cream/75 hover:text-ink">
+        <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
+      </button>
+    </div>
+  )
+  const liveCamera = mode === 'camera' && !phone && !DEMO
 
   const tab = (m: 'upload' | 'camera', label: string) => (
     <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
@@ -77,11 +104,19 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       </div>
 
       <ul className="mt-3 space-y-1 text-[0.92rem] sm:text-[0.97rem]">
-        {RULES[mode].map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
+        {RULES[liveCamera || (mode === 'camera' && DEMO && !phone) ? 'camera' : 'upload'].map((r) => <li key={r} className="flex gap-2"><Check />{r}</li>)}
       </ul>
 
       <div className="mt-4">
-        {mode === 'camera'
+        {mode === 'camera' && phone
+          ? <>
+              <input ref={cameraRef} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1}
+                onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
+              <div className="flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border border-ink/20 bg-card p-3">
+                {chip || <Pill onClick={() => cameraRef.current?.click()}>Open camera</Pill>}
+              </div>
+            </>
+          : mode === 'camera'
           ? DEMO
             ? <p className="text-sm text-ink-soft">The live camera guide works in the full app. This preview can only use an uploaded photo.</p>
             : <>
@@ -95,21 +130,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
                 className={`flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border p-3 transition-colors ${drag ? 'border-ink/50 bg-cream/75' : 'border-ink/20 bg-card'}`}>
-                {photo.blob && preview
-                  ? <>
-                      <div className="flex items-center gap-3 rounded-xl bg-white/90 py-1.5 pr-2 pl-1.5">
-                        <img src={preview} alt="Your selected photo" className="size-10 rounded-lg object-cover" />
-                        <div className="min-w-0">
-                          <p className="max-w-[12rem] truncate text-sm sm:max-w-[18rem]">{fileName(photo.blob)}</p>
-                          <p className="text-xs text-ink-soft">{fileSize(photo.blob)}</p>
-                        </div>
-                        <button type="button" onClick={() => setPhoto(empty)} aria-label="Remove the photo"
-                          className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-cream/75 hover:text-ink">
-                          <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
-                        </button>
-                      </div>
-                    </>
-                  : <>
+                {chip || <>
                       <Pill onClick={browse}>Upload a photo</Pill>
                       <span className="hidden text-sm text-ink-soft sm:inline">or drag one here</span>
                     </>}
@@ -117,7 +138,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
             </>}
       </div>
 
-      <div aria-live="polite" className="mt-4"><Verdict photo={photo} /></div>
+      <div aria-live="polite" className="mt-4">
+        {photo.status === 'checking' && preview && !liveCamera ? <Scanning src={preview} /> : <Verdict photo={photo} />}
+      </div>
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue"
         onAllow={startCamera} onCancel={() => setAsk(false)}>
@@ -197,8 +220,23 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   )
 }
 
+/** The photo, dimmed, with a line sweeping over it while the server checks it. */
+function Scanning({ src }: { src: string }) {
+  const reduce = useReducedMotion()
+  return (
+    <div className="relative aspect-[3/4] w-full max-w-xs overflow-hidden rounded-3xl bg-ink">
+      <img src={src} alt="" className="size-full object-cover" />
+      <div className="absolute inset-0 bg-ink/45" />
+      <motion.div aria-hidden="true" className="absolute inset-x-0 h-0.5 bg-white/90"
+        initial={{ top: '12%' }} animate={reduce ? { top: '12%' } : { top: ['12%', '96%'] }}
+        transition={reduce ? { duration: 0 } : { duration: 1.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }} />
+      <p role="status" className="absolute inset-x-5 top-5 text-[1.6rem] font-medium leading-tight text-white">Analyzing your photo…</p>
+    </div>
+  )
+}
+
 function Verdict({ photo }: { photo: PhotoState }) {
-  if (photo.status === 'checking') return <p className="text-sm">Checking your photo…</p>
+  if (photo.status === 'checking') return <p className="text-sm">Analyzing your photo…</p>
   if (photo.status === 'ok') {
     return <SpringPop><Callout tone="note">
       <span className="flex items-center gap-2">

@@ -63,7 +63,6 @@ export function FaceCamera({ onPhoto, onRetake }: { onPhoto: (photo: Blob) => vo
             </defs>
             <rect className="shade" width="640" height="480" mask="url(#cutout)" />
             <ellipse className="outline" cx="320" cy="205" rx="118" ry="152" />
-            <path className="outline" d="M 150 480 C 160 405, 230 372, 268 360 M 372 360 C 410 372, 480 405, 490 480" />
           </svg>
           <div className="status" role="status" aria-live="polite">Starting camera…</div>
         </div>

@@ -83,10 +83,10 @@ LIGHTING = {
 }
 
 MESSAGES = {
-    "too_far": "Move closer: your head and shoulders should fill the photo, like the outline in the camera.",
-    "too_close": "Move back: show your head and shoulders, not just your face.",
-    "off_centre": "Centre your face in the photo, with your shoulders below it.",
-    "cut_off": "Your whole face must be in the photo. Move back or centre your face.",
+    "too_far": "Move closer: your face looks too small in the photo.",
+    "too_close": "Move back a little: your whole face must fit in the photo, with some room around it.",
+    "off_centre": "Center your face in the photo.",
+    "cut_off": "Your whole face must be in the photo. Move back or center your face.",
     "tilted": "Keep your head straight, not tilted to one side.",
     "turned": "Face the camera straight on, not turned to one side.",
     "sunglasses": "Sunglasses detected. Remove them so your eyes and the skin around them can be seen.",
@@ -328,8 +328,8 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     rgb = np.asarray(image)
     faces = _faces(rgb)
     if len(faces) == 0:
-        return QualityReport(False, ["No face was detected. Use a front-facing photo of your head and shoulders, "
-                                     "with nothing covering your face, in good light."], codes=["no_face"])
+        return QualityReport(False, ["No face was detected. Use a front-facing photo of your face, "
+                                     "with nothing covering it, in good light."], codes=["no_face"])
     if len(faces) > 1:
         # a much smaller second face (e.g. someone in the background) is tolerated
         areas = sorted((f[2] * f[3] for f in faces), reverse=True)
