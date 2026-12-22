@@ -137,7 +137,10 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       <div className="flex flex-col md:flex-row md:items-start md:gap-8">
       <div className="min-w-0 flex-1">
       <h2 id="photo-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">A photo of your face</h2>
-      <p className="mt-1 text-sm text-ink-soft">Let's take a closer look at your skin.</p>
+      <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+        Let's take a closer look at your skin. We'll detect common visible skin concerns to provide a more personalized
+        skincare analysis.
+      </p>
 
       <div role="tablist" aria-label="How to add your photo" className="mt-4 inline-flex gap-1">
         {tab('upload', 'Upload a photo')}
@@ -250,9 +253,9 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   return (
     <section aria-labelledby="loc-h">
       <h2 id="loc-h" className="text-[1.6rem] leading-tight sm:text-[1.9rem]">Today's weather</h2>
-      <p className="mt-3">
-        Share your location to adjust the routine for today's UV index, humidity and temperature. You can skip this;
-        the routine then has no weather adjustments.
+      <p className="mt-1 max-w-2xl text-sm text-ink-soft">
+        Discover how today's weather affects your skin and receive personalized skincare adjustments to keep your skin
+        healthy and balanced.
       </p>
       <div className="mt-6" aria-live="polite">
         {DEMO
