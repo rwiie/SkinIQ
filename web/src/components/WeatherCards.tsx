@@ -39,9 +39,9 @@ export function WeatherCards({ w }: { w: Weather }) {
     { key: 'peak', label: 'Peak\nUV index', value: w.uv_max, unit: '' },
   ]
   // the place card is exactly as wide as the four weather cards below it (w-0 min-w-full: the
-  // place name and the note wrap instead of widening the block)
+  // place name and the note wrap instead of widening the block); on phones the two columns fill the width
   return (
-    <div className="w-fit max-w-full">
+    <div className="w-full sm:w-fit sm:max-w-full">
       <div className="flex w-0 min-w-full items-center gap-3 rounded-2xl border border-ink/15 bg-card px-5 py-4">
         <svg {...ICON} className="size-6 shrink-0"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
         <div className="min-w-0">
@@ -53,7 +53,7 @@ export function WeatherCards({ w }: { w: Weather }) {
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => (
-          <li key={t.key} className="flex size-40 flex-col items-center justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
+          <li key={t.key} className="flex aspect-square flex-col items-center sm:size-40 justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
             {WEATHER_ICONS[t.key]}
             <span className="whitespace-pre-line text-sm leading-snug text-ink-soft">{t.label}</span>
             {t.value == null
