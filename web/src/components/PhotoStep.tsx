@@ -144,8 +144,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
-                  chip ? 'py-5' : 'py-6 sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
+                className={`flex flex-col justify-center rounded-3xl border-2 border-dashed px-5 transition-colors ${
+                  chip ? 'items-start py-5' : 'items-center py-6 text-center sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
                   <ImageAdd />
                   <p className="mt-2 font-semibold">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
