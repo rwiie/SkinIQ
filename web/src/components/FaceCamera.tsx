@@ -75,10 +75,47 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
     </p>
   }
 
+  if (variant === 'fullscreen' && windowed) {
+    // computers: the in-page camera's look (the whole picture is the photo) in a large window over the page
+    return createPortal(<>
+      <div className="camera-backdrop" onClick={onClose} aria-hidden="true" />
+      <div ref={ref} className="face-camera fullscreen windowed" role="dialog" aria-modal="true" aria-label="Take a selfie">
+        <div className="cam">
+          <div className="stage">
+            <video playsInline muted></video>
+            <img className="still" alt="Your captured photo" hidden />
+            <svg className="guide" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <mask id="cutout-window">
+                  <rect width="640" height="480" fill="white" />
+                  <ellipse cx="320" cy="205" rx="118" ry="152" fill="black" />
+                </mask>
+              </defs>
+              <rect className="shade" width="640" height="480" mask="url(#cutout-window)" />
+              <ellipse className="outline" cx="320" cy="205" rx="118" ry="152" />
+            </svg>
+            <div className="status" role="status" aria-live="polite">Starting camera…</div>
+            {scanning && <>
+              <div className="scan-dim" aria-hidden="true" />
+              <ScanBand />
+              <p className="scan-title" role="status">Analyzing your photo…</p>
+            </>}
+          </div>
+          <div className="controls" style={scanning ? { visibility: 'hidden' } : undefined}>
+            <button type="button" className="shoot" disabled aria-label="Take photo"></button>
+            <button type="button" className="retake" hidden>Retake</button>
+          </div>
+        </div>
+        <button type="button" className="close" onClick={onClose} aria-label="Close the camera">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
+        </button>
+      </div>
+    </>, document.body)
+  }
+
   if (variant === 'fullscreen') {
     return createPortal(<>
-      {windowed && <div className="camera-backdrop" onClick={onClose} aria-hidden="true" />}
-      <div ref={ref} className={`face-camera fullscreen${windowed ? ' windowed' : ''}`} role="dialog" aria-modal="true" aria-label="Take a selfie">
+      <div ref={ref} className="face-camera fullscreen" role="dialog" aria-modal="true" aria-label="Take a selfie">
         <div className="cam">
           <div className="stage">
             <video playsInline muted></video>
