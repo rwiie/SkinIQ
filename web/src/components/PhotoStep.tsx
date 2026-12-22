@@ -27,9 +27,9 @@ function ImageAdd() {
   )
 }
 
-function CameraIcon() {
+function CameraIcon({ className = 'size-5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-[1.1rem] -translate-y-[1.5px]" aria-hidden="true" fill="currentColor">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
       <path fillRule="evenodd" d="M9.2 4h5.6a1.5 1.5 0 0 1 1.3.75L17 6.3h2.5A2.5 2.5 0 0 1 22 8.8v9.7a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5V8.8a2.5 2.5 0 0 1 2.5-2.5H7l.9-1.55A1.5 1.5 0 0 1 9.2 4ZM12 17.6a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0-1.9a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4ZM18.6 9.3a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z" />
     </svg>
   )
@@ -151,11 +151,16 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {/* the camera opens in a window over the page: full screen on phones, almost full screen on computers */}
         {mode === 'camera' && !DEMO
           ? <>
-              <div className="flex min-h-[4.5rem] flex-wrap items-center gap-3 rounded-2xl border border-ink/20 bg-card p-3">
-                {chip
-                  ? <>{chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill></>
-                  : <Pill onClick={() => setOpen(true)}><CameraIcon />Open camera</Pill>}
-              </div>
+              {/* the same dashed box as the upload tab: the whole box opens the camera */}
+              {chip
+                ? <div className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 px-5 py-5">
+                    {chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill>
+                  </div>
+                : <button type="button" onClick={() => setOpen(true)}
+                    className="flex min-h-[15.25rem] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 px-5 text-olive transition-colors hover:border-ink/45 hover:bg-cream/75">
+                    <CameraIcon className="size-14" />
+                    <span className="text-[1.05rem] font-medium">Open camera</span>
+                  </button>}
               {open && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
                 onPhoto={(b) => choose(b, 'camera')} onRetake={() => setPhoto(empty)} onClose={() => setOpen(false)} />}
             </>
