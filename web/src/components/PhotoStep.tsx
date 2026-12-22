@@ -12,7 +12,7 @@ export interface PhotoState { blob: Blob | null; status: 'empty' | 'checking' | 
 
 const UPLOAD_RULES = [
   'Whole face visible and centered, looking straight at the camera.',
-  'No glasses, masks and anything covering your face.',
+  'No glasses, masks or anything covering your face.',
   'Even lighting and avoid makeup or filters.',
 ]
 
