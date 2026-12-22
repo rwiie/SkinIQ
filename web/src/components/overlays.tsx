@@ -73,47 +73,6 @@ export function ConfirmDialog({ open, title, hideTitle = false, children, confir
   )
 }
 
-/** The button itself grows into the dialog (shared layout), and shrinks back when it closes. */
-export function MorphDialog({ label, title, children, confirmLabel, cancelLabel, onConfirm }: Omit<ConfirmProps, 'open' | 'onCancel'> & { label: string }) {
-  const [open, setOpen] = useState(false)
-  const layoutId = useId()
-  const titleId = useId()
-  const ref = useModal(open, () => setOpen(false))
-  return (
-    <>
-      <span className="inline-flex min-h-11">
-        {!open && (
-          <motion.button layoutId={layoutId} type="button" onClick={() => setOpen(true)} transition={enter(0.45)}
-            style={{ borderRadius: 999 }}
-            className="inline-flex min-h-11 items-center border border-deep/70 px-6 text-[0.95rem] font-medium hover:bg-deep hover:text-white">
-            <motion.span layout="position">{label}</motion.span>
-          </motion.button>
-        )}
-        {open && <span className="invisible inline-flex min-h-11 items-center border px-6 text-[0.95rem]" aria-hidden="true">{label}</span>}
-      </span>
-      <AnimatePresence>
-        {open && <>
-          <Backdrop onClick={() => setOpen(false)} />
-          <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div ref={ref} layoutId={layoutId} role="dialog" aria-modal="true" aria-labelledby={titleId}
-              transition={enter(0.45)} style={{ borderRadius: 26 }}
-              className="pointer-events-auto w-full max-w-md overflow-hidden border border-ink/10 bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={enter(0.3, 0.15)}>
-                <h2 id={titleId} className="text-[1.7rem] leading-tight">{title}</h2>
-                <div className="mt-3 text-ink-soft">{children}</div>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Pill onClick={() => { setOpen(false); onConfirm() }}>{confirmLabel}</Pill>
-                  <Pill tone="line" onClick={() => setOpen(false)}>{cancelLabel}</Pill>
-                </div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        </>}
-      </AnimatePresence>
-    </>
-  )
-}
-
 /** Thumb-friendly actions on phones: slides up from the bottom; drag down or tap outside to close. */
 export function BottomSheet({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const ref = useModal(open, onClose)

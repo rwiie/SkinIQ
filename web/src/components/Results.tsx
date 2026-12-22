@@ -1,13 +1,23 @@
 import { DayPartIcon } from './DayPartIcon'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { downloadReport } from '../api'
 import type { Result } from '../types'
 import { FlipReveal } from './FlipReveal'
-import { MorphDialog } from './overlays'
+import { PermissionPrompt } from './overlays'
 import { useBanner } from './banner'
 import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 import { ResultWeather } from './WeatherCards'
+
+const pointIcon = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+)
+const RESTART_POINTS = [
+  { icon: pointIcon(<><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.2a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7" /><path d="M10.5 11v5M13.5 11v5" /></>),
+    text: 'Your current results will be cleared.' },
+  { icon: pointIcon(<><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M5 19.5h14" /></>),
+    text: 'Download the PDF report first if you want to keep them.' },
+]
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -20,6 +30,7 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
   const env = result.usce?.environment ?? null
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
   const [pdf, setPdf] = useState<'idle' | 'busy'>('idle')
+  const [confirmRestart, setConfirmRestart] = useState(false)
   const banner = useBanner()
   const steps = result.routine[part]
 
@@ -141,12 +152,13 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
 
       <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
         <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
-        <MorphDialog label="Start a new analysis" title="Start a new analysis?" confirmLabel="Start again"
-          cancelLabel="Keep my results" onConfirm={onRestart}>
-          Your current results will be cleared. Download the PDF report first if you want to keep them.
-        </MorphDialog>
+        <Pill tone="line" onClick={() => setConfirmRestart(true)}>Start a new analysis</Pill>
       </div>
       <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>
+
+      <PermissionPrompt open={confirmRestart} title="Start a new analysis?" points={RESTART_POINTS}
+        allowLabel="Start again" cancelLabel="Keep my results"
+        onAllow={() => { setConfirmRestart(false); onRestart() }} onCancel={() => setConfirmRestart(false)} />
     </main>
   )
 }
