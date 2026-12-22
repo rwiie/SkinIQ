@@ -105,7 +105,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   )
 
   return (
-    <section aria-labelledby="photo-h">
+    <section aria-labelledby="photo-h" className="@container">
       {/* while an uploaded photo is checked, the scan view sits on the right, level with the heading (below on phones) */}
       <div className="flex flex-col md:flex-row md:items-start md:gap-8">
       <div className="min-w-0 flex-1">
@@ -117,8 +117,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {tab('camera', 'Take a selfie')}
       </div>
 
-      {/* upload tab: the drop zone and the verdict are as wide as the tips */}
-      <div className={mode === 'upload' ? 'w-fit max-w-full' : ''}>
+      {/* upload tab, from md up: the drop zone and the verdict end where step 03 of the progress bar above ends
+          (back arrow 2.25rem + gap 1rem, then 3 of 5 columns with 0.75rem gaps = 60% + 1rem of the page width) */}
+      <div className={mode === 'upload' ? 'max-w-full md:w-[calc(60cqw+1rem)]' : ''}>
       <div className="mt-4">
         {mode === 'camera' && phone && !DEMO
           ? <>
@@ -143,7 +144,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               <div
                 onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                 onDrop={(e) => { e.preventDefault(); setDrag(false); choose(e.dataTransfer.files?.[0], 'upload') }}
-                className={`flex w-0 min-w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
+                className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-5 text-center transition-colors ${
                   chip ? 'py-5' : 'py-6 sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
                   <ImageAdd />
@@ -156,15 +157,13 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
             </>}
       </div>
 
-      <div aria-live="polite" className={`mt-4 ${mode === 'upload' ? 'w-0 min-w-full' : ''}`}>
+      <div aria-live="polite" className="mt-4">
         {!scanning && !(liveCamera && !phone) && <Verdict photo={photo} />}
       </div>
 
-      {/* the selfie camera's outline and hints show the same things live. Once the photo is accepted the tips are
-          hidden but keep their width, so the boxes above do not change size */}
-      {mode === 'upload' && (
-        <ul aria-hidden={photo.status === 'ok' || undefined}
-          className={`space-y-3 text-[0.97rem] ${photo.status === 'ok' ? 'invisible h-0 overflow-hidden' : 'mt-2'}`}>
+      {/* the selfie camera's outline and hints show the same things live; hidden once the photo is accepted */}
+      {mode === 'upload' && photo.status !== 'ok' && (
+        <ul className="mt-2 space-y-3 text-[0.97rem]">
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-3"><span className="text-olive"><Check /></span>{r}</li>)}
         </ul>
       )}
