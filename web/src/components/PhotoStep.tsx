@@ -53,6 +53,14 @@ const CAMERA_POINTS = [
   { icon: icon(<><path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z" /><path d="m9 12 2.2 2.2L15.2 10" /></>),
     text: 'Your photo will not be stored.' },
 ]
+const LOCATION_POINTS = [
+  { icon: icon(<><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></>),
+    text: 'Your browser will ask for permission to access your location.' },
+  { icon: icon(<><path d="M8 18.5h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8 18.5z" /><path d="M16 3.5v1.5M20.5 6l-1 1M22 10.5h-1.5" /></>),
+    text: "Today's temperature, humidity and UV index will be looked up." },
+  { icon: icon(<><path d="M11 4.5 12.6 9 17 10.5l-4.4 1.6L11 16.5l-1.6-4.4L5 10.5 9.4 9z" /><path d="M18 3v3M16.5 4.5h3" /></>),
+    text: 'The weather is used to adjust your skincare routine.' },
+]
 const SCAN_MIN_MS = 1200   // the "Analyzing your photo…" screen stays up at least this long
 
 const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
@@ -246,10 +254,8 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
         {weather?.status === 'ok' && <WeatherCards w={weather.data} />}
       </div>
 
-      <PermissionPrompt open={ask} title="Share your location?" allowLabel="Continue"
-        onAllow={() => { setAsk(false); locate() }} onCancel={() => setAsk(false)}>
-        Your browser will ask for permission to access your location.
-      </PermissionPrompt>
+      <PermissionPrompt open={ask} title="Share your location?" allowLabel="Enable location" points={LOCATION_POINTS}
+        onAllow={() => { setAsk(false); locate() }} onCancel={() => setAsk(false)} />
     </section>
   )
 }
