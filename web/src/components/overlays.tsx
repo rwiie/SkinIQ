@@ -29,7 +29,7 @@ function useModal(open: boolean, onClose: () => void) {
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
-      before?.focus?.()
+      before?.focus?.({ preventScroll: true })
     }
   }, [open])
   return ref
@@ -66,6 +66,37 @@ export function ConfirmDialog({ open, title, hideTitle = false, children, confir
               <Pill onClick={onConfirm}>{confirmLabel}</Pill>
               <Pill tone="line" onClick={onCancel}>{cancelLabel}</Pill>
             </div>
+          </motion.div>
+        </div>
+      </>}
+    </AnimatePresence>
+  )
+}
+
+/** A longer read with its own close button: a tall sheet from the bottom on phones, a centered card on larger
+    screens. The body scrolls; the title and the close button stay put. */
+export function Panel({ open, title, subtitle, onClose, children }: { open: boolean; title: string; subtitle?: ReactNode; onClose: () => void; children: ReactNode }) {
+  const ref = useModal(open, onClose)
+  const id = useId()
+  return (
+    <AnimatePresence>
+      {open && <>
+        <Backdrop blur onClick={onClose} />
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+          <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
+            className="pointer-events-auto flex max-h-[88svh] w-full flex-col rounded-t-[28px] bg-card shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)] sm:max-h-[85svh] sm:max-w-2xl sm:rounded-[28px]"
+            initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={enter(0.42)}>
+            <div className="flex items-start gap-4 border-b border-ink/10 px-6 pt-6 pb-4 sm:px-8 sm:pt-7">
+              <div className="min-w-0 flex-1">
+                <h2 id={id} className="text-[1.6rem] leading-tight sm:text-[1.9rem]">{title}</h2>
+                {subtitle && <p className="mt-1 text-sm text-ink-soft">{subtitle}</p>}
+              </div>
+              <button type="button" onClick={onClose} aria-label="Close"
+                className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink">
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <div className="overflow-y-auto overscroll-contain px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8">{children}</div>
           </motion.div>
         </div>
       </>}

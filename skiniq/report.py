@@ -1,222 +1,462 @@
 """PDF version of the results (download from the results page).
 
-`build_pdf(result, photo)` turns the dict returned by `skiniq.pipeline.analyse` into a
-PDF with the same sections as the results page. Uses ReportLab's built-in fonts, so
-text is reduced to characters those fonts can show (e.g. 'α' -> 'alpha').
+`build_pdf(result, photo, answers=...)` turns the dict returned by `skiniq.pipeline.analyse`
+into a PDF that follows the results page: the person's responses first (one page), then
+the skin type, concerns, today's weather, age guidance, advice and the morning and
+evening routine, with the same wording. It uses the web app's look: Bodoni Moda
+headings, Hanken Grotesk text, IBM Plex Mono labels (SIL Open Font License, in
+`skiniq/assets/fonts`), the line icons from the web app (`skiniq/assets/icons`) and the
+spring-garden palette from `web/src/index.css`. Without the font files ReportLab's
+built-in Times, Helvetica and Courier are used instead.
 """
 
 from __future__ import annotations
 
 import io
+import re
 from datetime import datetime
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    BaseDocTemplate,
+    Frame,
+    PageTemplate,
     Image,
     KeepTogether,
-    ListFlowable,
-    ListItem,
+    PageBreak,
     Paragraph,
-    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
 )
 
-ACCENT = colors.HexColor("#6B6D43")
-MUTED = colors.HexColor("#55573F")
-BORDER = colors.HexColor("#E3D5C2")
+from skiniq.environment import coordinates_label
+from skiniq.questionnaire import QUESTIONS, SECTIONS
+
+# Palette: the web app's design tokens (web/src/index.css @theme)
+INK = colors.HexColor("#2F3122")
+INK_SOFT = colors.HexColor("#55573F")
+OLIVE = colors.HexColor("#6B6D43")
+LINE = colors.HexColor("#E3D5C2")
+CARD = colors.HexColor("#FDF9F3")
+PAPER = colors.HexColor("#F8EFE4")
+PINE = colors.HexColor("#36574C")
+WARN = colors.HexColor("#9A4530")
+
+
+def _tint(hex_color: str, amount: float) -> colors.Color:
+    """The token mixed with white (amount 0..1 of the color), so large areas print lightly."""
+    c = colors.HexColor(hex_color)
+    return colors.Color(*(1 - amount + amount * v for v in (c.red, c.green, c.blue)))
+
+
+BLUSH = colors.HexColor("#E1B8A2")          # "Detected" badge
+DRIED_SAGE = colors.HexColor("#D6CE93")     # "Possible" badge
+CLAY_BG = colors.HexColor("#F5DCD2")        # cautions, sensitive-skin note, products to keep apart
+NOTE_BG = _tint("#F2DEC7", 0.6)             # notes
+PHOTO_TINTS = [_tint("#E1B8A2", 0.55), _tint("#F2DEC7", 0.8), _tint("#99B4AA", 0.55)]  # product photo tiles, in turn
+
 _REPLACE = {"α": "alpha", "β": "beta", "γ": "gamma", "Ⅲ": "III", "Ⅱ": "II", "Ⅰ": "I", "≥": ">=", "≤": "<=",
-            "→": "->", "’": "'", "‘": "'", "“": '"', "”": '"'}
+            "→": "->"}
+
+ASSETS = Path(__file__).parent / "assets"
+FONT_DIR = ASSETS / "fonts"
+ICON_DIR = ASSETS / "icons"
+_FONTS = {"display": ("SkinIQ-Display", "BodoniModa-Medium.ttf", "Times-Roman"),
+          "sans": ("SkinIQ-Sans", "HankenGrotesk-Regular.ttf", "Helvetica"),
+          "bold": ("SkinIQ-SansBold", "HankenGrotesk-SemiBold.ttf", "Helvetica-Bold"),
+          "mono": ("SkinIQ-Mono", "IBMPlexMono-Regular.ttf", "Courier")}
+
+
+def _fonts() -> dict[str, str]:
+    """Register the web app's fonts once; fall back to the built-in ones if a file is missing."""
+    names = {}
+    for role, (name, file, fallback) in _FONTS.items():
+        if name not in pdfmetrics.getRegisteredFontNames():
+            try:
+                pdfmetrics.registerFont(TTFont(name, str(FONT_DIR / file)))
+            except Exception:  # missing or unreadable font file
+                names[role] = fallback
+                continue
+        names[role] = name
+    if names["sans"] != "Helvetica" and names["bold"] != "Helvetica-Bold":
+        pdfmetrics.registerFontFamily(names["sans"], normal=names["sans"], bold=names["bold"],
+                                      italic=names["sans"], boldItalic=names["bold"])
+    return names
 
 
 def _clean(text) -> str:
-    """Escape for ReportLab paragraphs and keep only characters the built-in fonts can show."""
-    s = "".join(_REPLACE.get(ch, ch) for ch in str(text))
-    s = s.encode("cp1252", errors="replace").decode("cp1252")
-    return escape(s)
+    """Escape for ReportLab paragraphs and keep only characters the fonts can show."""
+    text = str(text)
+    for k, v in _REPLACE.items():
+        text = text.replace(k, v)
+    return escape("".join(ch for ch in text if ord(ch) < 0x0250 or ch in "–—‘’“”…•°·™€"))
 
 
-def _styles() -> dict[str, ParagraphStyle]:
-    base = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=base["BodyText"], fontName="Helvetica", fontSize=9.5, leading=13)
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def _styles(f: dict[str, str]) -> dict[str, ParagraphStyle]:
+    body = ParagraphStyle("body", fontName=f["sans"], fontSize=9.5, leading=14, textColor=INK)
     return {
-        "title": ParagraphStyle("title", parent=base["Title"], fontName="Helvetica-Bold", fontSize=20,
-                                textColor=ACCENT, alignment=0, spaceAfter=2),
-        "h2": ParagraphStyle("h2", parent=base["Heading2"], fontName="Helvetica-Bold", fontSize=13.5,
-                             textColor=ACCENT, spaceBefore=10, spaceAfter=4),
-        "h3": ParagraphStyle("h3", parent=base["Heading3"], fontName="Helvetica-Bold", fontSize=10.5,
-                             spaceBefore=6, spaceAfter=2),
         "body": body,
-        "small": ParagraphStyle("small", parent=body, fontSize=8.5, leading=11, textColor=MUTED),
-        "cell": ParagraphStyle("cell", parent=body, fontSize=9, leading=12),
-        "big": ParagraphStyle("big", parent=body, fontName="Helvetica-Bold", fontSize=15, leading=18),
+        "soft": ParagraphStyle("soft", parent=body, textColor=INK_SOFT),
+        "small": ParagraphStyle("small", parent=body, fontSize=8.5, leading=12, textColor=INK_SOFT),
+        "tiny": ParagraphStyle("tiny", parent=body, fontSize=7.5, leading=10, textColor=INK_SOFT),
+        "title": ParagraphStyle("title", fontName=f["display"], fontSize=27, leading=32, textColor=INK),
+        "h2": ParagraphStyle("h2", fontName=f["display"], fontSize=20, leading=24, textColor=INK,
+                             spaceBefore=16, spaceAfter=7),
+        "h3": ParagraphStyle("h3", fontName=f["display"], fontSize=15, leading=19, textColor=INK),
+        "label": ParagraphStyle("label", fontName=f["mono"], fontSize=7.5, leading=10, textColor=INK_SOFT),
+        "type": ParagraphStyle("type", fontName=f["display"], fontSize=30, leading=33, textColor=INK),
+        "strong": ParagraphStyle("strong", parent=body, fontName=f["bold"]),
+        "value": ParagraphStyle("value", fontName=f["bold"], fontSize=18, leading=21, textColor=INK, alignment=1),
+        "tile": ParagraphStyle("tile", parent=body, fontSize=8.5, leading=11, textColor=INK_SOFT, alignment=1),
+        "answer": ParagraphStyle("answer", parent=body, fontName=f["bold"], fontSize=8.5, leading=11.5, textColor=PINE),
+        "question": ParagraphStyle("question", parent=body, fontSize=8.5, leading=11.5, textColor=INK_SOFT),
     }
 
 
-def _bullets(items, style) -> ListFlowable:
-    return ListFlowable([ListItem(Paragraph(_clean(t), style), leftIndent=10) for t in items],
-                        bulletType="bullet", start="•", leftIndent=10, bulletFontSize=8)
+def _plain(t: Table) -> Table:
+    """No padding and top-aligned cells (a layout grid, not a visible table)."""
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    return t
 
 
-def _boxed(rows, widths, header=False) -> Table:
-    t = Table(rows, colWidths=widths, hAlign="LEFT")
-    style = [("BOX", (0, 0), (-1, -1), 0.6, BORDER), ("INNERGRID", (0, 0), (-1, -1), 0.4, BORDER),
-             ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 4),
-             ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
-    if header:
-        style += [("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F2DEC7")),
-                  ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold")]
+def _box(content, width: float, bg, pad: float = 5 * mm, radius: float = 4 * mm, border=None) -> Table:
+    """A rounded, tinted card around flowables."""
+    t = Table([[content]], colWidths=[width], hAlign="LEFT")
+    style = [("BACKGROUND", (0, 0), (-1, -1), bg), ("ROUNDEDCORNERS", [radius] * 4),
+             ("LEFTPADDING", (0, 0), (-1, -1), pad), ("RIGHTPADDING", (0, 0), (-1, -1), pad),
+             ("TOPPADDING", (0, 0), (-1, -1), pad * 0.75), ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
+             ("VALIGN", (0, 0), (-1, -1), "TOP")]
+    if border is not None:
+        style.append(("BOX", (0, 0), (-1, -1), 0.6, border))
     t.setStyle(TableStyle(style))
     return t
 
 
-PRODUCT_PHOTO_MM = 20
+def _badge(text: str, bg, fg, st: dict, width: float) -> Table:
+    t = Table([[Paragraph(_clean(text), ParagraphStyle("b", parent=st["tiny"], textColor=fg, alignment=1))]],
+              colWidths=[width], hAlign="LEFT")
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), bg), ("ROUNDEDCORNERS", [2.6 * mm] * 4),
+                           ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+    return t
 
 
-def _product_photo(data: bytes | None, st: dict):
-    """A product photo scaled into a square cell, or a short 'no photo' note."""
-    if data:
+def _image(data: bytes | Path, max_w: float, max_h: float):
+    img = Image(io.BytesIO(data) if isinstance(data, bytes) else str(data), mask="auto")
+    scale = min(max_w / img.imageWidth, max_h / img.imageHeight)
+    img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
+    return img
+
+
+def _icon(name: str, size: float):
+    """A line icon from the web app, or nothing if the file is missing."""
+    path = ICON_DIR / f"{name}.png"
+    return _image(path, size, size) if path.is_file() else ""
+
+
+def _bullets(items: list[str], st: dict, width: float, style: str = "small") -> Table:
+    rows = [[Paragraph("•", st[style]), Paragraph(_clean(t), st[style])] for t in items]
+    t = Table(rows, colWidths=[3 * mm, width - 3 * mm], hAlign="LEFT")
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]))
+    return t
+
+
+def _rows(rows: list[list], widths: list[float], line_above_first: bool = True, pad: float = 6) -> Table:
+    """Rows divided by thin lines, as the lists on the results page."""
+    t = Table(rows, colWidths=widths, hAlign="LEFT")
+    style = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+             ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("TOPPADDING", (0, 0), (-1, -1), pad),
+             ("BOTTOMPADDING", (0, 0), (-1, -1), pad + 1), ("LINEBELOW", (0, 0), (-1, -1), 0.6, LINE)]
+    if line_above_first:
+        style.append(("LINEABOVE", (0, 0), (-1, 0), 0.6, LINE))
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def _coords(sa: dict) -> str:
+    loc = sa.get("location") or {}
+    if loc.get("latitude") is None or loc.get("longitude") is None:
+        return ""
+    return coordinates_label(loc["latitude"], loc["longitude"])
+
+
+# ---- Your Responses ------------------------------------------------------------------------------
+
+def _answer_text(q, answers: dict) -> str:
+    raw = answers.get(q.id)
+    keys = raw if isinstance(raw, list) else [raw] if raw else []
+    other = str(answers.get(q.other_id) or "").strip() if q.other_id else ""
+    return ", ".join(f"{q.options.get(k, k)}: {other}" if k == "other" and other else q.options.get(k, k) for k in keys)
+
+
+def _responses(answers: dict, st: dict, width: float) -> list:
+    """The questionnaire answers, section by section (the "Your Responses" page)."""
+    out: list = []
+    for section in SECTIONS:
+        qs = [q for q in QUESTIONS if q.section == section and (q.number or answers.get(q.id))]
+        if not qs:
+            continue
+        out += [Spacer(1, 16), Paragraph(_clean(section.upper()), ParagraphStyle("sec", parent=st["label"], textColor=OLIVE)),
+                Spacer(1, 2)]
+        rows = [[Paragraph(q.number, st["question"]), Paragraph(_clean(q.text), st["question"]),
+                 Paragraph(_clean(_answer_text(q, answers) or "-"), st["answer"])] for q in qs]
+        out.append(_rows(rows, [8 * mm, width * 0.56, width * 0.44 - 8 * mm], pad=3.2))
+    return out
+
+
+# ---- results ---------------------------------------------------------------------------------------
+
+def _skin_type(sa: dict, st: dict, width: float) -> list:
+    text = sa["skin_type_text"]
+    split = text.find(". ")
+    from_answers, meaning = (text, "") if split < 0 else (text[:split + 1], text[split + 2:])
+    name = _cap(sa["skin_type"])
+    room = width * 0.42 - 14 - 12 * mm   # inside the card
+    size = min(30, room / max(pdfmetrics.stringWidth(name, st["type"].fontName, 30) / 30, 1))  # one line, as on the page
+    left: list = [Paragraph("Your skin type", st["body"]), Spacer(1, 3),
+                  Paragraph(_clean(name), ParagraphStyle("t", parent=st["type"], fontSize=size, leading=size * 1.1))]
+    if sa.get("sensitive"):
+        left += [Spacer(1, 8), _badge("Sensitive skin: gentle products first", CLAY_BG, WARN, st, 52 * mm)]
+    right: list = [Paragraph(_clean(from_answers), st["body"])]
+    if sa.get("skin_type_reasons"):
+        right += [Spacer(1, 5)] + [Paragraph(_clean(r), st["small"]) for r in sa["skin_type_reasons"]]
+    if meaning:
+        right += [Spacer(1, 6), Paragraph(_clean(meaning), st["body"])]
+    card = _box(left, width * 0.42 - 14, BLUSH, pad=6 * mm, radius=6 * mm)   # the blush card from the results page
+    t = Table([[card, right]], colWidths=[width * 0.42, width * 0.58], hAlign="LEFT")
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (0, -1), 10), ("RIGHTPADDING", (1, 0), (1, -1), 0),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                           ("LINEBELOW", (0, 0), (-1, -1), 0.8, INK)]))
+    return [t]
+
+
+def _concerns(sa: dict, st: dict, width: float) -> list:
+    out: list = [Paragraph("Skin concerns", st["h2"])]
+    if not sa["concerns"]:
+        return out + [Paragraph(_clean(sa["no_concerns_text"] or ""), st["body"])]
+    rows = []
+    for c in sa["concerns"]:
+        detected = c.get("status") == "detected"
+        rows.append([_badge("Detected" if detected else "Possible", BLUSH if detected else DRIED_SAGE, INK, st, 20 * mm),
+                     Paragraph(_clean(_cap(c.get("label") or c["concern"])), st["strong"]),
+                     Paragraph(_clean(c.get("basis") or c["text"]), st["soft"])])
+    return out + [_rows(rows, [24 * mm, 34 * mm, width - 58 * mm], line_above_first=False)]
+
+
+def _weather(env: dict | None, sa: dict, st: dict, width: float) -> list:
+    out: list = [Paragraph("Today's weather", st["h2"])]
+    if not env:
+        return [KeepTogether(out + [Paragraph(_clean(sa["environment_text"]), st["body"])])]
+    coords = _coords(sa)
+    date = (sa.get("location") or {}).get("date_label") or ""
+    sub = " · ".join(x for x in (coords if coords != env["location"] else "", date) if x)
+    place = _plain(Table([[_icon("location", 6 * mm), [Paragraph(_clean(env["location"]), st["strong"]),
+                                                       *([Paragraph(_clean(sub), st["small"])] if sub else [])]]],
+                         colWidths=[9 * mm, width - 8 * mm - 9 * mm]))
+    out.append(_box(place, width, CARD, pad=4 * mm, border=_tint("#2F3122", 0.15)))
+
+    def fmt(v):
+        return None if v is None else f"{v:.1f}" if not float(v).is_integer() else f"{v:g}"
+    readings = [("temperature", "Average<br/>temperature", fmt(env["temperature_c"]), "°C"),
+                ("humidity", "Average<br/>humidity", fmt(env["humidity_pct"]), "%"),
+                ("uv", "Average<br/>UV index", fmt(env.get("uv_index")), ""),
+                ("peak", "Peak<br/>UV index", fmt(env.get("uv_max")), "")]
+    gap = 3 * mm
+    w = (width - 3 * gap) / 4
+    tiles = []
+    for icon, label, value, unit in readings:
+        shown = (Paragraph(f"{_clean(value)}<font size='11'>{_clean(unit)}</font>", st["value"]) if value is not None
+                 else Paragraph("Not available", ParagraphStyle("na", parent=st["strong"], alignment=1, fontSize=9)))
+        icon_row = Table([[_icon(icon, 8.5 * mm)]], colWidths=[w - 8 * mm])
+        icon_row.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                      ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
+        tiles.append(_box([icon_row, Spacer(1, 2), Paragraph(label, st["tile"]), Spacer(1, 4), shown],
+                          w, CARD, pad=4 * mm, radius=5 * mm, border=_tint("#2F3122", 0.1)))
+    grid = Table([[tiles[0], "", tiles[1], "", tiles[2], "", tiles[3]]], colWidths=[w, gap, w, gap, w, gap, w],
+                 hAlign="LEFT")
+    span = ("Averages over the next 24 hours; the peak UV index is the highest in that time."
+            if env.get("period") == "next_24h" else "Averages over today; the peak UV index is the day's highest.")
+    note = span + (f" Source: {env['source']}." if env.get("source") else "")
+    return [KeepTogether(out + [Spacer(1, 3 * mm), _plain(grid), Spacer(1, 4), Paragraph(_clean(note), st["small"])])]
+
+
+def _step(i: int, step: dict, st: dict, width: float, photo: bytes | None, source_name: str) -> Table:
+    """One routine step as a row: the product (as on the results page card), then 'Key ingredients for you',
+    'Why it suits you' and 'Alternatives' in their own columns."""
+    p = step["product"]
+    first = 44 * mm
+    rest = width - first
+    list_ws = [rest * 0.37, rest * 0.35, rest * 0.28]   # key ingredients are the longest
+    content = Paragraph("No photo", ParagraphStyle("np", parent=st["tiny"], alignment=1))
+    if photo:
         try:
-            img = Image(io.BytesIO(data), mask="auto")  # keeps the transparent background
-            scale = PRODUCT_PHOTO_MM * mm / max(img.imageWidth, img.imageHeight)
-            img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
-            return img
+            content = _image(photo, first - 8 - 10 * mm, 20 * mm)
         except Exception:  # not a readable image
             pass
-    return Paragraph("No photo", st["small"])
+    picture = Table([[content]], colWidths=[first - 8], rowHeights=[26 * mm], hAlign="LEFT")  # the tile from the results page
+    picture.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), PHOTO_TINTS[(i - 1) % 3]),
+                                 ("ROUNDEDCORNERS", [3.5 * mm] * 4), ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
+    label = f"<font color='{OLIVE.hexval().replace('0x', '#')}'>{i:02d}</font>&nbsp;&nbsp;{_clean(step['label'].upper())}"
+    product: list = [Paragraph(label, st["label"]), Spacer(1, 5), picture, Spacer(1, 5),
+                     Paragraph(_clean(p["brand"]), st["strong"]), Paragraph(_clean(p["name"]), st["small"])]
+    if p.get("image_source"):
+        product += [Spacer(1, 3), Paragraph(f"<link href='{escape(p['image_source'])}'><u>Full ingredients on "
+                                            f"{_clean(source_name)}</u></link>", st["tiny"])]
+    frequency = step.get("frequency") or ""
+    if frequency and not re.match(r"^(daily|every)", frequency, re.I):  # as the results page: only unusual timings
+        product += [Spacer(1, 3), Paragraph(f"<b>How often:</b> {_clean(frequency)}", st["tiny"])]
+    for note in step.get("notes", []):
+        product += [Spacer(1, 2), Paragraph(_clean(note), st["tiny"])]
+    if p.get("cautions"):
+        product += [Spacer(1, 3), _box(Paragraph(_clean("Caution: " + " ".join(p["cautions"])),
+                                                 ParagraphStyle("c", parent=st["tiny"], textColor=WARN)),
+                                       first - 8, CLAY_BG, pad=2 * mm, radius=2 * mm)]
+    lists = []
+    for (title, items), lw in zip((("Key ingredients for you", p.get("key_ingredients") or []),
+                                   ("Why it suits you", p.get("why") or []),
+                                   ("Alternatives", [a["product"] for a in step.get("alternatives") or []])), list_ws):
+        lists.append([Paragraph(f"<b>{title}</b>", st["tiny"]), Spacer(1, 2), _bullets(items, st, lw - 8, "tiny")]
+                     if items else "")
+    row = Table([[product, *lists]], colWidths=[first, *list_ws], hAlign="LEFT")
+    row.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                             ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 8),
+                             ("BOTTOMPADDING", (0, 0), (-1, -1), 9), ("LINEBELOW", (0, 0), (-1, -1), 0.6, LINE)]))
+    return row
 
 
-def _routine_part(title: str, steps: list[dict], st: dict, width: float,
-                  lead: list | None = None, photos: dict[str, bytes] | None = None) -> list:
+def _routine_part(part: str, steps: list[dict], st: dict, width: float, photos: dict[str, bytes],
+                  source_name: str) -> list:
+    """'Morning AM' (sun) or 'Evening PM' (moon), then a row per step; the heading stays with the first step."""
     if not steps:
-        return list(lead or [])
-    out = [*(lead or []), Paragraph(_clean(title), st["h3"])]
-    photos = photos or {}
-    rows = [[Paragraph("<b>Step</b>", st["cell"]), Paragraph("<b>Photo</b>", st["cell"]),
-             Paragraph("<b>Product and why</b>", st["cell"])]]
-    for step in steps:
-        p = step["product"]
-        parts = [f"<b>{_clean(p['product'])}</b>", _clean(p["summary"])]
-        if p.get("key_ingredients"):
-            parts.append("<i>Key ingredients:</i> " + _clean("; ".join(p["key_ingredients"])))
-        for caution in p.get("cautions", []):
-            parts.append(f"<font color='#9A4530'>Caution: {_clean(caution)}</font>")
-        if step.get("frequency"):
-            parts.append(_clean(f"How often: {step['frequency']}"))
-        for note in step.get("notes", []):
-            parts.append(f"<i>{_clean(note)}</i>")
-        if p.get("image_source"):
-            parts.append(f"<font color='#55573F' size='7.5'>Photo: INKEEDecoder</font>")
-        rows.append([Paragraph(_clean(step["label"]), st["cell"]), _product_photo(photos.get(p["product"]), st),
-                     Paragraph("<br/>".join(parts), st["cell"])])
-    photo_col = (PRODUCT_PHOTO_MM + 4) * mm
-    table = _boxed(rows, [28 * mm, photo_col, width - 28 * mm - photo_col], header=True)
-    table.repeatRows = 1
-    out.append(table)
-    return [KeepTogether(out)]  # heading and table start on the same page
+        return []
+    title = "Morning AM" if part == "morning" else "Evening PM"
+    head = Table([[_icon(part, 6 * mm), Paragraph(title, st["h3"]),
+                   Paragraph(f"{len(steps)} steps", ParagraphStyle("n", parent=st["small"], alignment=2))]],
+                 colWidths=[8 * mm, width * 0.6, width * 0.4 - 8 * mm], hAlign="LEFT")
+    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                              ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 12),
+                              ("BOTTOMPADDING", (0, 0), (-1, -1), 6), ("LINEBELOW", (0, 0), (-1, -1), 0.6, LINE)]))
+    rows = [_step(i, s, st, width, photos.get(s["product"]["product"]), source_name) for i, s in enumerate(steps, 1)]
+    return [KeepTogether([head, rows[0]]), *rows[1:]]
 
 
 def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | None = None,
-              product_photos: dict[str, bytes] | None = None) -> bytes:
+              product_photos: dict[str, bytes] | None = None, answers: dict | None = None) -> bytes:
     """Render the analysis result as a PDF and return its bytes.
 
+    `answers` (the questionnaire answers) adds the "Your Responses" page before the results.
     `product_photos` maps a product title to its photo bytes (from INKEEDecoder); products
-    without one get a "No photo" cell.
+    without one get a "No photo" tile.
     """
-    st = _styles()
+    f = _fonts()
+    st = _styles(f)
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm,
-                            bottomMargin=16 * mm, title="SkinIQ results", author="SkinIQ")
-    width = doc.width
+    doc = BaseDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=24 * mm,
+                          bottomMargin=20 * mm, title="SkinIQ: Your Personalized Skincare Advice", author="SkinIQ")
+    width = doc.width - 12  # the frame keeps 6 pt padding on each side
     generated = generated or datetime.now()
     sa = result["skin_analysis"]
-    story: list = [
-        Paragraph("SkinIQ: your skincare results", st["title"]),
-        Paragraph(_clean(f"Personalized Korean skincare advice · generated {generated:%d %B %Y, %H:%M}"),
-                  st["small"]),
-        Spacer(1, 6),
-    ]
-    for note in result.get("notes", []):
-        story.append(Paragraph(_clean(note), st["small"]))
+    env = result["usce"].get("environment")
+    source_name = result.get("photo_source_name") or "INKEEDecoder"
 
-    # Skin analysis
-    story.append(Paragraph("Skin analysis", st["h2"]))
-    text = [Paragraph(_clean(f"Skin type: {sa['skin_type'].title()}"), st["big"]), Spacer(1, 3),
-            Paragraph(_clean(sa["skin_type_text"]), st["body"])]
-    if photo:
+    place = (sa.get("location") or {}).get("place") or _coords(sa)
+    heading: list = [Paragraph("SkinIQ", ParagraphStyle("brand", parent=st["title"], fontSize=36, leading=40)), Spacer(1, 8),
+                     Paragraph("Your Personalized Skincare Advice", st["h3"]), Spacer(1, 4),
+                     Paragraph(_clean(f"Prepared {generated.day} {generated:%B %Y}"), st["soft"])]
+    if place:
+        heading.append(Paragraph(_clean(place), st["strong"]))
+    story: list = heading
+    picture = None
+    if photo and sa.get("photo_used", True):   # the analyzed photo, top right, from the title down to the place
         try:
-            img = Image(io.BytesIO(photo))
-            scale = 38 * mm / max(img.imageWidth, img.imageHeight)
-            img.drawWidth, img.drawHeight = img.imageWidth * scale, img.imageHeight * scale
-            row = Table([[img, text]], colWidths=[42 * mm, width - 42 * mm], hAlign="LEFT")
-            row.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
-            story.append(row)
-        except Exception:  # unreadable photo: report without it
-            story += text
+            tall = _plain(Table([[heading]], colWidths=[width * 0.7])).wrap(width * 0.7, 1000)[1]
+            picture = _image(photo, width * 0.28, tall)
+        except Exception:  # unreadable photo
+            picture = None
+    if picture is not None:
+        top = Table([[heading, picture]], colWidths=[width * 0.7, width * 0.3], hAlign="LEFT")
+        top.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                                 ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                 ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+        story = [top]
+    if answers:
+        story += _responses(answers, st, width)
+        story.append(PageBreak())
     else:
-        story += text
+        story.append(Spacer(1, 14))
 
-    story.append(Paragraph("Skin concerns", st["h3"]))
-    if sa["concerns"]:
-        story.append(_bullets([c["text"] for c in sa["concerns"]], st["body"]))
-    else:
-        story.append(Paragraph(_clean(sa["no_concerns_text"]), st["body"]))
+    story += _skin_type(sa, st, width)
+    for note in result.get("notes", []):
+        story += [Spacer(1, 8), _box(Paragraph(_clean(note), st["body"]), width, NOTE_BG, pad=4 * mm)]
+    story += _concerns(sa, st, width)
+    story += _weather(env, sa, st, width)
 
     g = sa.get("age_guidance")
     if g:
-        story.append(Paragraph(_clean(f"Skin care for your age ({g['label'].replace('Ages ', '')})"), st["h3"]))
-        story.append(_bullets([f"Common concerns: {g['common_concerns']}", f"Skin changes: {g['skin_changes']}",
-                               f"Care focus: {g['care_focus']}"], st["body"]))
+        story += [Spacer(1, 16), KeepTogether([_box([Paragraph(_clean(g["label"]), st["h3"]), Spacer(1, 5),
+                                                     Paragraph(_clean(g["care_focus"]), st["body"]), Spacer(1, 3),
+                                                     Paragraph(_clean(g["common_concerns"]), st["small"])],
+                                                    width, CARD, border=LINE)])]
 
-    # Location and weather
-    env = result["usce"].get("environment")
-    story.append(Paragraph("Your location and today's weather", st["h2"]))
-    if env:
-        date = (sa.get("location") or {}).get("date_label") or ""
-        story.append(Paragraph(_clean(env["location"] + (f" · {date}" if date else "")), st["body"]))
-        cells = [("Avg temperature", f"{env['temperature_c']:g} °C"), ("Avg humidity", f"{env['humidity_pct']:g}%")]
-        if env.get("uv_index") is not None:
-            cells.append(("Avg UV index", f"{env['uv_index']:g}"))
-        if env.get("uv_max") is not None:
-            cells.append(("Peak UV index", f"{env['uv_max']:g}"))
-        w = width / len(cells)
-        story.append(Spacer(1, 4))
-        story.append(_boxed([[Paragraph(_clean(k), st["small"]) for k, _ in cells],
-                             [Paragraph(f"<b>{_clean(v)}</b>", st["body"]) for _, v in cells]], [w] * len(cells)))
-        span = ("Averages over the next 24 hours; the peak UV index is the highest in that time."
-                if env.get("period") == "next_24h" else "Averages over today; the peak UV index is the day's highest.")
-        story.append(Paragraph(_clean(span + (f" Source: {env['source']}." if env.get("source") else "")), st["small"]))
-    else:
-        story.append(Paragraph(_clean(sa["environment_text"]), st["body"]))
+    advice = [[Paragraph(f"{i:02d}", st["label"]), Paragraph(_clean(t), st["body"])]
+              for i, t in enumerate(result["advice"], 1)]
+    story.append(KeepTogether([Paragraph("Advice for you", st["h2"]), _rows(advice, [10 * mm, width - 10 * mm], pad=5)]))
 
-    # Advice
-    story.append(Paragraph("Advice for you", st["h2"]))
-    story.append(_bullets(result["advice"], st["body"]))
-
-    # Routine
     routine = result["routine"]
-    story += _routine_part("Morning", routine["morning"], st, width, photos=product_photos,
-                           lead=[Paragraph("Your routine", st["h2"])])
-    story += _routine_part("Night", routine["evening"], st, width, photos=product_photos)
+    photos = product_photos or {}
+    story += [KeepTogether([Paragraph("Your routine", st["h2"]), Paragraph("Use the steps in this order.", st["soft"])])]
+    story += _routine_part("morning", routine["morning"], st, width, photos, source_name)
+    story += _routine_part("evening", routine["evening"], st, width, photos, source_name)
+
     if routine["conflicts"]:
-        story.append(Paragraph("Ingredient conflicts", st["h3"]))
-        story.append(_bullets([f"{c['reason']}: {c['advice']} ({' + '.join(c['products'])})."
-                               for c in routine["conflicts"]], st["body"]))
+        story.append(Paragraph("Products to keep apart", st["h2"]))
+        for c in routine["conflicts"]:
+            story += [Spacer(1, 4), _box([Paragraph(_clean(c["reason"]), ParagraphStyle("cr", parent=st["strong"], textColor=WARN)),
+                                          Paragraph(_clean(f"{c['advice']} ({' + '.join(c['products'])})"),
+                                                    ParagraphStyle("ca", parent=st["small"], textColor=WARN))],
+                                         width, CLAY_BG, pad=4 * mm)]
 
     story += [Spacer(1, 10), KeepTogether([Paragraph(_clean(result["disclaimer"]), st["small"])])]
 
-    def footer(canvas, doc_):
+    def page(canvas, doc_):
         canvas.saveState()
-        canvas.setFont("Helvetica", 8)
-        canvas.setFillColor(MUTED)
-        canvas.drawString(doc_.leftMargin, 9 * mm, "SkinIQ · general skincare guidance, not a medical diagnosis")
-        canvas.drawRightString(A4[0] - doc_.rightMargin, 9 * mm, f"Page {doc_.page}")
+        left, right = doc_.leftMargin + 6, A4[0] - doc_.rightMargin - 6  # line up with the frame's content
+        top = A4[1] - 12 * mm
+        canvas.setFillColor(INK)
+        canvas.setFont(f["bold"], 9)
+        canvas.drawString(left, top, " ".join("SKINIQ"))
+        canvas.setFont(f["sans"], 7.5)
+        canvas.drawRightString(right, top, "   ".join(" ".join(w) for w in "PERSONALIZED KOREAN SKINCARE".split()))
+        canvas.setStrokeColor(INK)
+        canvas.setLineWidth(0.8)
+        canvas.line(left, top - 3.5 * mm, right, top - 3.5 * mm)
+        canvas.setStrokeColor(LINE)
+        canvas.setLineWidth(0.6)
+        canvas.line(left, 13 * mm, right, 13 * mm)
+        canvas.setFillColor(INK_SOFT)
+        canvas.setFont(f["sans"], 7.5)
+        canvas.drawString(left, 9 * mm, "SkinIQ gives general skincare guidance, not a medical diagnosis")
+        canvas.drawRightString(right, 9 * mm, f"Page {doc_.page}")
         canvas.restoreState()
 
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    doc.addPageTemplates([PageTemplate("page", [Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height)],
+                                       onPage=page)])
+    doc.build(story)
     return buf.getvalue()

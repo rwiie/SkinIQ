@@ -1,6 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 
-type PillProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'ink' | 'line' | 'quiet' }
+type PillProps = ComponentPropsWithRef<'button'> & { tone?: 'ink' | 'line' | 'quiet' }
 
 export function Pill({ tone = 'ink', className = '', ...rest }: PillProps) {
   const tones = {

@@ -247,10 +247,24 @@ def test_results_pdf_has_every_section(answers, kl_afternoon):
     pdf = build_pdf(r)
     assert pdf.startswith(b"%PDF")
     text = " ".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
-    for heading in ["Skin analysis", "Skin type", "Skin care for your age", "today's weather", "Advice for you",
-                    "Your routine", "Morning", "Night", "not a medical diagnosis"]:
+    for heading in ["Your Personalized Skincare Advice", "Your skin type", "Skin concerns", "Today's weather",
+                    "Advice for you", "Your routine", "Morning AM", "Evening PM", "not a medical diagnosis"]:
         assert heading in text, heading
-    assert "Perioral dermatitis" in text
+    assert "Which age group do you belong to?" not in text   # the responses come only with the answers
+
+
+def test_results_pdf_starts_with_the_responses(answers, kl_afternoon):
+    import io
+
+    from skiniq.report import build_pdf
+
+    PdfReader = pytest.importorskip("pypdf").PdfReader
+    given = answers(known_conditions=["other"], known_conditions_other="Perioral dermatitis")
+    pdf = build_pdf(analyse(given, environment=kl_afternoon), answers=given)
+    pages = [page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages]
+    assert "Other: Perioral dermatitis" in pages[0]
+    assert "Which age group do you belong to?" in pages[0] and "Your skin type" not in pages[0]
+    assert "Your skin type" in pages[1]   # the results start on the next page
 
 
 @pytest.mark.parametrize("extra", [{}, {"avoid_ingredients": ["other"], "avoid_other": "niacinamide"},

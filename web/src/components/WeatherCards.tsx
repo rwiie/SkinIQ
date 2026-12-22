@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
 import type { Environment, SkinAnalysis, Weather } from '../types'
+import { coordinatesLabel } from '../coordinates'
 import { EASE_OUT } from './motion'
 
 // Today's weather: the place card and a small square card per reading (weather page and results page).
 
-/** "3.0733° N, 101.5185° E", as skiniq.environment.coordinates_label writes it. */
-const coordinatesLabel = (lat: number, lon: number) =>
-  `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? 'E' : 'W'}`
 
 const ICON = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 const WEATHER_ICONS = {

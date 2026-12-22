@@ -39,7 +39,7 @@ const shown = (q: Question, answers: Answers) =>
   !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
 
 export function Wizard({ questionnaire, onDone, onExit }: {
-  questionnaire: Questionnaire; onDone: (r: Result, photo: Blob | null) => void; onExit: () => void
+  questionnaire: Questionnaire; onDone: (r: Result, photo: Blob | null, answers: Answers) => void; onExit: () => void
 }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Answers>({})
@@ -82,7 +82,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
     setBusy(true)
     try {
       const usePhoto = skipPhoto ? null : photo.blob
-      onDone(await analyse(answers, usePhoto, location), usePhoto)
+      onDone(await analyse(answers, usePhoto, location), usePhoto, answers)
     } catch (e) {
       setError((e as Error).message)
     } finally {

@@ -86,12 +86,12 @@ async function toBase64(blob: Blob): Promise<string> {
   return btoa(s)
 }
 
-export async function downloadReport(result: Result, photo: Blob | null): Promise<void> {
+export async function downloadReport(result: Result, photo: Blob | null, answers?: Answers): Promise<void> {
   if (DEMO) return demo.downloadReport(result, photo)
   const r = await fetch('/api/report', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ result, photo_base64: photo ? await toBase64(photo) : null }),
+    body: JSON.stringify({ result, photo_base64: photo ? await toBase64(photo) : null, answers: answers ?? null }),
   })
   if (!r.ok) await fail(r)
   const url = URL.createObjectURL(await r.blob())

@@ -8,9 +8,9 @@ import { enter } from './components/motion'
 import { BannerProvider } from './components/overlays'
 import { QuestionsSkeleton } from './components/Skeleton'
 import { Callout, Pill } from './components/ui'
-import type { Questionnaire, Result } from './types'
+import type { Answers, Questionnaire, Result } from './types'
 
-type View = { name: 'home' } | { name: 'wizard' } | { name: 'results'; result: Result; photo: Blob | null }
+type View = { name: 'home' } | { name: 'wizard' } | { name: 'results'; result: Result; photo: Blob | null; answers: Answers }
 
 export default function App() {
   const [view, setView] = useState<View>({ name: 'home' })
@@ -34,7 +34,7 @@ export default function App() {
           </header>}
       {view.name === 'wizard' && (questionnaire
         ? <Wizard questionnaire={questionnaire} onExit={() => setView({ name: 'home' })}
-            onDone={(result, photo) => { setView({ name: 'results', result, photo }); window.scrollTo({ top: 0 }) }} />
+            onDone={(result, photo, answers) => { setView({ name: 'results', result, photo, answers }); window.scrollTo({ top: 0 }) }} />
         : <main className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
             {loadError
               ? <Callout tone="warn" title="The questions could not be loaded">
@@ -45,7 +45,8 @@ export default function App() {
           </main>)}
       {view.name === 'results' && (
         <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter(0.5)}>
-          <Results result={view.result} photo={view.photo} onRestart={() => setView({ name: 'wizard' })} />
+          <Results result={view.result} photo={view.photo} answers={view.answers} questionnaire={questionnaire}
+            onRestart={() => setView({ name: 'wizard' })} onHome={() => { setView({ name: 'home' }); window.scrollTo({ top: 0 }) }} />
         </motion.div>
       )}
     </div>

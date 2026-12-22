@@ -1,13 +1,15 @@
 import { DayPartIcon } from './DayPartIcon'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { downloadReport } from '../api'
-import type { Result } from '../types'
+import type { Answers, Questionnaire, Result } from '../types'
+import { AnswersPanel } from './AnswersPanel'
 import { FlipReveal } from './FlipReveal'
 import { PermissionPrompt } from './overlays'
 import { useBanner } from './banner'
 import { RoutineCard } from './RoutineCard'
 import { Callout, Pill } from './ui'
 import { ResultWeather } from './WeatherCards'
+import { coordinatesLabel } from '../coordinates'
 
 const pointIcon = (d: ReactNode) => (
   <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -21,7 +23,10 @@ const RESTART_POINTS = [
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export function Results({ result, photo, onRestart }: { result: Result; photo: Blob | null; onRestart: () => void }) {
+export function Results({ result, photo, answers, questionnaire, onRestart, onHome }: {
+  result: Result; photo: Blob | null; answers: Answers; questionnaire: Questionnaire | null
+  onRestart: () => void; onHome: () => void
+}) {
   const a = result.skin_analysis
   // the first sentence explains the type from the answers; the rest says what the type means, shown after the reasons
   const split = a.skin_type_text.indexOf('. ')
@@ -30,13 +35,28 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
   const env = result.usce?.environment ?? null
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
   const [pdf, setPdf] = useState<'idle' | 'busy'>('idle')
-  const [confirmRestart, setConfirmRestart] = useState(false)
+  // the confirmation before leaving the results; `leave` stays set while it closes so its text doesn't change
+  const [leave, setLeave] = useState<'restart' | 'home'>('restart')
+  const [confirm, setConfirm] = useState(false)
+  const ask = (to: 'restart' | 'home') => { setLeave(to); setConfirm(true) }
+  const pdfButton = useRef<HTMLButtonElement>(null)
+  // "Keep my results" leads to the PDF download, which the pop-up suggests
+  const keep = () => {
+    setConfirm(false)
+    if (leave !== 'home') return   // "Start a new analysis" is already beside it
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(() => {   // after the pop-up has handed focus back
+      pdfButton.current?.focus({ preventScroll: true })
+      pdfButton.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    }, 0)
+  }
+  const [showAnswers, setShowAnswers] = useState(false)
   const banner = useBanner()
   const steps = result.routine[part]
 
   async function getPdf() {
     setPdf('busy')
-    try { await downloadReport(result, photo) } catch (e) { banner(`The PDF could not be made: ${(e as Error).message}`, 'warn') }
+    try { await downloadReport(result, photo, answers) } catch (e) { banner(`The PDF could not be made: ${(e as Error).message}`, 'warn') }
     setPdf('idle')
   }
 
@@ -49,7 +69,14 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
           profile's answers and weather, without a photo. The full app builds all of it from your own answers, photo and weather.
         </Callout></div>
       )}
-      <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-8 md:grid-cols-[1fr_1.1fr] md:gap-14">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Pill tone="line" className="pl-4" onClick={() => ask('home')}>
+          <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6 8.5 12l6 6" /></svg>
+          Back to main page
+        </Pill>
+        {questionnaire && <Pill tone="line" onClick={() => setShowAnswers(true)}>View my responses</Pill>}
+      </div>
+      <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-6 md:grid-cols-[1fr_1.1fr] md:gap-14">
         <div className="self-start"><FlipReveal>
           <p className="text-ink">Your skin type</p>
           <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
@@ -151,14 +178,18 @@ export function Results({ result, photo, onRestart }: { result: Result; photo: B
       )}
 
       <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
-        <Pill onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
-        <Pill tone="line" onClick={() => setConfirmRestart(true)}>Start a new analysis</Pill>
+        <Pill ref={pdfButton} tone="line" onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
+        <Pill tone="line" onClick={() => ask('restart')}>Start a new analysis</Pill>
       </div>
       <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>
 
-      <PermissionPrompt open={confirmRestart} title="Start a new analysis?" points={RESTART_POINTS}
-        allowLabel="Start again" cancelLabel="Keep my results"
-        onAllow={() => { setConfirmRestart(false); onRestart() }} onCancel={() => setConfirmRestart(false)} />
+      {questionnaire && <AnswersPanel open={showAnswers} onClose={() => setShowAnswers(false)} questionnaire={questionnaire}
+        answers={answers} photo={a.photo_used ? photo : null} place={a.location?.place ?? null}
+        coordinates={a.location?.latitude != null && a.location?.longitude != null ? coordinatesLabel(a.location.latitude, a.location.longitude) : null} />}
+      <PermissionPrompt open={confirm} title={leave === 'home' ? 'Go back to the main page?' : 'Start a new analysis?'}
+        points={RESTART_POINTS} allowLabel={leave === 'home' ? 'Go to main page' : 'Start again'} cancelLabel="Keep my results"
+        onAllow={() => { setConfirm(false); if (leave === 'home') onHome(); else onRestart() }}
+        onCancel={keep} />
     </main>
   )
 }

@@ -278,6 +278,7 @@ def product_photo(url: Annotated[str, Query(max_length=500)]) -> Response:
 class ReportIn(BaseModel):
     result: dict[str, Any]
     photo_base64: str | None = None
+    answers: dict[str, Any] | None = None   # the questionnaire answers, for the "Your Responses" page
 
 
 @app.post("/api/report")
@@ -292,7 +293,7 @@ def report(body: ReportIn) -> Response:
             if data:
                 photos[s["product"]["product"]] = data
     try:
-        pdf = build_pdf(body.result, photo, product_photos=photos)
+        pdf = build_pdf(body.result, photo, product_photos=photos, answers=body.answers)
     except (KeyError, TypeError) as e:
         raise HTTPException(422, f"Not a SkinIQ result ({e}).")
     return Response(pdf, media_type="application/pdf",
