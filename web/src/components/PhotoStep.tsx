@@ -209,7 +209,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       {scanning && preview && <div className="mt-4 w-full max-w-xs md:mt-0 md:ml-auto md:w-72 md:shrink-0"><Scanning src={preview} /></div>}
       </div>
 
-      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Enable camera" points={CAMERA_POINTS}
+      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue" points={CAMERA_POINTS}
         onAllow={startCamera} onCancel={() => setAsk(false)} />
     </section>
   )
@@ -290,7 +290,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
         {weather?.status === 'ok' && <WeatherCards w={weather.data} />}
       </div>
 
-      <PermissionPrompt open={ask} title="Share your location?" allowLabel="Enable location" points={LOCATION_POINTS}
+      <PermissionPrompt open={ask} title="Share your location?" allowLabel="Continue" points={LOCATION_POINTS}
         onAllow={() => { setAsk(false); locate() }} onCancel={() => setAsk(false)} />
     </section>
   )
