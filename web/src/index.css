@@ -8,6 +8,7 @@
   --color-moss: #ABA66F;
   --color-terracotta: #CF7D65; /* accent; too light for white text, use with ink */
   --color-blush: #E1B8A2;      /* hero tint, answers card, text selection (ink text 7.3:1) */
+  --color-petal: #F2C4CE;      /* light rose pink: the phone camera's scan band */
   --color-cream: #F2DEC7;
   --color-dried-sage: #D6CE93; /* About page "Today's weather" card (ink text 10:1) */
   --color-sand: #F4D08E;       /* golden sand: "Start the analysis" and the analysis buttons (ink text 11:1) */
@@ -107,8 +108,8 @@
   background: rgb(0 0 0 / 0.35); color: #fff; }
 .face-camera.fullscreen .close svg { width: 1.25rem; height: 1.25rem; }
 .face-camera.fullscreen .scan-band { position: absolute; left: 0; right: 0; height: 20%; pointer-events: none;
-  border-top: 2px solid rgb(255 255 255 / 0.9);
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.08)); }
+  border-top: 2px solid var(--color-petal);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-petal) 55%, transparent), color-mix(in srgb, var(--color-petal) 10%, transparent)); }
 .face-camera.fullscreen .scanning { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 2.75rem);
   text-align: center; font-size: 1.05rem; font-weight: 500; }
 .face-camera.fullscreen .cam:has(~ .scanning) .controls { visibility: hidden; }
