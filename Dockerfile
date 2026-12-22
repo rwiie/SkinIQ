@@ -29,6 +29,8 @@ COPY requirements-server.txt .
 RUN pip install -r requirements-server.txt
 COPY . .
 COPY --from=web /web/dist web/dist
+# the browser's 11 MB ONNX Runtime engine, pre-gzipped (about 2 MB) for /static/facedetect/*.wasm
+RUN gzip -9 -k api/static/facedetect/*.wasm
 COPY --from=model /srv/models/skin_concerns/model.onnx /srv/models/skin_concerns/model.onnx.json models/skin_concerns/
 # The photo-check models (face parts, hands), checked against their SHA-256
 RUN python -c "from skiniq.vision import face_models; [face_models.model_path(n) for n in face_models.MODELS]"

@@ -437,10 +437,11 @@ function judge(faces, frame, canon, S, parts) {
   if (placed) {
     const m = faceVisibility(frame, f, canon);
     let vis;
-    if (parts.loading) return ["red", "", ["checking"]];   // never green before the models run
-    if (parts.models) {
+    // while the trained models download (53 MB on a first visit) the rule-based checks below are used, so the
+    // guide works within seconds; the server checks the taken photo with the trained models either way
+    if (parts.models && parts.codes) {
       // trained-model checks (latest result, refreshed every ~0.6 s) plus the lighting measures
-      if (!parts.codes || performance.now() - parts.time > PARTS_FRESH_MS) return ["red", "", ["checking"]];
+      if (performance.now() - parts.time > PARTS_FRESH_MS) return ["red", "", ["checking"]];
       vis = [...parts.codes];
       if (m.crushed > S.lighting.max_crushed && !vis.includes("too_dark")) vis.push("too_dark");
       else if (m.clipped > S.lighting.max_clipped && !vis.includes("too_dark")) vis.push("too_bright");
@@ -481,6 +482,13 @@ function frameSize(region) {
   const [, , w, h] = region;
   const W = w >= h ? FRAME_W : FRAME_H;
   return [W, Math.round(W * h / w)];
+}
+
+// Start downloading the face detector and the face-part models before the camera opens (the page calls
+// this when "Take a selfie" is chosen), so the live checks are ready sooner.
+export function preload(data) {
+  loadDetector(data.static_base);
+  if (data.parts_models) loadPartsModels(data.static_base, data.parts_models);
 }
 
 export default function (component) {
@@ -585,6 +593,7 @@ export default function (component) {
     still.hidden = true; video.hidden = false; retake.hidden = true; shoot.hidden = false;
     shoot.disabled = true;
     setState(null, "Starting camera…");
+    const detectorLoad = loadDetector(data.static_base);   // downloads while the camera starts
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setState("red", "Camera needs a secure page (https or localhost). Upload a photo instead.");
       return;
@@ -603,7 +612,7 @@ export default function (component) {
       return;
     }
     setState(null, "");
-    inst.detector = await loadDetector(data.static_base);
+    inst.detector = await detectorLoad;
     if (!inst.stream) return;  // camera stopped (photo taken or page left) while loading
     if (inst.detector) startLoop();
     else fallback(detectorError || "the face detector could not load");

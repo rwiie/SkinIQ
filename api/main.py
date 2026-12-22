@@ -30,7 +30,7 @@ from typing import Annotated, Any
 from urllib.parse import urlparse
 
 import requests
-from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -348,6 +348,20 @@ def browser_model(filename: str) -> FileResponse:
             return FileResponse(p, media_type="application/octet-stream",
                                 headers={"Cache-Control": "public, max-age=604800"})
     raise HTTPException(404, "Not found.")
+
+
+@app.get("/static/facedetect/{name}.wasm", include_in_schema=False)
+def browser_runtime(name: str, request: Request) -> FileResponse:
+    """ONNX Runtime's WebAssembly engine (11 MB): sent gzipped (about 2 MB) when the Dockerfile made a .gz
+    copy and the browser accepts it, and cached for a month (the file changes only with an ONNX Runtime update)."""
+    path = FACEDETECT / f"{name}.wasm"
+    if path.parent != FACEDETECT or not path.is_file():
+        raise HTTPException(404, "Not found.")
+    headers = {"Cache-Control": "public, max-age=2592000", "Vary": "Accept-Encoding"}
+    packed = path.with_name(path.name + ".gz")
+    if packed.is_file() and "gzip" in request.headers.get("accept-encoding", ""):
+        return FileResponse(packed, media_type="application/wasm", headers={**headers, "Content-Encoding": "gzip"})
+    return FileResponse(path, media_type="application/wasm", headers=headers)
 
 
 app.mount("/static/facedetect", StaticFiles(directory=FACEDETECT), name="facedetect")

@@ -218,3 +218,23 @@ def test_ingredient_questions_have_no_none_option_or_help_text():
     qs = {q.id: q for q in api.QUESTIONS}
     assert "none" not in qs["prefer_ingredients"].options and "none" not in qs["avoid_ingredients"].options
     assert qs["prefer_ingredients"].help == ""
+
+
+def test_browser_runtime_is_sent_gzipped_and_cached(tmp_path, monkeypatch):
+    import gzip
+
+    (tmp_path / "engine.wasm").write_bytes(b"\0asm" + b"x" * 1000)
+    (tmp_path / "engine.wasm.gz").write_bytes(gzip.compress((tmp_path / "engine.wasm").read_bytes()))
+    monkeypatch.setattr(api, "FACEDETECT", tmp_path)
+    r = client.get("/static/facedetect/engine.wasm", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200 and r.headers["content-encoding"] == "gzip"
+    assert r.headers["content-type"] == "application/wasm" and "max-age" in r.headers["cache-control"]
+    assert r.content.startswith(b"\0asm")   # the client unpacks it
+
+
+def test_browser_runtime_without_gzip_copy_or_support(tmp_path, monkeypatch):
+    (tmp_path / "engine.wasm").write_bytes(b"\0asm")
+    monkeypatch.setattr(api, "FACEDETECT", tmp_path)
+    r = client.get("/static/facedetect/engine.wasm", headers={"Accept-Encoding": "identity"})
+    assert r.status_code == 200 and "content-encoding" not in r.headers and r.content == b"\0asm"
+    assert client.get("/static/facedetect/missing.wasm").status_code == 404

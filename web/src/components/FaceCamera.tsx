@@ -1,13 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react'
+import { loadGuide } from './faceGuide'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 // The live guide's logic (YuNet face detection, framing, glasses/mask/hand/lighting checks) is the
 // browser code in api/static/facedetect/camera_guide.js, served by the API.
-interface CameraConfig { static_base: string; settings: unknown; parts_models: Record<string, string> | null }
-type Mount = (c: { data: unknown; parentElement: HTMLElement; setStateValue: (k: string, v: string | null) => void }) => () => void
 
-const GUIDE_URL = '/static/facedetect/camera_guide.js'
 
 async function dataUrlToBlob(url: string): Promise<Blob> {
   return (await fetch(url)).blob()
@@ -40,10 +38,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
     let cancelled = false
     ;(async () => {
       try {
-        const [config, mod] = await Promise.all([
-          fetch('/api/camera-config').then((r) => (r.ok ? r.json() as Promise<CameraConfig> : Promise.reject(new Error(`server answered ${r.status}`)))),
-          import(/* @vite-ignore */ GUIDE_URL) as Promise<{ default: Mount }>,
-        ])
+        const [config, mod] = await loadGuide()
         if (cancelled || !ref.current) return
         cleanup = mod.default({
           data: { photo: null, ...config },

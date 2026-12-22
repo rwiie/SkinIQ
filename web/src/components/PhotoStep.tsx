@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { checkPhoto, DEMO, getWeather, placeName } from '../api'
 import type { Location, Weather } from '../types'
 import { FaceCamera } from './FaceCamera'
+import { preloadFaceGuide } from './faceGuide'
 import { PermissionPrompt, SpringPop } from './overlays'
 import { useBanner } from './banner'
 import { Callout, Pill } from './ui'
@@ -87,7 +88,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   function pick(m: 'upload' | 'camera') {
     if (m === mode) return
-    if (m === 'camera' && !DEMO) return setAsk(true)
+    if (m === 'camera' && !DEMO) { preloadFaceGuide(); return setAsk(true) }
     setPhoto(empty); setMode(m)
   }
   function startCamera() { setAsk(false); setPhoto(empty); setMode('camera'); setOpen(true) }

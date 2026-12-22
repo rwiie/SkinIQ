@@ -19,6 +19,7 @@ data/processed/*
 data/processed_unique/
 models/*
 api/static/photo_check/
+api/static/facedetect/*.gz
 !models/.gitkeep
 
 # Notebooks / OS
