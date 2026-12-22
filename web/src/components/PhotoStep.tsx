@@ -148,10 +148,10 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                   chip ? 'items-start py-5' : 'items-center py-6 text-center sm:py-7'} ${drag ? 'border-ink/60 bg-cream/75' : 'border-ink/25 bg-card/60'}`}>
                 {chip || <>
                   <ImageAdd />
-                  <p className="mt-2 font-semibold">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
-                  <p className="mt-0.5 text-sm text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
-                  <p className="mt-3 rounded-full bg-cream px-3 py-1 text-sm tracking-wide">JPG · PNG · JPEG · WEBP</p>
-                  <Pill className="mt-4" onClick={browse}>Browse files</Pill>
+                  <p className="mt-2 text-[0.94rem] font-semibold">{phone ? 'Choose a photo of your face' : 'Drag and drop your photo here'}</p>
+                  <p className="mt-0.5 text-[0.81rem] text-ink-soft">{phone ? 'from your gallery or files' : 'or browse files from your device'}</p>
+                  <p className="mt-3 rounded-full bg-cream px-3 py-1 text-[0.8rem] tracking-wide">JPG · PNG · JPEG · WEBP</p>
+                  <Pill className="mt-4 min-h-10! px-5! text-[0.88rem]!" onClick={browse}>Browse files</Pill>
                 </>}
               </div>
             </>}
@@ -163,7 +163,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
       {/* the selfie camera's outline and hints show the same things live; hidden once the photo is accepted */}
       {mode === 'upload' && photo.status !== 'ok' && (
-        <ul className="mt-2 space-y-3 text-[0.97rem]">
+        <ul className="mt-2 space-y-2.5 text-[0.9rem]">
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-3"><span className="text-olive"><Check /></span>{r}</li>)}
         </ul>
       )}
