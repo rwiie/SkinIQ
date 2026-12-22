@@ -19,7 +19,7 @@ const SKIP_POINTS = [
 
 function Chevron({ left = false }: { left?: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" className={`size-4 ${left ? '-ml-1.5' : '-mr-1.5'}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 20 20" className={`size-4 shrink-0 ${left ? '-ml-1.5' : '-mr-1.5'}`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={left ? 'M12.5 4.5 7 10l5.5 5.5' : 'M7.5 4.5 13 10l-5.5 5.5'} />
     </svg>
   )
@@ -150,7 +150,12 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
           {!busy && step > 0 && !last && <Chevron />}
         </Pill>
-        {step === 0 && <Pill tone="line" onClick={() => setConfirmSkip(true)}>Skip<Chevron /></Pill>}
+        {step === 0 && (   // one button: the outlined "Skip" with the chevron outside its outline, on the right
+          <button type="button" onClick={() => setConfirmSkip(true)} className="group inline-flex items-center gap-1.5 rounded-full text-ink">
+            <span className="inline-flex min-h-11 items-center rounded-full border border-ink/40 px-6 text-[0.95rem] font-medium transition-colors group-hover:bg-cream/75">Skip</span>
+            <Chevron />
+          </button>
+        )}
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
