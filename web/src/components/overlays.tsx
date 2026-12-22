@@ -249,17 +249,20 @@ export function ZoomImage({ src, alt, caption, className, children, visual, blen
           <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
             <div ref={ref} role="dialog" aria-modal="true" aria-label={alt}
               className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
-              <motion.div className="relative w-full rounded-[28px] bg-card p-8"
+              <motion.div className={xClose ? 'relative' : 'relative w-full rounded-[28px] bg-card p-8'}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
                 {visual
                   ? <motion.div layoutId={layoutId} transition={enter(0.45)} role="img" aria-label={alt}
                       className="mx-auto aspect-square w-full max-w-sm">{visual}</motion.div>
                   : <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
-                      className={`mx-auto aspect-square w-full max-w-sm object-contain ${cover ? 'rounded-2xl' : ''} ${blend ? 'mix-blend-multiply' : ''}`} />}
+                      className={xClose
+                        // no card: the photo alone at its own shape, as large as the screen allows
+                        ? 'block max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-[0_24px_60px_rgba(47,49,34,0.35)]'
+                        : `mx-auto aspect-square w-full max-w-sm object-contain ${blend ? 'mix-blend-multiply' : ''}`} />}
                 {caption && <div className="mt-4 text-center">{caption}</div>}
                 {xClose && (
                   <button type="button" onClick={() => setOpen(false)} aria-label="Close"
-                    className="absolute top-2 right-2 grid size-11 place-items-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink">
+                    className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-card/90 text-ink shadow-sm backdrop-blur-sm hover:bg-card">
                     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
                   </button>
                 )}
