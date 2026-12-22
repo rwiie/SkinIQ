@@ -400,9 +400,13 @@ def _step(i: int, step: dict, st: dict, width: float, photo: bytes | None, sourc
     for note in step.get("notes", []):
         product += [Spacer(1, 2), Paragraph(_clean(note), st["tiny"])]
     if p.get("cautions"):
-        product += [Spacer(1, 3), _box(Paragraph(_clean("Caution: " + " ".join(p["cautions"])),
-                                                 ParagraphStyle("c", parent=st["tiny"], textColor=WARN)),
-                                       first - 8, CLAY_BG, pad=2 * mm, radius=2 * mm)]
+        warn = ParagraphStyle("c", parent=st["tiny"], textColor=WARN)
+        if len(p["cautions"]) == 1:
+            caution = Paragraph(_clean("Caution: " + p["cautions"][0]), warn)
+        else:   # several cautions: one bullet each, as on the results page
+            caution = [Paragraph("Caution:", warn), Spacer(1, 1.5),
+                       _bullets(p["cautions"], {"warn": warn}, first - 8 - 4 * mm, "warn")]
+        product += [Spacer(1, 3), _box(caution, first - 8, CLAY_BG, pad=2 * mm, radius=2 * mm)]
     lists = []
     for (title, items), lw in zip((("Key ingredients for you", p.get("key_ingredients") or []),
                                    ("Why it suits you", p.get("why") or []),

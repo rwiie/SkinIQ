@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import type { Answers, Question, Questionnaire } from '../types'
-import { Panel } from './overlays'
+import { Panel, ZoomImage } from './overlays'
 
 const shown = (q: Question, answers: Answers) =>
   !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
@@ -29,7 +29,8 @@ export function AnswersPanel({ open, onClose, questionnaire, answers, photo, pla
       <dl className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex rounded-2xl border border-line bg-paper p-2">
           {/* the photo fills the card's height with a small even gap around it; radius 16 - 8 px gap = 8 px (rounded-lg) */}
-          {photoUrl && <img src={photoUrl} alt="Your photo" className="min-h-20 w-16 shrink-0 rounded-lg object-cover sm:w-20" />}
+          {photoUrl && <ZoomImage src={photoUrl} alt="Your photo" blend={false} cover xClose
+            className="min-h-20 w-16 shrink-0 cursor-zoom-in rounded-lg sm:w-20" />}
           <div className="min-w-0 self-center px-3 py-1">
             <dt className="text-xs text-ink-soft">Photo</dt>
             <dd className="mt-0.5 font-medium">{photo ? 'Analyzed' : 'Not used'}</dd>

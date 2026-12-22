@@ -304,7 +304,11 @@ function step(pdf: Pdf, i: number, s: RoutineStep, photo: Img | null, sourceName
     if (s.frequency && !/^(daily|every)/i.test(s.frequency)) parts.push(gap(3 * PT), pdf.text(`How often: ${s.frequency}`, S.tiny, w))
     for (const n of s.notes ?? []) parts.push(gap(2 * PT), pdf.text(n, S.tiny, w))
     if (p.cautions?.length) {
-      parts.push(gap(3 * PT), pdf.box((bw) => pdf.text(`Caution: ${p.cautions.join(' ')}`, { ...S.tiny, color: WARN }, bw), w, CLAY_BG, { pad: 2, radius: 2 }))
+      const warn = { ...S.tiny, color: WARN }
+      parts.push(gap(3 * PT), pdf.box((bw) => p.cautions.length === 1
+        ? pdf.text(`Caution: ${p.cautions[0]}`, warn, bw)
+        : stack([pdf.text('Caution:', warn, bw), gap(1.5 * PT), pdf.bullets(p.cautions, warn, bw)]),   // one bullet each
+      w, CLAY_BG, { pad: 2, radius: 2 }))
     }
     return stack(parts)
   }

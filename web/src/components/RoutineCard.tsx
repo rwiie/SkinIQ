@@ -54,8 +54,14 @@ export function RoutineCard({ s, index, part, sourceName }: {
       <h4 className="font-sans text-[0.95rem] leading-snug tracking-normal">{p.name}</h4>
       {frequency && <p className="mt-3 text-sm"><span className="font-semibold">How often:</span> {frequency}</p>}
       {s.notes.map((n) => <p key={n} className="mt-2 text-sm text-ink-soft">{n}</p>)}
-      {p.cautions.length > 0 && (
-        <p className="mt-3 rounded-xl bg-clay px-3 py-2 text-sm text-warn">Caution: {p.cautions.join(' ')}</p>
+      {p.cautions.length === 1 && (
+        <p className="mt-3 rounded-xl bg-clay px-3 py-2 text-sm text-warn">Caution: {p.cautions[0]}</p>
+      )}
+      {p.cautions.length > 1 && (   // several cautions: one bullet each
+        <div className="mt-3 rounded-xl bg-clay px-3 py-2 text-sm text-warn">
+          <p>Caution:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">{p.cautions.map((c) => <li key={c}>{c}</li>)}</ul>
+        </div>
       )}
 
       <div className="mt-4 rounded-2xl border border-ink/15">

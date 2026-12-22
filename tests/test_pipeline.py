@@ -333,3 +333,21 @@ def test_ingredient_preferences_are_one_short_bullet(answers, kl_afternoon):
     two = next(p[0] for p in prefs if p and " and " in p[0])
     assert two.startswith("Contains ") and two.endswith(": your ingredient preferences")
     assert "Sodium Hyaluronate" not in two                          # the preference's name, not the INCI list
+
+
+def test_results_pdf_lists_several_cautions_as_bullets(answers, kl_afternoon):
+    import io
+    import re
+
+    from skiniq.report import build_pdf
+
+    PdfReader = pytest.importorskip("pypdf").PdfReader
+    result = analyse(answers(), environment=kl_afternoon)
+    product = result["routine"]["morning"][0]["product"]
+    product["cautions"] = ["First caution text", "Second caution text"]
+    text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(build_pdf(result))).pages)
+    assert re.search(r"•\s*First caution text", text) and re.search(r"•\s*Second caution text", text)
+    assert "First caution text Second caution text" not in text   # no longer run together in one line
+    product["cautions"] = ["Only caution"]
+    text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(build_pdf(result))).pages)
+    assert "Caution: Only caution" in text

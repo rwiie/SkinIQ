@@ -1,8 +1,13 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { BannerContext } from './banner'
 import { enter, EASE_OUT, spring } from './motion'
 import { Pill } from './ui'
+
+/** Open dialogs, newest last: only the top one answers Escape and Tab, so a photo opened from a panel closes
+ *  on its own and leaves the panel open. */
+const openModals: object[] = []
 
 /** Focus the dialog, keep Tab inside it, close on Escape and give focus back when it closes. */
 function useModal(open: boolean, onClose: () => void) {
@@ -15,7 +20,10 @@ function useModal(open: boolean, onClose: () => void) {
     const node = ref.current
     const focusables = () => [...(node?.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])') ?? [])]
     requestAnimationFrame(() => focusables()[0]?.focus())
+    const token = {}
+    openModals.push(token)
     const onKey = (e: KeyboardEvent) => {
+      if (openModals[openModals.length - 1] !== token) return
       if (e.key === 'Escape') { e.preventDefault(); close.current() }
       if (e.key !== 'Tab') return
       const f = focusables()
@@ -27,6 +35,7 @@ function useModal(open: boolean, onClose: () => void) {
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
+      openModals.splice(openModals.indexOf(token), 1)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
       before?.focus?.({ preventScroll: true })
@@ -218,7 +227,9 @@ export function SpringPop({ children }: { children: ReactNode }) {
 /** A photo that grows into a dialog when pressed. `visual` replaces the <img> (e.g. a sprite-sheet tile). */
 /** `blend` multiplies the photo onto the tile color, hiding a white background but also tinting the product;
  *  routine photos come with their background already removed, so they show their true colors (blend off). */
-export function ZoomImage({ src, alt, caption, className, children, visual, blend = true }: { src?: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode; visual?: ReactNode; blend?: boolean }) {
+/** `cover` fills the thumbnail (cropping); the enlarged photo always shows the whole picture. `xClose` puts an
+ *  X button in the corner instead of the Close button below. */
+export function ZoomImage({ src, alt, caption, className, children, visual, blend = true, cover = false, xClose = false }: { src?: string; alt: string; caption?: ReactNode; className?: string; children?: ReactNode; visual?: ReactNode; blend?: boolean; cover?: boolean; xClose?: boolean }) {
   const [open, setOpen] = useState(false)
   const layoutId = useId()
   const ref = useModal(open, () => setOpen(false))
@@ -228,30 +239,39 @@ export function ZoomImage({ src, alt, caption, className, children, visual, blen
         {visual
           ? <motion.div layoutId={layoutId} transition={enter(0.45)} className="h-full w-full">{visual}</motion.div>
           : <motion.img layoutId={layoutId} src={src} alt="" transition={enter(0.45)}
-              className={`h-full w-full object-contain ${blend ? 'mix-blend-multiply' : ''}`} />}
+              className={`h-full w-full ${cover ? 'rounded-[inherit] object-cover' : 'object-contain'} ${blend ? 'mix-blend-multiply' : ''}`} />}
         {children}
       </button>
-      <AnimatePresence>
+      {/* drawn on <body>, above any open panel (z-60), so it covers the page even when the photo sits inside one */}
+      {createPortal(<div className="relative z-[60]"><AnimatePresence>
         {open && <>
           <Backdrop onClick={() => setOpen(false)} />
           <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
             <div ref={ref} role="dialog" aria-modal="true" aria-label={alt}
               className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
-              <motion.div className="w-full rounded-[28px] bg-card p-8"
+              <motion.div className="relative w-full rounded-[28px] bg-card p-8"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
                 {visual
                   ? <motion.div layoutId={layoutId} transition={enter(0.45)} role="img" aria-label={alt}
                       className="mx-auto aspect-square w-full max-w-sm">{visual}</motion.div>
                   : <motion.img layoutId={layoutId} src={src} alt={alt} transition={enter(0.45)}
-                      className={`mx-auto aspect-square w-full max-w-sm object-contain ${blend ? 'mix-blend-multiply' : ''}`} />}
+                      className={`mx-auto aspect-square w-full max-w-sm object-contain ${cover ? 'rounded-2xl' : ''} ${blend ? 'mix-blend-multiply' : ''}`} />}
                 {caption && <div className="mt-4 text-center">{caption}</div>}
+                {xClose && (
+                  <button type="button" onClick={() => setOpen(false)} aria-label="Close"
+                    className="absolute top-2 right-2 grid size-11 place-items-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink">
+                    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                  </button>
+                )}
               </motion.div>
-              <button type="button" onClick={() => setOpen(false)}
-                className="mt-4 min-h-11 rounded-full bg-card px-6 text-[0.95rem] font-medium">Close</button>
+              {!xClose && (
+                <button type="button" onClick={() => setOpen(false)}
+                  className="mt-4 min-h-11 rounded-full bg-card px-6 text-[0.95rem] font-medium">Close</button>
+              )}
             </div>
           </motion.div>
         </>}
-      </AnimatePresence>
+      </AnimatePresence></div>, document.body)}
     </>
   )
 }
