@@ -208,22 +208,28 @@ function answerList(q: Questionnaire['questions'][number], answers: Answers) {
   })
 }
 
-/** Answers as rounded sage chips that wrap, as in the "My Responses" panel (bg-sage/40, pine text). */
+/** Answers as rounded sage chips that wrap, as in the "My Responses" panel (bg-sage/40, pine text); a long
+ *  answer wraps inside its chip. */
 function chips(pdf: Pdf, items: string[], w: number): Block {
-  const st: Style = { font: 'sans', size: 8.5, leading: 10, color: PINE }
-  const padX = 3, h = (8.5 + 6) * PT, g = 1.5
-  let x = 0, y = 0
+  const st: Style = { font: 'sans', size: 8.5, leading: 11, color: PINE }
+  const padX = 3, padY = 3 * PT, lh = 11 * PT, g = 1.5
+  let x = 0, y = 0, rowH = 0
   const placed = items.map((t) => {
-    const cw = Math.min(pdf.width(t, st) + 2 * padX, w)
-    if (x && x + cw > w) { x = 0; y += h + g }
-    const at = { t, x, y, cw }
-    x += cw + g
+    pdf.font(st)
+    const lines = pdf.doc.splitTextToSize(clean(t), w - 2 * padX) as string[]
+    const cw = Math.max(...lines.map((l) => pdf.doc.getTextWidth(l))) + 2 * padX
+    const h = lines.length * lh + 2 * padY - 2.5 * PT
+    if (x && x + cw > w) { x = 0; y += rowH + g; rowH = 0 }
+    const at = { lines, x, y, cw, h }
+    x += cw + g; rowH = Math.max(rowH, h)
     return at
   })
-  return { h: placed.length ? y + h : 0, draw: (bx, by) => {
+  return { h: y + rowH, draw: (bx, by) => {
     for (const c of placed) {
-      pdf.doc.setFillColor(SAGE_CHIP); pdf.doc.roundedRect(bx + c.x, by + c.y, c.cw, h, h / 2, h / 2, 'F')
-      pdf.font(st); pdf.doc.text(clean(c.t), bx + c.x + padX, by + c.y + h / 2 + 8.5 * PT * 0.35)
+      const r = Math.min(c.h / 2, (8.5 + 3.5) * PT / 2)
+      pdf.doc.setFillColor(SAGE_CHIP); pdf.doc.roundedRect(bx + c.x, by + c.y, c.cw, c.h, r, r, 'F')
+      pdf.font(st)
+      c.lines.forEach((l, k) => pdf.doc.text(l, bx + c.x + padX, by + c.y + padY + 8.5 * PT * 0.8 + k * lh))
     }
   } }
 }
@@ -370,7 +376,8 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
       pdf.put(stack([gap(18 * PT), pdf.text(section, { font: 'bold', size: 8.5, leading: 11, color: OLIVE }, WIDTH), gap(2 * PT), rows[0]]))
       for (const r of rows.slice(1)) pdf.put(r)
     }
-    pdf.newPage()
+    if (pdf.doc.getNumberOfPages() === 1) pdf.newPage()   // results on page 2, unless the answers already reached it
+    else pdf.put(gap(22 * PT))
   } else pdf.put(gap(14 * PT))
 
   // Skin type, as the results page: the blush card, then the explanation
@@ -398,12 +405,14 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
   const concerns = pdf.heading('Skin concerns')
   if (!sa.concerns.length) pdf.put(stack([concerns, pdf.text(sa.no_concerns_text ?? '', S.body, WIDTH)]))
   else {
+    // the name column fits the longest name on one line ("Fine lines and wrinkles")
+    const nameW = Math.max(34, ...sa.concerns.map((c) => pdf.width(cap(c.label || c.concern), S.strong) + 8 * PT))
     const rows = sa.concerns.map((c) => {
       const detected = c.status === 'detected'
       return pdf.row([
         { w: 24, make: () => pdf.badge(detected ? 'Detected' : 'Possible', detected ? BLUSH : DRIED_SAGE, INK, 20) },
-        { w: 34, make: (w) => pdf.text(cap(c.label || c.concern), S.strong, w) },
-        { w: WIDTH - 58, make: (w) => pdf.text(c.basis || c.text, S.soft, w) },
+        { w: nameW, make: (w) => pdf.text(cap(c.label || c.concern), S.strong, w) },
+        { w: WIDTH - 24 - nameW, make: (w) => pdf.text(c.basis || c.text, S.soft, w) },
       ], { top: 6 * PT, bottom: 7 * PT, pad: 6 * PT, below: LINE })
     })
     pdf.put(stack([concerns, rows[0]]))

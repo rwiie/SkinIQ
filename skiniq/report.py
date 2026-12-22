@@ -24,6 +24,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import simpleSplit
 from reportlab.platypus import (
     Flowable,
     BaseDocTemplate,
@@ -31,7 +32,6 @@ from reportlab.platypus import (
     PageTemplate,
     Image,
     KeepTogether,
-    PageBreak,
     Paragraph,
     Spacer,
     Table,
@@ -209,22 +209,25 @@ SAGE_CHIP = _tint("#99B4AA", 0.4)   # bg-sage/40, the answer chips of "My Respon
 
 
 class Chips(Flowable):
-    """Answers as rounded chips that wrap onto more lines, as in the "My Responses" panel."""
+    """Answers as rounded chips that wrap onto more lines, as in the "My Responses" panel; a long answer wraps
+    inside its chip."""
 
     def __init__(self, items: list[str], font: str, size: float = 8.5, gap: float = 1.5 * mm):
         super().__init__()
         self.items, self.font, self.size, self.gap = [_clean(t) for t in items], font, size, gap
-        self.pad_x, self.chip_h = 3 * mm, size + 6
+        self.pad_x, self.leading = 3 * mm, size + 2.5
 
     def _layout(self, width: float):
-        x, y, placed = 0.0, 0.0, []
+        x, y, row_h, placed = 0.0, 0.0, 0.0, []
         for t in self.items:
-            w = min(pdfmetrics.stringWidth(t, self.font, self.size) + 2 * self.pad_x, width)
+            lines = simpleSplit(t, self.font, self.size, width - 2 * self.pad_x)
+            w = max(pdfmetrics.stringWidth(line, self.font, self.size) for line in lines) + 2 * self.pad_x
+            h = len(lines) * self.leading + 6 - 2.5
             if x and x + w > width:
-                x, y = 0.0, y + self.chip_h + self.gap
-            placed.append((t, x, y, w))
-            x += w + self.gap
-        return placed, (y + self.chip_h if placed else 0)
+                x, y, row_h = 0.0, y + row_h + self.gap, 0.0
+            placed.append((lines, x, y, w, h))
+            x, row_h = x + w + self.gap, max(row_h, h)
+        return placed, y + row_h
 
     def wrap(self, aw, ah):
         self.width = aw
@@ -233,13 +236,35 @@ class Chips(Flowable):
 
     def draw(self):
         c = self.canv
-        for t, x, y, w in self._placed:
+        for lines, x, y, w, h in self._placed:
             top = self.height - y
             c.setFillColor(SAGE_CHIP)
-            c.roundRect(x, top - self.chip_h, w, self.chip_h, self.chip_h / 2, stroke=0, fill=1)
+            c.roundRect(x, top - h, w, h, min(h / 2, (self.size + 3.5) / 2), stroke=0, fill=1)
             c.setFillColor(PINE)
             c.setFont(self.font, self.size)
-            c.drawString(x + self.pad_x, top - self.chip_h + (self.chip_h - self.size) / 2 + 1.6, t)
+            for k, line in enumerate(lines):
+                c.drawString(x + self.pad_x, top - 3 - self.size * 0.8 - k * self.leading, line)
+
+
+class _FirstPageBreak(Flowable):
+    """Ends page 1 after the answers. When the answers spill onto page 2, it is a gap instead and the results
+    follow them there."""
+
+    def __init__(self, doc, space: float = 22):
+        super().__init__()
+        self.doc, self.space, self.broke = doc, space, False
+
+    def wrap(self, aw, ah):
+        if self.doc.page == 1:
+            self.broke = True
+            return aw, ah + 1   # too tall for page 1, so the next page starts
+        return aw, 0 if self.broke else min(self.space, ah)
+
+    def split(self, aw, ah):
+        return []
+
+    def draw(self):
+        pass
 
 
 def _responses(answers: dict, st: dict, width: float, fonts: dict[str, str]) -> list:
@@ -251,15 +276,18 @@ def _responses(answers: dict, st: dict, width: float, fonts: dict[str, str]) -> 
         qs = [q for q in QUESTIONS if q.section == section and (q.number or answers.get(q.id))]
         if not qs:
             continue
-        out += [Spacer(1, 18), Paragraph(_clean(section), heading), Spacer(1, 2)]
-        rows = [[Paragraph(q.number, ParagraphStyle("n", parent=question, fontSize=8.5)), Paragraph(_clean(q.text), question),
-                 Chips(a, fonts["sans"]) if (a := _answer_list(q, answers)) else Paragraph("-", question)] for q in qs]
-        t = Table(rows, colWidths=[9 * mm, (width - 9 * mm) / 2, (width - 9 * mm) / 2], hAlign="LEFT")
-        t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                               ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm), ("RIGHTPADDING", (-1, 0), (-1, -1), 0),
-                               ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-                               ("LINEBELOW", (0, 0), (-1, -2), 0.6, _tint("#2F3122", 0.1))]))   # divide-y ink/10
-        out.append(t)
+        rows = []
+        for k, q in enumerate(qs):   # a table per question, so a page can end between questions
+            answer = _answer_list(q, answers)
+            t = Table([[Paragraph(q.number, ParagraphStyle("n", parent=question, fontSize=8.5)), Paragraph(_clean(q.text), question),
+                        Chips(answer, fonts["sans"]) if answer else Paragraph("-", question)]],
+                      colWidths=[9 * mm, (width - 9 * mm) / 2, (width - 9 * mm) / 2], hAlign="LEFT")
+            t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                   ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm), ("RIGHTPADDING", (-1, 0), (-1, -1), 0),
+                                   ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]
+                                  + ([("LINEBELOW", (0, 0), (-1, -1), 0.6, _tint("#2F3122", 0.1))] if k < len(qs) - 1 else [])))  # divide-y ink/10
+            rows.append(t)
+        out += [KeepTogether([Spacer(1, 18), Paragraph(_clean(section), heading), Spacer(1, 2), rows[0]]), *rows[1:]]
     return out
 
 
@@ -300,7 +328,10 @@ def _concerns(sa: dict, st: dict, width: float) -> list:
         rows.append([_badge("Detected" if detected else "Possible", BLUSH if detected else DRIED_SAGE, INK, st, 20 * mm),
                      Paragraph(_clean(_cap(c.get("label") or c["concern"])), st["strong"]),
                      Paragraph(_clean(c.get("basis") or c["text"]), st["soft"])])
-    return out + [_rows(rows, [24 * mm, 34 * mm, width - 58 * mm], line_above_first=False)]
+    # the name column fits the longest name on one line ("Fine lines and wrinkles")
+    name_w = max([34 * mm] + [pdfmetrics.stringWidth(_clean(_cap(c.get("label") or c["concern"])), st["strong"].fontName,
+                                                     st["strong"].fontSize) + 8 for c in sa["concerns"]])
+    return out + [_rows(rows, [24 * mm, name_w, width - 24 * mm - name_w], line_above_first=False)]
 
 
 def _weather(env: dict | None, sa: dict, st: dict, width: float) -> list:
@@ -442,7 +473,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
         story = [top]
     if answers:
         story += _responses(answers, st, width, f)
-        story.append(PageBreak())
+        story.append(_FirstPageBreak(doc))   # results on a new page only if the answers fit on page 1
     else:
         story.append(Spacer(1, 14))
 
