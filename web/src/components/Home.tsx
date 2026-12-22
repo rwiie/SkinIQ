@@ -50,7 +50,7 @@ function Hero({ onNav, onStart }: { onNav: (t: SectionId) => void; onStart: () =
 
       <motion.button type="button" onClick={down} aria-label="Scroll to learn about SkinIQ"
         initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={enter(0.5, 1.2)}
-        className="absolute bottom-3 left-1/2 z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full text-ink hover:bg-white/30">
+        className="absolute bottom-3 left-1/2 z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full text-ink">
         <svg viewBox="0 0 48 24" className="scroll-hint h-6 w-12" aria-hidden="true">
           <path d="M3 4 24 20 45 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
