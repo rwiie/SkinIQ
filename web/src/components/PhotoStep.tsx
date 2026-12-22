@@ -121,9 +121,10 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
       <div aria-live="polite" className="mt-4"><Verdict photo={photo} /></div>
 
-      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue to the camera"
+      <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue"
         onAllow={startCamera} onCancel={() => setAsk(false)}>
-        Your browser will ask to access the camera. The photo you take is sent for analysis, and it will not be stored.
+        Your browser will ask for permission to access your camera. The photo you take is sent for analysis, and it
+        will not be stored.
       </PermissionPrompt>
     </section>
   )
@@ -192,8 +193,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
 
       <PermissionPrompt open={ask} title="Share your location?" allowLabel="Continue"
         onAllow={() => { setAsk(false); locate() }} onCancel={() => setAsk(false)}>
-        Your browser will ask for your location next. SkinIQ uses it only to look up today's UV index, humidity and
-        temperature there, and does not keep it.
+        Your browser will ask for permission to access your location.
       </PermissionPrompt>
     </section>
   )
