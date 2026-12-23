@@ -39,6 +39,9 @@ MIN_SIMILARITY = 0.75  # applied after the word check in similarity()
 
 _IMAGE = re.compile(r'https://incidecoder-content\.storage\.googleapis\.com/[^"\s]+?_front_photo_300x300@2x\.jpeg')
 _IMAGE_ANY = re.compile(r'https://incidecoder-content\.storage\.googleapis\.com/[^"\s]+?_front_photo[^"\s/]*?\.(?:jpe?g|png|webp)')
+# some pages keep their product photo under ingredients/<page>/<page>_original.jpeg instead
+_IMAGE_OTHER = re.compile(r'https://incidecoder-content\.storage\.googleapis\.com/[^"\s]+?/ingredients/'
+                          r'[^"\s/]+/[^"\s/]+_original\.(?:jpe?g|png|webp)')
 _TITLE = re.compile(r"<title>(.*?) ingredients \(Explained\)", re.S)
 _RESULT = re.compile(r'<a href="(/products/[^"]+)" class="klavika simpletextlistitem">(.*?)</a>', re.S)
 
@@ -131,7 +134,7 @@ class Fetcher:
 
 
 def page_image(text: str) -> str:
-    m = _IMAGE.search(text) or _IMAGE_ANY.search(text)
+    m = _IMAGE.search(text) or _IMAGE_ANY.search(text) or _IMAGE_OTHER.search(text)
     return m.group(0) if m else ""
 
 

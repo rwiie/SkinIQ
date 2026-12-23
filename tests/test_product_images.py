@@ -60,6 +60,16 @@ def test_page_image_prefers_the_300px_photo():
     assert page_image("<html>no photo</html>") == ""
 
 
+def test_page_image_finds_a_photo_kept_under_the_ingredients_folder():
+    # some pages show their product photo from another folder, without "front_photo" in its name
+    photo = ("https://incidecoder-content.storage.googleapis.com/acc/ingredients/"
+             "innisfree-jeju-pomegranate-revitalizing-foam-cleanser/"
+             "innisfree-jeju-pomegranate-revitalizing-foam-cleanser_original.jpeg")
+    page = ('<img id="logo" src="https://incidecoder-assets.storage.googleapis.com/assets/img/idlogo.png">'
+            f'<img src="{photo}" alt="innisfree Jeju Pomegranate Revitalizing Foam Cleanser" >')
+    assert page_image(page) == photo
+
+
 def test_lookup_reads_the_table(tmp_path):
     csv = tmp_path / "images.csv"
     csv.write_text("brand,product,page_url,image_url,match\n"
