@@ -115,6 +115,23 @@ def test_white_product_on_white_background_is_not_erased():
     assert a[c, c, 3] == 255  # the outline stops the background fill
 
 
+def test_white_bottle_with_a_faint_outline_on_light_grey_is_kept():
+    # like COSRX Cica Clear Cleansing Oil: flat light grey background, a white bottle only a little
+    # lighter, and no darker outline (every pixel counts as "light background" colour)
+    from PIL import Image, ImageDraw
+    img = Image.new("RGB", (200, 400), (234, 234, 234))
+    d = ImageDraw.Draw(img)
+    d.rectangle((60, 80, 140, 360), fill=(242, 242, 242))
+    d.rectangle((70, 150, 130, 190), fill=(40, 90, 60))  # dark label text
+    _, a = _tidy(img)
+    assert a[0, 0, 3] == 0                         # background removed
+    ys, xs = (a[..., 3] > 16).nonzero()
+    kept = (xs.max() - xs.min() + 1) / (ys.max() - ys.min() + 1)
+    assert abs(kept - 81 / 281) < 0.03             # the whole bottle's shape: not only the label, not the photo
+    inside = a[ys.min() + 8:ys.max() - 8, xs.min() + 8:xs.max() - 8, 3]  # skip the soft edge
+    assert (inside == 255).mean() > 0.99           # no pieces of the bottle erased
+
+
 def test_product_is_trimmed_and_centred_with_even_margins():
     _, a = _tidy(_bottle(body=(40, 120, 200)))
     import numpy as np

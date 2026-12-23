@@ -55,6 +55,8 @@ PHOTO_SIZE = 600          # output square, px: the catalogue photos are at most 
 PHOTO_FILL = 0.86         # product's longer side as a share of the square (even margins)
 _LIGHT = 232              # background pixels: every channel at least this bright...
 _CHROMA = 18              # ...and nearly grey (max - min channel)
+_EDGE_LOW, _EDGE_HIGH = 8, 24  # product outline (Canny thresholds): low, so the faint outline of a white
+                               # bottle on a light grey background still stops the fill
 
 
 def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL) -> bytes:
@@ -84,7 +86,7 @@ def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL) ->
     alpha = np.full((h, w), 255, np.uint8)
     if np.concatenate(sides).mean() >= 0.6 or sum(s.mean() >= 0.9 for s in sides) >= 2:
         grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-        edges = cv2.dilate(cv2.Canny(grey, 20, 60), np.ones((3, 3), np.uint8))
+        edges = cv2.dilate(cv2.Canny(grey, _EDGE_LOW, _EDGE_HIGH), np.ones((3, 3), np.uint8))
         passable = (plain & (edges == 0)).astype(np.uint8)
         _, lab = cv2.connectedComponents(passable, connectivity=4)
         touching = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
