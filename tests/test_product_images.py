@@ -164,3 +164,20 @@ def test_gallery_is_in_sync_with_the_photo_list():
     shown = sum(len(re.findall(r"<img ", p.read_text(encoding="utf-8"))) for p in pages)
     with_photo = len(pi._table(str(pi.IMAGES_CSV)))
     assert shown == with_photo, "gallery out of date: run python tools/make_gallery.py"
+
+
+def test_a_page_without_a_photo_still_gives_its_link(tmp_path):
+    csv = tmp_path / "images.csv"
+    csv.write_text("brand,product,page_url,image_url,match\n"
+                   "Anua,Cleanser,https://inkeedecoder.com/products/b,,address\n"
+                   "COSRX,Missing,,,none\n", encoding="utf-8")
+    assert pi._pages(str(csv))[("Anua", "Cleanser")] == "https://inkeedecoder.com/products/b"
+    assert ("COSRX", "Missing") not in pi._pages(str(csv))
+
+
+def test_routine_product_without_a_photo_keeps_its_ingredients_link():
+    # Anua Heartleaf Gentle Facial Cleanser: INKEEDecoder has its page, but no photo on it
+    from skiniq.products import load_products
+    p = next(p for p in load_products() if (p.brand, p.name) == ("Anua", "Heartleaf Gentle Facial Cleanser"))
+    assert pi.product_image(p.brand, p.name) is None
+    assert pi.product_page(p.brand, p.name) == "https://inkeedecoder.com/products/anua-heartleaf-gentle-facial-cleanser"

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from skiniq.age_guidance import age_guidance
 from skiniq.fusion import KNOWN_CONDITION_SCORE, USCE
-from skiniq.product_images import product_image
+from skiniq.product_images import product_image, product_page
 from skiniq.products import Product, ingredient_info
 from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
 from skiniq.rules.safety_medical import PREFERENCE_REASON, and_list
@@ -238,7 +238,7 @@ def explain_product(rec: Recommendation, usce: USCE) -> dict:
         "why": benefits,
         "cautions": rec.assessment.cautions,
         "image_url": photo.get("image_url"),   # INKEEDecoder product photo (None if not found)
-        "image_source": photo.get("page_url"),
+        "image_source": product_page(rec.product.brand, rec.product.name),   # also for a page without a photo
     }
 
 

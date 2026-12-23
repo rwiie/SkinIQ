@@ -25,12 +25,27 @@ def _table(path: str = str(IMAGES_CSV)) -> dict[tuple[str, str], dict[str, str]]
         return {(r["brand"], r["product"]): r for r in csv.DictReader(f) if r.get("image_url")}
 
 
+@lru_cache(maxsize=1)
+def _pages(path: str = str(IMAGES_CSV)) -> dict[tuple[str, str], str]:
+    """INKEEDecoder page of every matched product, with or without a photo on it."""
+    p = Path(path)
+    if not p.exists():
+        return {}
+    with p.open(newline="", encoding="utf-8") as f:
+        return {(r["brand"], r["product"]): r["page_url"] for r in csv.DictReader(f) if r.get("page_url")}
+
+
 def product_image(brand: str, name: str) -> dict[str, str] | None:
     """{'image_url', 'page_url'} for a catalogue product, or None if no photo was found."""
     row = _table().get((brand, name))
     if not row:
         return None
     return {"image_url": row["image_url"], "page_url": row["page_url"]}
+
+
+def product_page(brand: str, name: str) -> str | None:
+    """The product's INKEEDecoder page (its full ingredient list), also when the page has no photo."""
+    return _pages().get((brand, name))
 
 
 # ---- tidy product photo: remove the plain background, trim, centre on a square ----------------

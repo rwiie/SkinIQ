@@ -13,7 +13,7 @@ from skiniq.config import SKIN_TYPES
 from skiniq.explain import STEP_PURPOSE, step_label
 from skiniq.recommender import FORMULATION_FUNCTIONS
 from skiniq.pipeline import EVENING, FREQUENCY, MORNING
-from skiniq.product_images import SOURCE_NAME, product_image
+from skiniq.product_images import SOURCE_NAME, product_image, product_page
 from skiniq.products import ingredient_info, load_products
 from skiniq.questionnaire import SKIN_TYPE_MEANING
 
@@ -104,7 +104,7 @@ def catalogue() -> tuple[dict, ...]:
         rows.append({"id": p.id, "brand": p.brand, "name": p.name,
                      "category": CATEGORY_LABELS.get(p.category, p.category), "step": p.step,
                      "key_ingredients": _actives(p.ingredients),
-                     "photo_url": image.get("image_url"), "page_url": image.get("page_url")})
+                     "photo_url": image.get("image_url"), "page_url": product_page(p.brand, p.name)})
     return tuple(rows)
 
 
