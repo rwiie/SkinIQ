@@ -16,6 +16,8 @@ Methods, chosen per product by reviewing the results by eye (no one model suits 
                      from the border; for white products on white, which the models lose
   ...-filled         any of the above with holes inside the product filled
   ...-hull           any of the above made convex (for boxes, tubes and flat packs)
+  ...-at-X-Y         keep only the part touching the point X% across, Y% down (when a photo shows
+                     more than one item); the app then centres on that part
 Run from the repository root:
 
     python tools/make_photo_cutouts.py           # shapes still missing
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import io
 import sys
 from pathlib import Path
@@ -50,6 +53,7 @@ FILES = {"u2netp": RELEASES + "u2netp.onnx", "silueta": RELEASES + "silueta.onnx
          "birefnet": BIREFNET + "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"}
 BASES = set(MODELS) | {"gc-u2netp", "gc-isnet", "white"}
 METHODS = BASES | {f"{b}-{f}" for b in BASES for f in ("filled", "hull")}
+AT = re.compile(r"-at-(\d{1,2})-(\d{1,2})$")  # "...-at-28-55": the part at 28% across, 55% down
 WHITE = 254                                # "pure white" background, every channel
 CUT = 0.5                                  # the model's confidence that a pixel is product...
 SOFT = 0.1                                 # ...made sharp: unsure pixels go fully in or out
@@ -149,10 +153,23 @@ def convex(a: np.ndarray) -> np.ndarray:
     return out.astype(np.float32)
 
 
+def only_part(a: np.ndarray, fx: float, fy: float) -> np.ndarray:
+    """0/1 mask of just the connected part of the product mask at (fx, fy) of the photo's size."""
+    import cv2
+    m = (a > 0.5).astype(np.uint8)
+    _, lab = cv2.connectedComponents(m, connectivity=8)
+    k = lab[int(fy * (m.shape[0] - 1)), int(fx * (m.shape[1] - 1))]
+    if k == 0:
+        raise ValueError(f"no product at {fx:.0%}, {fy:.0%}")
+    return (lab == k).astype(np.float32)
+
+
 def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
     """Greyscale cut-out (white = product) at the photo's size."""
     import cv2
     photo = photo.convert("RGB")
+    at = AT.search(method)
+    method = AT.sub("", method)
     finish = next((f for f in ("filled", "hull") if method.endswith("-" + f)), "")
     base = method[: -len(finish) - 1] if finish else method
     if base == "white":
@@ -165,6 +182,8 @@ def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
         y = fill_holes(y)
     elif finish == "hull":
         y = convex(y)
+    if at:
+        y = only_part(y, int(at[1]) / 100, int(at[2]) / 100)
     y = cv2.GaussianBlur(y.astype(np.float32), (3, 3), 0)  # soft edge, as for the automatic removal
     return Image.fromarray((y * 255).astype(np.uint8), "L")
 
@@ -176,7 +195,7 @@ def main() -> None:
     with CUTOUTS_CSV.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     wanted = [(r["brand"], r["product"]) for r in rows]
-    bad = {r["method"] for r in rows} - METHODS
+    bad = {r["method"] for r in rows if AT.sub("", r["method"]) not in METHODS}
     if bad:
         raise SystemExit(f"unknown method(s) {bad}; use one of {sorted(METHODS)}")
     CUTOUTS_DIR.mkdir(exist_ok=True)
