@@ -389,7 +389,20 @@ def _step(i: int, step: dict, st: dict, width: float, photo: bytes | None, sourc
                                  ("ROUNDEDCORNERS", [3.5 * mm] * 4), ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     label = f"<font color='{OLIVE.hexval().replace('0x', '#')}'>{i:02d}</font>&nbsp;&nbsp;{_clean(step['label'].upper())}"
-    product: list = [Paragraph(label, st["label"]), Spacer(1, 5), picture, Spacer(1, 5),
+    head = Paragraph(label, st["label"])
+    if step.get("optional"):   # as the results page: a small outlined tag at the top right
+        tag_w = 12 * mm
+        tag = Table([[Paragraph("Optional", ParagraphStyle("opt", parent=st["tiny"], fontSize=6, leading=7.5,
+                                                           textColor=INK_SOFT, alignment=1))]],
+                    colWidths=[tag_w], hAlign="RIGHT")
+        tag.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, LINE), ("ROUNDEDCORNERS", [2 * mm] * 4),
+                                 ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                                 ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
+        head = Table([[head, tag]], colWidths=[first - 8 - tag_w, tag_w], hAlign="LEFT")
+        head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                  ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                  ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    product: list = [head, Spacer(1, 5), picture, Spacer(1, 5),
                      Paragraph(_clean(p["brand"]), st["strong"]), Paragraph(_clean(p["name"]), st["small"])]
     if p.get("image_source"):
         product += [Spacer(1, 3), Paragraph(f"<link href='{escape(p['image_source'])}'><u>Full ingredients on "

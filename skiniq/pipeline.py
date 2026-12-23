@@ -166,11 +166,12 @@ def frequency(routine: str, step: str, usce: USCE) -> str:
     return FREQUENCY[(routine, step)]
 
 
-# With a simple routine (sensitive skin, a skin condition or pregnancy), only cleanser, serum, moisturizer
-# and sunscreen are essential: the other steps are marked optional
+# With a simple routine (sensitive skin, a skin condition or pregnancy), only cleanser, moisturizer and
+# sunscreen are essential: the other steps, the serum included, are marked optional
 OPTIONAL_STEPS = {
-    "morning": {"toner", "essence"},
-    "evening": {"first_cleanser", "exfoliator", "toner", "essence", "sheet_mask", "eye_mask", "sleeping_mask"},
+    "morning": {"toner", "essence", "treatment"},
+    "evening": {"first_cleanser", "exfoliator", "toner", "essence", "treatment", "sheet_mask", "eye_mask",
+                "sleeping_mask"},
 }
 
 
