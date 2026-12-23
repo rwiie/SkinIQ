@@ -9,8 +9,13 @@ models need 260 MB of memory or more, too much for the server, so they run here 
 Methods, chosen per product by reviewing the results by eye (no one model suits every photo):
   u2netp, silueta    U^2-Net (4.5 MB / 43 MB)
   isnet              IS-Net general use (178 MB): finer edges, but may miss low-contrast parts
+  birefnet           BiRefNet general, Swin-tiny (224 MB): the best all-round, removes black bars
   gc-u2netp, gc-isnet  the model's shape refined with GrabCut, which fits the edge to the photo's
                      colours (removes leftover shadows and black bars)
+  white              no model: the photo's pure-white background (all channels >= 254) reached
+                     from the border; for white products on white, which the models lose
+  ...-filled         any of the above with holes inside the product filled
+  ...-hull           any of the above made convex (for boxes, tubes and flat packs)
 Run from the repository root:
 
     python tools/make_photo_cutouts.py           # shapes still missing
@@ -35,10 +40,17 @@ sys.path.insert(0, str(ROOT))
 from skiniq.product_images import CUTOUTS_CSV, CUTOUTS_DIR, cutout_name, product_image  # noqa: E402
 
 RELEASES = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
-U2NET = (320, (0.485, 0.456, 0.406), (0.229, 0.224, 0.225))  # input size, mean, std
-MODELS = {"u2netp": U2NET, "silueta": U2NET, "isnet": (1024, (0.5, 0.5, 0.5), (1.0, 1.0, 1.0))}
-FILES = {"u2netp": "u2netp.onnx", "silueta": "silueta.onnx", "isnet": "isnet-general-use.onnx"}
-METHODS = set(MODELS) | {"gc-u2netp", "gc-isnet"}
+BIREFNET = "https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/"
+IMAGENET = ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))
+# input size, mean, std, whether the output is a logit
+MODELS = {"u2netp": (320, *IMAGENET, False), "silueta": (320, *IMAGENET, False),
+          "isnet": (1024, (0.5, 0.5, 0.5), (1.0, 1.0, 1.0), False), "birefnet": (1024, *IMAGENET, True)}
+FILES = {"u2netp": RELEASES + "u2netp.onnx", "silueta": RELEASES + "silueta.onnx",
+         "isnet": RELEASES + "isnet-general-use.onnx",
+         "birefnet": BIREFNET + "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"}
+BASES = set(MODELS) | {"gc-u2netp", "gc-isnet", "white"}
+METHODS = BASES | {f"{b}-{f}" for b in BASES for f in ("filled", "hull")}
+WHITE = 254                                # "pure white" background, every channel
 CUT = 0.5                                  # the model's confidence that a pixel is product...
 SOFT = 0.1                                 # ...made sharp: unsure pixels go fully in or out
 _sessions: dict = {}
@@ -48,25 +60,33 @@ def session(model: str):
     """ONNX session for a model, downloaded to models/ (gitignored) on first use."""
     import onnxruntime as ort
     if model not in _sessions:
-        path = ROOT / "models" / FILES[model]
+        path = ROOT / "models" / FILES[model].rsplit("/", 1)[1]
         if not path.exists():
             path.parent.mkdir(exist_ok=True)
-            r = requests.get(RELEASES + FILES[model], timeout=600)
+            r = requests.get(FILES[model], timeout=600)
             r.raise_for_status()
             path.write_bytes(r.content)
-        _sessions[model] = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        opts = ort.SessionOptions()
+        opts.enable_cpu_mem_arena = False  # the big models otherwise hold several GB
+        _sessions[model] = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
     return _sessions[model]
 
 
 def confidence(model: str, photo: Image.Image) -> np.ndarray:
     """The model's 0-1 confidence, per pixel at the photo's size, that the pixel is product."""
     sess = session(model)
-    size, mean, std = MODELS[model]
-    x = np.asarray(photo.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
-    x = x / max(float(x.max()), 1e-6)
+    size, mean, std, logit = MODELS[model]
+    if logit:  # BiRefNet: plain resize, final output is a logit
+        x = np.asarray(photo.resize((size, size), Image.BILINEAR)).astype(np.float32) / 255
+    else:
+        x = np.asarray(photo.resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
+        x = x / max(float(x.max()), 1e-6)
     x = ((x - mean) / std).transpose(2, 0, 1)[None].astype(np.float32)
-    y = sess.run(None, {sess.get_inputs()[0].name: x})[0][0, 0]
-    y = (y - y.min()) / (y.max() - y.min() + 1e-6)
+    if logit:
+        y = 1 / (1 + np.exp(-sess.run(None, {sess.get_inputs()[0].name: x})[-1][0, 0]))
+    else:
+        y = sess.run(None, {sess.get_inputs()[0].name: x})[0][0, 0]
+        y = (y - y.min()) / (y.max() - y.min() + 1e-6)
     return np.asarray(Image.fromarray((y * 255).astype(np.uint8)).resize(photo.size, Image.LANCZOS)) / 255
 
 
@@ -90,14 +110,61 @@ def grabcut(photo: Image.Image, conf: np.ndarray) -> np.ndarray:
     return a.astype(np.float32)
 
 
+def white(photo: Image.Image) -> np.ndarray:
+    """0/1 product mask: everything but the pure-white background connected to the photo's border."""
+    import cv2
+    plain = (np.asarray(photo).min(axis=2) >= WHITE).astype(np.uint8)
+    _, lab = cv2.connectedComponents(plain, connectivity=4)
+    edge = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
+    return (~np.isin(lab, edge[edge > 0])).astype(np.float32)
+
+
+def fill_holes(a: np.ndarray) -> np.ndarray:
+    """0/1 mask with enclosed gaps filled and specks far smaller than the product dropped."""
+    import cv2
+    m = (a > 0.5).astype(np.uint8)
+    h, w = m.shape
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(1 - m, connectivity=4)
+    for k in range(1, n):
+        x, y, bw, bh, _ = stats[k]
+        if x > 0 and y > 0 and x + bw < w and y + bh < h:  # background not reaching the border
+            m[lab == k] = 1
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    if n > 1:
+        biggest = stats[1:, cv2.CC_STAT_AREA].max()
+        for k in range(1, n):
+            if stats[k, cv2.CC_STAT_AREA] < 0.03 * biggest:
+                m[lab == k] = 0
+    return m.astype(np.float32)
+
+
+def convex(a: np.ndarray) -> np.ndarray:
+    """0/1 mask of the convex hull around the (hole-filled) product."""
+    import cv2
+    m = fill_holes(a)
+    out = np.zeros(m.shape, np.uint8)
+    pts = cv2.findNonZero(m.astype(np.uint8))
+    if pts is not None:
+        cv2.fillPoly(out, [cv2.convexHull(pts)], 1)
+    return out.astype(np.float32)
+
+
 def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
     """Greyscale cut-out (white = product) at the photo's size."""
     import cv2
     photo = photo.convert("RGB")
-    if method.startswith("gc-"):
-        y = grabcut(photo, confidence(method[3:], photo))
+    finish = next((f for f in ("filled", "hull") if method.endswith("-" + f)), "")
+    base = method[: -len(finish) - 1] if finish else method
+    if base == "white":
+        y = white(photo)
+    elif base.startswith("gc-"):
+        y = grabcut(photo, confidence(base[3:], photo))
     else:
-        y = np.clip((confidence(method, photo) - CUT) / SOFT + 0.5, 0, 1)
+        y = np.clip((confidence(base, photo) - CUT) / SOFT + 0.5, 0, 1)
+    if finish == "filled":
+        y = fill_holes(y)
+    elif finish == "hull":
+        y = convex(y)
     y = cv2.GaussianBlur(y.astype(np.float32), (3, 3), 0)  # soft edge, as for the automatic removal
     return Image.fromarray((y * 255).astype(np.uint8), "L")
 
