@@ -13,7 +13,8 @@ from skiniq.fusion import KNOWN_CONDITION_SCORE, USCE
 from skiniq.product_images import product_image, product_page
 from skiniq.products import Product, ingredient_info
 from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
-from skiniq.rules.safety_medical import PREFERENCE_REASON, and_list
+from skiniq.questionnaire import QUESTIONS_BY_ID
+from skiniq.rules.safety_medical import CONDITION_AVOID, CONDITION_EXCLUDE_ITEMS, PREFERENCE_REASON, and_list
 
 CONCERN_LABELS = {
     "acne": "acne", "blackheads": "blackheads", "hyperpigmentation": "dark spots / hyperpigmentation",
@@ -133,6 +134,36 @@ def _dark_spot_tip(c) -> str:
             "consistent skincare and daily sun protection are important.")
 
 
+def _condition_tip(usce: USCE) -> str | None:
+    """What was left out and what is cautioned for the skin conditions reported in Q3 (melasma included).
+    Up to two conditions (and six cautioned ingredients) are named in full; more would make the tip too
+    long, and each product's caution names its ingredients anyway."""
+    order = list(QUESTIONS_BY_ID["known_conditions"].options)
+    listed = sorted((c for c in usce.known_conditions if c in CONDITION_AVOID), key=order.index)
+    names = [c.replace("_", " ") for c in listed] + list(usce.other_conditions)
+    if not names:
+        return None
+    one = len(names) == 1
+    it, worse = ("it", f"make {names[0]} worse") if one else ("they", "make these conditions worse")
+    flare = f"See a dermatologist if {it} flare{'s' if one else ''}."
+    items = [i for c in listed for i in CONDITION_AVOID[c][0]]
+    if len(names) > 2 or len(set(items) - CONDITION_EXCLUDE_ITEMS) > 6:
+        return (f"You reported {and_list(names)}: fragrance, essential oils and other ingredients that "
+                f"can trigger these conditions were excluded, and others that may {worse} are marked with a "
+                f"caution naming the ingredient. {flare}")
+    removed = (["fragrance", "essential oils"] if usce.medical_conditions else []) + \
+        [i for i in dict.fromkeys(items) if i in CONDITION_EXCLUDE_ITEMS]
+    cautioned = [i.replace("a physical scrub", "physical scrubs") for i in dict.fromkeys(items)
+                 if i not in CONDITION_EXCLUDE_ITEMS]
+    parts = []
+    if removed:
+        parts.append(f"{and_list(removed)} {'was' if len(removed) == 1 else 'were'} excluded")
+    if cautioned:
+        verb, they = ("is", "it") if len(cautioned) == 1 else ("are", "they")
+        parts.append(f"{and_list(cautioned)} {verb} marked with a caution, as {they} can {worse}")
+    return f"You reported {and_list(names)}: {', and '.join(parts)}. {flare}"
+
+
 def personalised_advice(usce: USCE) -> list[str]:
     """Section 2: short, rule-based skincare advice for this user."""
     tips = []
@@ -151,9 +182,9 @@ def personalised_advice(usce: USCE) -> list[str]:
     if usce.pregnant:
         tips.append("Pregnancy or breastfeeding: retinoids and hydroquinone were excluded; check new actives "
                     "with your doctor.")
-    if usce.medical_conditions:
-        tips.append("You reported " + ", ".join(c.replace("_", " ") for c in usce.medical_conditions)
-                    + ": fragrance and essential oils were excluded. See a dermatologist if it flares.")
+    condition_tip = _condition_tip(usce)
+    if condition_tip:
+        tips.append(condition_tip)
     if usce.other_conditions:
         tips.append("SkinIQ has no specific rules for " + ", ".join(usce.other_conditions)
                     + ", so gentle products were chosen. Check with a dermatologist before starting new actives.")
