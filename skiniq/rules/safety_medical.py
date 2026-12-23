@@ -73,6 +73,13 @@ def _irritants(p) -> str:
     return ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _aggravated(p, u) -> list[str]:
+    """The user's conditions this product is flagged for: its "Rosacea" tag covers rosacea, its
+    "Eczema" tag the eczema-like conditions (e.g. ["eczema", "seborrheic dermatitis"])."""
+    return [c.replace("_", " ") for c in u.medical_conditions
+            if (c == "rosacea" and "Rosacea" in p.tags) or (c in ECZEMA_LIKE and "Eczema" in p.tags)]
+
+
 def and_list(items: list[str]) -> str:
     """"a", "a and b", "a, b and c"."""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -175,11 +182,10 @@ RULES: list[Rule] = [
         "S3_medical_aggravates", KB,
         "Rosacea or eczema-type condition -> caution for products flagged as aggravating it",
         applies=lambda u: bool(u.medical_conditions),
-        matches=lambda p, u: ("rosacea" in u.medical_conditions and "Rosacea" in p.tags)
-        or (any(c in u.medical_conditions for c in ECZEMA_LIKE) and "Eczema" in p.tags),
+        matches=lambda p, u: bool(_aggravated(p, u)),
         action=Action.CAUTION, weight=-0.25,
          source="Product dataset tags",
-        reason="Contains ingredients flagged as possibly aggravating your skin condition",
+        reason=lambda p, u: f"Contains ingredients flagged as possibly aggravating {and_list(_aggravated(p, u))}",
     ),
     Rule(
         "S4_sensitive_irritating", KB,

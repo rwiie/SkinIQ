@@ -218,6 +218,37 @@ def test_eczema_cautions_eczema_flagged_product(user):
     assert fired(user(known_conditions=["eczema"]), product(tags={"Eczema"}), "S3_medical_aggravates") is not None
 
 
+def test_aggravates_note_names_the_users_condition(user):
+    u = user(known_conditions=["rosacea"])
+    assert fired(u, product(tags={"Rosacea"}), "S3_medical_aggravates").reason == (
+        "Contains ingredients flagged as possibly aggravating rosacea")
+
+
+def test_aggravates_note_names_only_the_conditions_the_product_is_flagged_for(user):
+    # rosacea and seborrheic dermatitis reported, product flagged for eczema only: rosacea is left out
+    u = user(known_conditions=["rosacea", "seborrheic_dermatitis", "melasma"])
+    assert fired(u, product(tags={"Eczema"}), "S3_medical_aggravates").reason == (
+        "Contains ingredients flagged as possibly aggravating seborrheic dermatitis")
+    assert fired(u, product(tags={"Rosacea", "Eczema"}), "S3_medical_aggravates").reason == (
+        "Contains ingredients flagged as possibly aggravating rosacea and seborrheic dermatitis")
+
+
+def test_aggravates_note_names_dermatitis_and_psoriasis(user):
+    # dermatitis and psoriasis are eczema-like: the "Eczema" tag covers them, the "Rosacea" tag doesn't
+    assert fired(user(known_conditions=["dermatitis"]), product(tags={"Eczema"}), "S3_medical_aggravates").reason == (
+        "Contains ingredients flagged as possibly aggravating dermatitis")
+    u = user(known_conditions=["dermatitis", "psoriasis"])
+    assert fired(u, product(tags={"Eczema"}), "S3_medical_aggravates").reason == (
+        "Contains ingredients flagged as possibly aggravating dermatitis and psoriasis")
+    assert fired(u, product(tags={"Rosacea"}), "S3_medical_aggravates") is None
+
+
+def test_aggravates_skips_conditions_without_a_tag(user):
+    # melasma and a typed "other" condition have no dataset tag, so nothing is flagged for them
+    u = user(known_conditions=["melasma", "other"], known_conditions_other="Perioral dermatitis")
+    assert fired(u, product(tags={"Rosacea", "Eczema"}), "S3_medical_aggravates") is None
+
+
 def test_sensitive_cautions_irritating(user):
     u = user(sensitivity="highly")
     assert fired(u, product(tags={"Irritating"}), "S4_sensitive_irritating").action is Action.CAUTION
