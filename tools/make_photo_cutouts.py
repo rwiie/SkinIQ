@@ -18,6 +18,9 @@ Methods, chosen per product by reviewing the results by eye (no one model suits 
   ...-hull           any of the above made convex (for boxes, tubes and flat packs)
   ...-at-X-Y         keep only the part touching the point X% across, Y% down (when a photo shows
                      more than one item); the app then centres on that part
+  ...-in(X:Y X:Y ...)  keep only what is inside this outline (points in % across:down), for an
+                     item that touches another; where the outline crosses the product the cut
+                     snaps to the nearest edge in the photo (GrabCut in a narrow band)
 Run from the repository root:
 
     python tools/make_photo_cutouts.py           # shapes still missing
@@ -54,6 +57,8 @@ FILES = {"u2netp": RELEASES + "u2netp.onnx", "silueta": RELEASES + "silueta.onnx
 BASES = set(MODELS) | {"gc-u2netp", "gc-isnet", "white"}
 METHODS = BASES | {f"{b}-{f}" for b in BASES for f in ("filled", "hull")}
 AT = re.compile(r"-at-(\d{1,2})-(\d{1,2})$")  # "...-at-28-55": the part at 28% across, 55% down
+IN = re.compile(r"-in\(((?:\d{1,3}:\d{1,3} ?)+)\)$")  # "...-in(10:5 50:5 50:100 10:100)"
+BAND = 0.03                                # how far (share of the photo) the cut may move to an edge
 WHITE = 254                                # "pure white" background, every channel
 CUT = 0.5                                  # the model's confidence that a pixel is product...
 SOFT = 0.1                                 # ...made sharp: unsure pixels go fully in or out
@@ -164,10 +169,35 @@ def only_part(a: np.ndarray, fx: float, fy: float) -> np.ndarray:
     return (lab == k).astype(np.float32)
 
 
+def within(photo: Image.Image, a: np.ndarray, pts: list[tuple[float, float]]) -> np.ndarray:
+    """0/1 mask of the product inside the outline pts (fractions across, down); GrabCut moves the cut
+    to the photo's own edge within BAND of the outline."""
+    import cv2
+    h, w = a.shape
+    m = (a > 0.5).astype(np.uint8)
+    poly = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(poly, [np.round([(x * (w - 1), y * (h - 1)) for x, y in pts]).astype(np.int32)], 1)
+    r = max(1, round(BAND * max(w, h)))
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    sure_in, near = cv2.erode(poly, k), cv2.dilate(poly, k)
+    g = np.full((h, w), cv2.GC_BGD, np.uint8)  # outside the product or well outside the outline
+    g[(m == 1) & (near == 1)] = cv2.GC_PR_BGD
+    g[(m == 1) & (poly == 1)] = cv2.GC_PR_FGD
+    g[(m == 1) & (sure_in == 1)] = cv2.GC_FGD
+    if (g == cv2.GC_FGD).any() and (g == cv2.GC_BGD).any():
+        bgd, fgd = np.zeros((1, 65)), np.zeros((1, 65))
+        cv2.grabCut(cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR), g, None, bgd, fgd, 5,
+                    cv2.GC_INIT_WITH_MASK)
+    out = ((g == cv2.GC_FGD) | (g == cv2.GC_PR_FGD)) & (m == 1)
+    return fill_holes(out.astype(np.float32))
+
+
 def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
     """Greyscale cut-out (white = product) at the photo's size."""
     import cv2
     photo = photo.convert("RGB")
+    inside = IN.search(method)
+    method = IN.sub("", method)
     at = AT.search(method)
     method = AT.sub("", method)
     finish = next((f for f in ("filled", "hull") if method.endswith("-" + f)), "")
@@ -184,6 +214,9 @@ def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
         y = convex(y)
     if at:
         y = only_part(y, int(at[1]) / 100, int(at[2]) / 100)
+    if inside:
+        pts = [tuple(int(v) / 100 for v in xy.split(":")) for xy in inside[1].split()]
+        y = within(photo, y, pts)
     y = cv2.GaussianBlur(y.astype(np.float32), (3, 3), 0)  # soft edge, as for the automatic removal
     return Image.fromarray((y * 255).astype(np.uint8), "L")
 
@@ -195,7 +228,7 @@ def main() -> None:
     with CUTOUTS_CSV.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     wanted = [(r["brand"], r["product"]) for r in rows]
-    bad = {r["method"] for r in rows if AT.sub("", r["method"]) not in METHODS}
+    bad = {r["method"] for r in rows if AT.sub("", IN.sub("", r["method"])) not in METHODS}
     if bad:
         raise SystemExit(f"unknown method(s) {bad}; use one of {sorted(METHODS)}")
     CUTOUTS_DIR.mkdir(exist_ok=True)
