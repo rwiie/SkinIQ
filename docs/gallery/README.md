@@ -1,6 +1,6 @@
 # Product photo gallery
 
-Photos of the 1676 catalogue products, from INKEEDecoder (formerly INCIDecoder). 1355 products (81%) have a photo; every match was checked against the name on the product's own page.
+Photos of the 1676 catalogue products, from INKEEDecoder (formerly INCIDecoder). 1357 products (81%) have a photo; every match was checked against the name on the product's own page.
 
 These are the original photos. In the app and the PDF the background is removed and each product is trimmed and centred at the same size (`tidy_photo` in `skiniq/product_images.py`).
 
@@ -9,9 +9,9 @@ These are the original photos. In the app and the PDF the background is removed 
 | [First cleanser](first_cleanser.md) | 38 | 37 |
 | [Second cleanser](cleanser.md) | 189 | 147 |
 | [Exfoliator / wash-off mask](exfoliator.md) | 132 | 108 |
-| [Toner](toner.md) | 208 | 179 |
+| [Toner](toner.md) | 208 | 180 |
 | [Essence](essence.md) | 86 | 77 |
-| [Serum / ampoule / spot treatment](treatment.md) | 300 | 242 |
+| [Serum / ampoule / spot treatment](treatment.md) | 300 | 243 |
 | [Sheet mask](sheet_mask.md) | 195 | 129 |
 | [Eye mask](eye_mask.md) | 9 | 8 |
 | [Moisturizer](moisturizer.md) | 323 | 266 |
