@@ -40,7 +40,7 @@ from pydantic import BaseModel
 
 from skiniq.environment import EnvironmentData, WeatherError, coordinates_label, fetch_weather_at
 from skiniq.pipeline import analyse, load_classifier
-from skiniq.product_images import SOURCE_NAME, tidy_photo
+from skiniq.product_images import SOURCE_NAME, cutout_mask, tidy_photo
 from skiniq.questionnaire import QUESTIONS, SECTIONS
 from skiniq.recommender import default_index
 from skiniq.report import build_pdf
@@ -99,7 +99,7 @@ def product_photo_bytes(url: str) -> bytes | None:
         r = requests.get(url, timeout=8)
         if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
             return None
-        return tidy_photo(r.content)
+        return tidy_photo(r.content, mask=cutout_mask(url))
     except (requests.RequestException, ValueError):
         return None
 

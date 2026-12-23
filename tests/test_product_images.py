@@ -198,3 +198,42 @@ def test_routine_product_without_a_photo_keeps_its_ingredients_link():
     p = next(p for p in load_products() if (p.brand, p.name) == ("Anua", "Heartleaf Gentle Facial Cleanser"))
     assert pi.product_image(p.brand, p.name) is None
     assert pi.product_page(p.brand, p.name) == "https://inkeedecoder.com/products/anua-heartleaf-gentle-facial-cleanser"
+
+
+def test_saved_cutout_shape_replaces_the_automatic_background_removal():
+    # a busy background the automatic removal would keep; the saved shape cuts out only the product
+    import io
+
+    import numpy as np
+    from PIL import Image, ImageDraw
+    photo = Image.new("RGB", (200, 400), (120, 160, 90))
+    ImageDraw.Draw(photo).rectangle((60, 80, 140, 360), fill=(250, 250, 250))
+    shape = Image.new("L", (100, 200), 0)              # saved at another size: resized to the photo
+    ImageDraw.Draw(shape).rectangle((30, 40, 70, 180), fill=255)
+    buf = io.BytesIO()
+    shape.save(buf, format="PNG")
+    a = np.asarray(Image.open(io.BytesIO(pi.tidy_photo(_png(photo), mask=buf.getvalue()))))
+    c = pi.PHOTO_SIZE // 2
+    assert a[0, 0, 3] == 0 and a[c, c, 3] == 255         # background gone, product kept
+    assert tuple(a[c, c, :3]) == (250, 250, 250)         # the product's own colours
+
+
+def test_cutout_lookup_is_tied_to_the_photo_address(tmp_path):
+    (tmp_path / pi.cutout_name("https://img/a.jpeg")).write_bytes(b"png")
+    assert pi.cutout_mask("https://img/a.jpeg", tmp_path) == b"png"
+    assert pi.cutout_mask("https://img/b.jpeg", tmp_path) is None
+
+
+def test_every_listed_cutout_has_its_saved_shape():
+    # tools/make_photo_cutouts.py must be run after editing data/knowledge/photo_cutouts.csv
+    import csv
+    with pi.CUTOUTS_CSV.open(newline="", encoding="utf-8") as f:
+        listed = [(r["brand"], r["product"]) for r in csv.DictReader(f)]
+    assert listed
+    names = set()
+    for brand, name in listed:
+        photo = pi.product_image(brand, name)
+        assert photo, f"{brand} {name} has no photo"
+        assert pi.cutout_mask(photo["image_url"]), f"{brand} {name}: run tools/make_photo_cutouts.py"
+        names.add(pi.cutout_name(photo["image_url"]))
+    assert {p.name for p in pi.CUTOUTS_DIR.glob("*.png")} == names  # no stale shapes left behind

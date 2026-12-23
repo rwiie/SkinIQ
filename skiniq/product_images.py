@@ -9,10 +9,17 @@ when shown, and the app links back to the product page as the source.
 from __future__ import annotations
 
 import csv
+import hashlib
 from functools import lru_cache
 from pathlib import Path
 
 IMAGES_CSV = Path(__file__).resolve().parent.parent / "data" / "knowledge" / "product_images.csv"
+# Cut-out shapes for photos the automatic background removal gets wrong (busy or coloured
+# backgrounds, white products on white). Made once by tools/make_photo_cutouts.py with a small
+# segmentation model for the products in CUTOUTS_CSV; only the shape (a greyscale mask) is stored,
+# the photo itself still comes from INKEEDecoder.
+CUTOUTS_CSV = IMAGES_CSV.parent / "photo_cutouts.csv"
+CUTOUTS_DIR = IMAGES_CSV.parent / "photo_cutouts"
 SOURCE_NAME = "INKEEDecoder"
 
 
@@ -48,6 +55,17 @@ def product_page(brand: str, name: str) -> str | None:
     return _pages().get((brand, name))
 
 
+def cutout_name(image_url: str) -> str:
+    """File name of a photo's saved cut-out: tied to the photo's address, so a new photo needs a new one."""
+    return hashlib.sha1(image_url.encode()).hexdigest()[:16] + ".png"
+
+
+def cutout_mask(image_url: str, folder: Path = CUTOUTS_DIR) -> bytes | None:
+    """The saved cut-out shape (greyscale PNG, white = product) for this photo, or None."""
+    path = folder / cutout_name(image_url)
+    return path.read_bytes() if path.is_file() else None
+
+
 # ---- tidy product photo: remove the plain background, trim, centre on a square ----------------
 
 PHOTO_SIZE = 600          # output square, px: the catalogue photos are at most 600 px, and cards on
@@ -59,8 +77,10 @@ _EDGE_LOW, _EDGE_HIGH = 8, 24  # product outline (Canny thresholds): low, so the
                                # bottle on a light grey background still stops the fill
 
 
-def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL) -> bytes:
+def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL, mask: bytes | None = None) -> bytes:
     """PNG of the product on a transparent square, trimmed and centred with even margins.
+
+    With `mask` (a saved cut-out, see cutout_mask) the product is cut out along that shape instead.
 
     The background is removed only when the photo has a plain light (white/grey) background:
     near-white pixels connected to the photo's border become transparent, but the fill stops at
@@ -84,7 +104,9 @@ def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL) ->
     plain = (mn >= _LIGHT) & (mx - mn <= _CHROMA)
     sides = [plain[0], plain[-1], plain[:, 0], plain[:, -1]]
     alpha = np.full((h, w), 255, np.uint8)
-    if np.concatenate(sides).mean() >= 0.6 or sum(s.mean() >= 0.9 for s in sides) >= 2:
+    if mask is not None:
+        alpha = np.asarray(Image.open(io.BytesIO(mask)).convert("L").resize((w, h), Image.LANCZOS))
+    elif np.concatenate(sides).mean() >= 0.6 or sum(s.mean() >= 0.9 for s in sides) >= 2:
         grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         edges = cv2.dilate(cv2.Canny(grey, _EDGE_LOW, _EDGE_HIGH), np.ones((3, 3), np.uint8))
         passable = (plain & (edges == 0)).astype(np.uint8)
