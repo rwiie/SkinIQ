@@ -546,6 +546,50 @@ def test_condition_avoid_names_every_ingredient_found(user):
                         "which can damage the skin barrier and trigger dryness and itching with eczema")
 
 
+def test_sensitive_cautions_a_single_strong_acid(user):
+    u = user(sensitivity="moderately")
+    f = fired(u, product("Water", "Glycolic Acid", step="exfoliator"), "S4_sensitive_strong_exfoliant")
+    assert f.action is Action.CAUTION
+    assert f.reason == "Contains Glycolic Acid, a strong exfoliant that may irritate sensitive skin"
+    assert fired(u, product("Water", "Salicylic Acid", step="exfoliator"), "S4_sensitive_strong_exfoliant") is not None
+    assert fired(u, product("Water", "Glycolic Acid", "Tartaric Acid", step="exfoliator"),
+                 "S4_sensitive_strong_exfoliant").reason == (
+        "Contains Glycolic Acid and Tartaric Acid, strong exfoliants that may irritate sensitive skin")
+
+
+def test_sensitive_cautions_a_physical_scrub(user):
+    f = fired(user(reacts_to_products="yes"), product(name="Black Sugar Scrub", step="exfoliator"), "S4_sensitive_strong_exfoliant")
+    assert f.reason == "A physical scrub, a strong exfoliator that may irritate sensitive skin"
+
+
+def test_strong_exfoliant_caution_skips_gentle_and_non_sensitive(user):
+    u = user(sensitivity="highly")
+    assert fired(u, product("Water", "Gluconolactone", step="exfoliator"), "S4_sensitive_strong_exfoliant") is None   # PHA: gentle
+    assert fired(u, product("Water", "Kaolin", step="exfoliator"), "S4_sensitive_strong_exfoliant") is None
+    not_sensitive = user(sensitivity="slightly", reacts_to_products="sometimes")
+    assert fired(not_sensitive, product("Water", "Glycolic Acid", step="exfoliator"), "S4_sensitive_strong_exfoliant") is None
+
+
+def test_strong_exfoliant_caution_only_in_the_exfoliator_step(user):
+    # lactic acid in a sunscreen or sheet mask is usually a small amount (e.g. a pH adjuster)
+    u = user(sensitivity="highly")
+    for step in ("sunscreen", "sheet_mask", "moisturizer", "toner"):
+        assert fired(u, product("Water", "Lactic Acid", step=step), "S4_sensitive_strong_exfoliant") is None, step
+
+
+def test_strong_exfoliant_caution_is_not_repeated_by_other_rules(user):
+    u = user(sensitivity="highly")
+    # several acid types: I2_multi_acid_sensitive already cautions it
+    assert fired(u, product("Water", "Glycolic Acid", "Salicylic Acid", step="exfoliator"), "S4_sensitive_strong_exfoliant") is None
+    # rosacea's own rule (S5) already names AHA/BHA acids, but not scrubs
+    rosacea = user(known_conditions=["rosacea"])
+    assert fired(rosacea, product("Water", "Lactic Acid", step="exfoliator"), "S4_sensitive_strong_exfoliant") is None
+    assert fired(rosacea, product(name="Peach Scrub", step="exfoliator"), "S4_sensitive_strong_exfoliant") is not None
+    # psoriasis' own rule names both
+    assert fired(user(known_conditions=["psoriasis"]), product(name="Peach Scrub", step="exfoliator"),
+                 "S4_sensitive_strong_exfoliant") is None
+
+
 def test_rule_ids_unique():
     ids = [r.id for r in ALL_RULES]
     assert len(ids) == len(set(ids))

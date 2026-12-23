@@ -39,6 +39,7 @@ Hard exclusions are used only for safety (pregnancy, ingredients the user avoids
 | `S5_eczema_avoid` | Eczema -> caution for drying alcohol, harsh sulfates, lanolin, AHA/BHA exfoliating acids and retinoids | caution | -0.25 | Condition ingredient table (source to be confirmed) |
 | `S5_psoriasis_avoid` | Psoriasis -> caution for drying alcohol, a physical scrub, harsh sulfates and AHA/BHA exfoliating acids | caution | -0.25 | Condition ingredient table (source to be confirmed) |
 | `S4_sensitive_irritating` | Sensitive skin -> caution for products flagged as irritating | caution | -0.20 | Product dataset tags |
+| `S4_sensitive_strong_exfoliant` | Sensitive skin -> caution for strong exfoliators (one AHA/BHA, or a physical scrub) in the exfoliator step | caution | -0.15 | Hakulinen (2025); Schachner et al. (2023) |
 | `S4_sensitive_fragrance` | Sensitive skin -> caution for fragrance, essential oils and drying alcohol | caution | -0.15 | Hakulinen (2025); Schachner et al. (2023) |
 | `S4_sensitive_soothing` | Sensitive skin -> prefer soothing, barrier-repairing products | prefer | +0.10 | Schachner et al. (2023); product dataset tags |
 

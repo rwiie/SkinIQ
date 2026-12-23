@@ -165,6 +165,24 @@ def _condition_avoid_rule(condition: str) -> Rule:
     )
 
 
+def _strong_exfoliant_reason(p, u) -> str | None:
+    """Why a product is a strong exfoliator for a sensitive user, or None when another rule already
+    covers it: several acid types (I2), or a reported condition whose S5 rule names it."""
+    if p.step != "exfoliator":   # acids in other steps are often small amounts (e.g. lactic acid as a pH adjuster)
+        return None
+    strength, why = exfoliation_strength(p)
+    if strength != "strong" or len(p.exfoliants) >= 2:
+        return None
+    item = "a physical scrub" if why == "physical scrub" else "AHA/BHA exfoliating acids"
+    if any(item in CONDITION_AVOID[c][0] for c in u.known_conditions if c in CONDITION_AVOID):
+        return None
+    if why == "physical scrub":
+        return "A physical scrub, a strong exfoliator that may irritate sensitive skin"
+    acids = why.removeprefix("exfoliating acid: ").split(", ")
+    what = "a strong exfoliant" if len(acids) == 1 else "strong exfoliants"
+    return f"Contains {and_list(acids)}, {what} that may irritate sensitive skin"
+
+
 def and_list(items: list[str]) -> str:
     """"a", "a and b", "a, b and c"."""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -281,6 +299,15 @@ RULES: list[Rule] = [
         action=Action.CAUTION, weight=-0.2,
          source="Product dataset tags",
         reason="Contains ingredients flagged as potentially irritating for sensitive skin",
+    ),
+    Rule(
+        "S4_sensitive_strong_exfoliant", KB,
+        "Sensitive skin -> caution for strong exfoliators (one AHA/BHA, or a physical scrub) in the exfoliator step",
+        applies=lambda u: u.is_sensitive,
+        matches=lambda p, u: _strong_exfoliant_reason(p, u) is not None,
+        action=Action.CAUTION, weight=-0.15,
+         source="Hakulinen (2025); Schachner et al. (2023)",
+        reason=_strong_exfoliant_reason,
     ),
     Rule(
         "S4_sensitive_fragrance", KB,
