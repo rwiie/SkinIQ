@@ -9,7 +9,7 @@ product match, and the knowledge-base rules that fired.
 from __future__ import annotations
 
 from skiniq.age_guidance import age_guidance
-from skiniq.fusion import USCE
+from skiniq.fusion import KNOWN_CONDITION_SCORE, USCE
 from skiniq.product_images import product_image
 from skiniq.products import Product, ingredient_info
 from skiniq.recommender import CONCERN_EXTRA, FORMULATION_FUNCTIONS, Recommendation, query_terms
@@ -119,6 +119,20 @@ def explain_skin_analysis(usce: USCE) -> dict:
 
 # ---- advice -------------------------------------------------------------------------------
 
+def _dark_spot_tip(c) -> str:
+    """Name where the dark spots came from: melasma reported (Q3), the photo, or both."""
+    reported = c.self_reported >= KNOWN_CONDITION_SCORE   # only a melasma answer sets this
+    seen = c.photo_status == "detected"
+    if reported and seen:
+        return ("You reported melasma, and your photo analysis also detected signs of hyperpigmentation. Since both "
+                "can be affected by sun exposure, consistent daily sun protection is essential.")
+    if reported:
+        return ("You reported melasma, a type of hyperpigmentation that can be persistent and may worsen with sun "
+                "exposure. Consistent daily sun protection is essential.")
+    return ("Your photo analysis detected signs of hyperpigmentation. These dark spots may take time to fade, so "
+            "consistent skincare and daily sun protection are important.")
+
+
 def personalised_advice(usce: USCE) -> list[str]:
     """Section 2: short, rule-based skincare advice for this user."""
     tips = []
@@ -149,7 +163,7 @@ def personalised_advice(usce: USCE) -> list[str]:
     if "acne" in detected:
         tips.append("Acne: avoid picking, change pillowcases often, and give a new routine 6–8 weeks.")
     if "hyperpigmentation" in detected:
-        tips.append("Dark spots fade slowly and return with sun exposure, so daily sunscreen matters most.")
+        tips.append(_dark_spot_tip(usce.concerns["hyperpigmentation"]))
     if usce.skin_type == "dry":
         tips.append("Dry skin: use lukewarm water and apply moisturizer to slightly damp skin.")
     if usce.skin_type in ("oily", "combination"):

@@ -89,6 +89,7 @@ class Concern:
     self_reported: float   # questionnaire evidence
     sources: list[str] = field(default_factory=list)
     locations: list[str] = field(default_factory=list)  # face regions (region analysis only)
+    photo_status: str = "none"  # what the photo alone says: "detected", "possible" or "none"
 
 
 @dataclass
@@ -235,6 +236,7 @@ def build_usce(
             self_reported=self_reported[c],
             sources=sources,
             locations=list(image.locations.get(c, [])) if image else [],
+            photo_status=photo_status,
         )
 
     # Sensitivity and safety

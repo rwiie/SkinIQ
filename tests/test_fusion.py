@@ -279,3 +279,17 @@ def test_sunscreen_tip_says_reapply_every_4_hours_on_high_uv_days(answers, kl_af
     assert any("reapply every 4 hours outdoors" in t for t in high)
     low = personalised_advice(build_usce(answers(), environment=EnvironmentData(25, 50, 1)))
     assert "Use sunscreen every morning, even on cloudy days." in low
+
+
+@pytest.mark.parametrize("melasma, photo, expected", [
+    (True, 0.05, "You reported melasma, a type of hyperpigmentation"),                 # answer only
+    (False, 0.9, "Your photo analysis detected signs of hyperpigmentation."),         # photo only: no melasma
+    (True, 0.9, "You reported melasma, and your photo analysis also detected signs of hyperpigmentation."),
+])
+def test_dark_spot_tip_names_where_the_dark_spots_came_from(answers, image, kl_afternoon, melasma, photo, expected):
+    from skiniq.explain import personalised_advice
+    given = answers(known_conditions=["melasma"]) if melasma else answers()
+    tips = [t for t in personalised_advice(build_usce(given, image(hyperpigmentation=photo), kl_afternoon))
+            if "hyperpigmentation" in t]
+    assert len(tips) == 1 and tips[0].startswith(expected)
+    assert ("melasma" in tips[0]) == melasma
