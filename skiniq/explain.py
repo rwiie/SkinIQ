@@ -148,7 +148,7 @@ def _condition_tip(usce: USCE) -> str | None:
     flare = f"See a dermatologist if {it} flare{'s' if one else ''}."
     items = [i for c in listed for i in CONDITION_AVOID[c][0]]
     if len(names) > 2 or len(set(items) - CONDITION_EXCLUDE_ITEMS) > 6:
-        return (f"You reported {and_list(names)}: fragrance, essential oils and other ingredients that "
+        return (f"For your {and_list(names)}: fragrance, essential oils and other ingredients that "
                 f"can trigger these conditions were excluded, and others that may {worse} are marked with a "
                 f"caution naming the ingredient. {flare}")
     removed = (["fragrance", "essential oils"] if usce.medical_conditions else []) + \
@@ -161,7 +161,7 @@ def _condition_tip(usce: USCE) -> str | None:
     if cautioned:
         verb, they = ("is", "it") if len(cautioned) == 1 else ("are", "they")
         parts.append(f"{and_list(cautioned)} {verb} marked with a caution, as {they} can {worse}")
-    return f"You reported {and_list(names)}: {', and '.join(parts)}. {flare}"
+    return f"For your {and_list(names)}: {', and '.join(parts)}. {flare}"
 
 
 def personalised_advice(usce: USCE) -> list[str]:

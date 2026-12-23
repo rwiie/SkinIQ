@@ -297,12 +297,12 @@ def test_dark_spot_tip_names_where_the_dark_spots_came_from(answers, image, kl_a
 
 def _condition_tips(answers, **given):
     from skiniq.explain import personalised_advice
-    return [t for t in personalised_advice(build_usce(answers(**given))) if t.startswith("You reported") and "hyperpigmentation" not in t]
+    return [t for t in personalised_advice(build_usce(answers(**given))) if t.startswith("For your")]
 
 
 def test_condition_tip_names_what_was_left_out_and_cautioned(answers):
     assert _condition_tips(answers, known_conditions=["eczema"]) == [
-        "You reported eczema: fragrance, essential oils, harsh sulfates and lanolin were excluded, "
+        "For your eczema: fragrance, essential oils, harsh sulfates and lanolin were excluded, "
         "and drying alcohol, AHA/BHA exfoliating acids and retinoids are marked with a caution, "
         "as they can make eczema worse. See a dermatologist if it flares."]
 
@@ -316,20 +316,20 @@ def test_condition_tip_uses_singular_for_one_cautioned_ingredient(answers):
 def test_condition_tip_covers_melasma_without_fragrance_exclusion(answers):
     # melasma is not a medical condition: fragrance stays allowed, its own rules still apply
     (tip,) = _condition_tips(answers, known_conditions=["melasma"])
-    assert tip.startswith("You reported melasma: steroids and mercury were excluded")
+    assert tip.startswith("For your melasma: steroids and mercury were excluded")
     assert "fragrance" not in tip and "citrus oils" in tip and "physical scrubs" in tip
 
 
 def test_condition_tip_joins_two_conditions_in_questionnaire_order(answers):
     (tip,) = _condition_tips(answers, known_conditions=["eczema", "rosacea"])
-    assert tip.startswith("You reported rosacea and eczema: ")
+    assert tip.startswith("For your rosacea and eczema: ")
     assert "make these conditions worse" in tip and tip.endswith("See a dermatologist if they flare.")
 
 
 def test_condition_tip_is_short_for_many_conditions(answers):
     (tip,) = _condition_tips(answers, known_conditions=["rosacea", "melasma", "dermatitis",
                                                         "seborrheic_dermatitis", "eczema", "psoriasis"])
-    assert tip.startswith("You reported rosacea, eczema, psoriasis, melasma, dermatitis and seborrheic dermatitis: "
+    assert tip.startswith("For your rosacea, eczema, psoriasis, melasma, dermatitis and seborrheic dermatitis: "
                           "fragrance, essential oils and other ingredients")
     # two conditions with many ingredients between them also use the short form
     (tip,) = _condition_tips(answers, known_conditions=["melasma", "seborrheic_dermatitis"])
@@ -338,7 +338,7 @@ def test_condition_tip_is_short_for_many_conditions(answers):
 
 def test_condition_tip_for_a_typed_condition_and_none(answers):
     assert _condition_tips(answers, known_conditions=["other"], known_conditions_other="Perioral dermatitis") == [
-        "You reported Perioral dermatitis: fragrance and essential oils were excluded. "
+        "For your Perioral dermatitis: fragrance and essential oils were excluded. "
         "See a dermatologist if it flares."]
     assert _condition_tips(answers) == []
 
