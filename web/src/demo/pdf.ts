@@ -393,7 +393,7 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
   const size = Math.min(30, (cardW - 12) / Math.max(pdf.width(name, { font: 'display', size: 30, leading: 33 }) / 30, 0.01))
   const card = pdf.box((w) => stack([pdf.text('Your skin type', S.body, w), gap(3 * PT),
     pdf.text(name, { font: 'display', size, leading: size * 1.1 }, w),
-    ...(sa.sensitive ? [gap(8 * PT), pdf.badge('Sensitive skin: gentle products first', CLAY_BG, WARN, 52)] : [])]),
+    ...(sa.sensitive ? [gap(8 * PT), pdf.badge('Sensitive skin', CLAY_BG, WARN, 22)] : [])]),
   cardW, BLUSH, { pad: 6, radius: 6 })
   pdf.put(pdf.row([
     { w: WIDTH * 0.42, make: () => card },

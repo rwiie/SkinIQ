@@ -82,7 +82,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
           <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
           </h1>
-          {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin: gentle products first</p>}
+          {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin</p>}
         </FlipReveal></div>
         <div className="md:pt-6">
           <p className="max-w-[60ch]">{typeFromAnswers}</p>

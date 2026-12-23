@@ -303,7 +303,7 @@ def _skin_type(sa: dict, st: dict, width: float) -> list:
     left: list = [Paragraph("Your skin type", st["body"]), Spacer(1, 3),
                   Paragraph(_clean(name), ParagraphStyle("t", parent=st["type"], fontSize=size, leading=size * 1.1))]
     if sa.get("sensitive"):
-        left += [Spacer(1, 8), _badge("Sensitive skin: gentle products first", CLAY_BG, WARN, st, 52 * mm)]
+        left += [Spacer(1, 8), _badge("Sensitive skin", CLAY_BG, WARN, st, 22 * mm)]
     right: list = [Paragraph(_clean(from_answers), st["body"])]
     if sa.get("skin_type_reasons"):
         right += [Spacer(1, 5)] + [Paragraph(_clean(r), st["small"]) for r in sa["skin_type_reasons"]]
