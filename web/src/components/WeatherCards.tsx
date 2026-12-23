@@ -28,7 +28,14 @@ function CountUp({ value }: { value: number }) {
   return <>{(reduce ? value : shown).toFixed(decimals)}</>
 }
 
-export function WeatherCards({ w }: { w: Weather }) {
+/** loadFor: ms to show a loading spinner in the place card before the readings and note appear (weather page). */
+export function WeatherCards({ w, loadFor = 0 }: { w: Weather; loadFor?: number }) {
+  const [loading, setLoading] = useState(loadFor > 0)
+  useEffect(() => {
+    if (!loadFor) return
+    const t = setTimeout(() => setLoading(false), loadFor)
+    return () => clearTimeout(t)
+  }, [loadFor])
   // OpenWeatherMap (the fallback) has no UV on its free plan: those two cards then say "Not available"
   const tiles: { key: keyof typeof WEATHER_ICONS; label: string; value: number | null; unit: string }[] = [
     { key: 'temperature', label: 'Average\ntemperature', value: w.temperature_c, unit: '°C' },
@@ -48,7 +55,16 @@ export function WeatherCards({ w }: { w: Weather }) {
             ? <p className="tabular text-sm text-ink-soft">{[w.coordinates !== w.location && w.coordinates, w.date_label].filter(Boolean).join(' · ')}</p>
             : null}
         </div>
+        {loading && <>
+          <svg viewBox="0 0 24 24" aria-hidden className="ml-auto size-6 shrink-0 animate-spin text-ink-soft motion-reduce:animate-none">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
+            <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="sr-only" role="status">Loading today's weather…</span>
+        </>}
       </div>
+      {/* while loading the readings keep their space (the place card takes its width from them) but stay hidden */}
+      <div key={loading ? 'wait' : 'show'} className={loading ? 'invisible' : undefined} aria-hidden={loading || undefined}>
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.key} className="flex aspect-square flex-col items-center sm:size-40 justify-center gap-1.5 rounded-3xl border border-ink/10 bg-card p-3 text-center">
@@ -68,6 +84,7 @@ export function WeatherCards({ w }: { w: Weather }) {
           : "Averages over today; the peak UV index is the day's highest."}
         {w.source && ` Source: ${w.source}.`}
       </p>
+      </div>
     </div>
   )
 }

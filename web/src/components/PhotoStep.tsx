@@ -288,7 +288,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
             </>}
         {weather?.status === 'loading' && <p className="text-sm text-ink-soft">Fetching today's weather…</p>}
         {weather?.status === 'error' && <Callout tone="warn">{weather.message} The routine will skip weather adjustments.</Callout>}
-        {weather?.status === 'ok' && <WeatherCards w={weather.data} />}
+        {weather?.status === 'ok' && <WeatherCards w={weather.data} loadFor={2000} />}
       </div>
 
       <PermissionPrompt open={ask} title="Share your location?" allowLabel="Continue" points={LOCATION_POINTS}
