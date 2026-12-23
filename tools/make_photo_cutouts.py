@@ -25,6 +25,8 @@ Methods, chosen per product by reviewing the results by eye (no one model suits 
                      in the PNG as a "rotate" note, and the app turns the photo by it
   ...-turn(N)        the same with a set angle, N degrees anticlockwise (negative: clockwise), when
                      the product's outline misleads -straight (an angled cap, a wide lid)
+  hand               a shape cut by hand in an image editor, lined up on the photo and saved
+                     as is; this tool never remakes it
 Each PNG also notes the method it was made with, so a changed method in the list is remade.
 Run from the repository root:
 
@@ -269,6 +271,9 @@ def made_with(path: Path) -> str | None:
     return Image.open(path).info.get("method")
 
 
+HAND = "hand"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--redo", action="store_true", help="make every shape again")
@@ -276,8 +281,8 @@ def main() -> None:
     with CUTOUTS_CSV.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     wanted = [(r["brand"], r["product"]) for r in rows]
-    bad = {r["method"] for r in rows
-           if AT.sub("", IN.sub("", TURN.sub("", r["method"].removesuffix(STRAIGHT)))) not in METHODS}
+    bad = {r["method"] for r in rows if r["method"] != HAND
+           and AT.sub("", IN.sub("", TURN.sub("", r["method"].removesuffix(STRAIGHT)))) not in METHODS}
     if bad:
         raise SystemExit(f"unknown method(s) {bad}; use one of {sorted(METHODS)}")
     CUTOUTS_DIR.mkdir(exist_ok=True)
@@ -287,6 +292,10 @@ def main() -> None:
             print(f"no photo: {brand} {name}")
             continue
         out = CUTOUTS_DIR / cutout_name(photo["image_url"])
+        if row["method"] == HAND:  # cut by hand: kept as saved, never made here
+            if not out.exists():
+                print(f"missing hand-cut shape {out.name}: {brand} {name}")
+            continue
         if out.exists() and not args.redo and made_with(out) in (None, row["method"]):
             continue
         r = requests.get(photo["image_url"], timeout=30)
