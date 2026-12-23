@@ -125,13 +125,13 @@ def _dark_spot_tip(c) -> str:
     reported = c.self_reported >= KNOWN_CONDITION_SCORE   # only a melasma answer sets this
     seen = c.photo_status == "detected"
     if reported and seen:
-        return ("You reported melasma, and your photo analysis also detected signs of hyperpigmentation: both "
-                "can be affected by sun exposure, consistent daily sun protection is essential.")
+        return ("You reported melasma, and your photo also showed signs of hyperpigmentation. Both can darken "
+                "with sun exposure, so daily sunscreen is essential to keep them from getting worse.")
     if reported:
-        return ("You reported melasma: a type of hyperpigmentation that can be persistent and may worsen with sun "
-                "exposure. Consistent daily sun protection is essential.")
-    return ("Hyperpigmentation: these dark spots may take time to fade, so "
-            "consistent skincare and daily sun protection are important.")
+        return ("You reported melasma, a type of hyperpigmentation that can persist and darken with sun "
+                "exposure, so daily sunscreen is essential to keep it from getting worse.")
+    return ("Your photo showed signs of hyperpigmentation. Dark spots take time to fade and can darken with "
+            "sun exposure, so daily sunscreen and a consistent routine are important.")
 
 
 def _condition_tip(usce: USCE) -> str | None:
@@ -173,6 +173,8 @@ def personalised_advice(usce: USCE) -> list[str]:
                     "every 4 hours outdoors.")
     else:
         tips.append("Use sunscreen every morning, even on cloudy days.")
+    if "hyperpigmentation" in usce.detected_conditions:   # sun protection matters most for dark spots
+        tips.append(_dark_spot_tip(usce.concerns["hyperpigmentation"]))
     if flags.get("humid") or flags.get("hot"):
         tips.append("Hot, humid weather: choose light gel or lotion textures and cleanse gently twice a day.")
     if flags.get("dry_air") or flags.get("cold"):
@@ -193,8 +195,6 @@ def personalised_advice(usce: USCE) -> list[str]:
     detected = set(usce.detected_conditions)
     if "acne" in detected:
         tips.append("Acne: avoid picking, change pillowcases often, and give a new routine 6–8 weeks.")
-    if "hyperpigmentation" in detected:
-        tips.append(_dark_spot_tip(usce.concerns["hyperpigmentation"]))
     if usce.skin_type == "dry":
         tips.append("Dry skin: use lukewarm water and apply moisturizer to slightly damp skin.")
     if usce.skin_type in ("oily", "combination"):

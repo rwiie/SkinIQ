@@ -282,9 +282,9 @@ def test_sunscreen_tip_says_reapply_every_4_hours_on_high_uv_days(answers, kl_af
 
 
 @pytest.mark.parametrize("melasma, photo, expected", [
-    (True, 0.05, "You reported melasma: a type of hyperpigmentation"),                 # answer only
-    (False, 0.9, "Hyperpigmentation: these dark spots may take time to fade"),        # photo only: no melasma
-    (True, 0.9, "You reported melasma, and your photo analysis also detected signs of hyperpigmentation: both"),
+    (True, 0.05, "You reported melasma, a type of hyperpigmentation"),                 # answer only
+    (False, 0.9, "Your photo showed signs of hyperpigmentation. Dark spots take time to fade"),  # photo only
+    (True, 0.9, "You reported melasma, and your photo also showed signs of hyperpigmentation. Both"),
 ])
 def test_dark_spot_tip_names_where_the_dark_spots_came_from(answers, image, kl_afternoon, melasma, photo, expected):
     from skiniq.explain import personalised_advice
@@ -341,3 +341,10 @@ def test_condition_tip_for_a_typed_condition_and_none(answers):
         "You reported Perioral dermatitis: fragrance and essential oils were excluded. "
         "See a dermatologist if it flares."]
     assert _condition_tips(answers) == []
+
+
+def test_dark_spot_tip_comes_right_after_the_sunscreen_tip(answers, image, kl_afternoon):
+    from skiniq.explain import personalised_advice
+    tips = personalised_advice(build_usce(answers(known_conditions=["melasma"]), image(hyperpigmentation=0.9),
+                                          kl_afternoon))
+    assert tips[0].startswith("UV peaks at") and tips[1].startswith("You reported melasma, and your photo")
