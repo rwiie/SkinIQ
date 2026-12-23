@@ -21,6 +21,11 @@ Methods, chosen per product by reviewing the results by eye (no one model suits 
   ...-in(X:Y X:Y ...)  keep only what is inside this outline (points in % across:down), for an
                      item that touches another; where the outline crosses the product the cut
                      snaps to the nearest edge in the photo (GrabCut in a narrow band)
+  ...-straight       stand a tilted product upright: the angle of the shape's long side is saved
+                     in the PNG as a "rotate" note, and the app turns the photo by it
+  ...-turn(N)        the same with a set angle, N degrees anticlockwise (negative: clockwise), when
+                     the product's outline misleads -straight (an angled cap, a wide lid)
+Each PNG also notes the method it was made with, so a changed method in the list is remade.
 Run from the repository root:
 
     python tools/make_photo_cutouts.py           # shapes still missing
@@ -58,6 +63,8 @@ BASES = set(MODELS) | {"gc-u2netp", "gc-isnet", "white"}
 METHODS = BASES | {f"{b}-{f}" for b in BASES for f in ("filled", "hull")}
 AT = re.compile(r"-at-(\d{1,2})-(\d{1,2})$")  # "...-at-28-55": the part at 28% across, 55% down
 IN = re.compile(r"-in\(((?:\d{1,3}:\d{1,3} ?)+)\)$")  # "...-in(10:5 50:5 50:100 10:100)"
+STRAIGHT = "-straight"
+TURN = re.compile(r"-turn\((-?\d{1,3}(?:\.\d)?)\)$")  # "...-turn(-28)": 28 degrees clockwise
 BAND = 0.03                                # how far (share of the photo) the cut may move to an edge
 WHITE = 254                                # "pure white" background, every channel
 CUT = 0.5                                  # the model's confidence that a pixel is product...
@@ -192,10 +199,31 @@ def within(photo: Image.Image, a: np.ndarray, pts: list[tuple[float, float]]) ->
     return fill_holes(out.astype(np.float32))
 
 
+def lean(a: np.ndarray) -> float:
+    """Degrees anticlockwise that stand the product's long side upright (0 if it already is)."""
+    import cv2
+    pts = cv2.findNonZero((a > 0.5).astype(np.uint8))
+    if pts is None:
+        return 0.0
+    box = cv2.boxPoints(cv2.minAreaRect(pts))
+    sides = sorted((box[1] - box[0], box[2] - box[1]), key=lambda v: -np.hypot(*v))
+    for dx, dy in sides:  # the long side, unless the product is nearly square and that turns it over
+        if dy > 0:
+            dx, dy = -dx, -dy  # point it up
+        turn = float(np.degrees(np.arctan2(dx, -dy)))
+        if abs(turn) <= 45 or np.hypot(*sides[0]) > 1.3 * np.hypot(*sides[1]):
+            return round(turn, 1)
+    return 0.0
+
+
 def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
-    """Greyscale cut-out (white = product) at the photo's size."""
+    """Greyscale cut-out (white = product) at the photo's size; info["rotate"] when straightened."""
     import cv2
     photo = photo.convert("RGB")
+    straight = method.endswith(STRAIGHT)
+    method = method.removesuffix(STRAIGHT)
+    turn = TURN.search(method)
+    method = TURN.sub("", method)
     inside = IN.search(method)
     method = IN.sub("", method)
     at = AT.search(method)
@@ -218,7 +246,27 @@ def shape(photo: Image.Image, method: str = "u2netp") -> Image.Image:
         pts = [tuple(int(v) / 100 for v in xy.split(":")) for xy in inside[1].split()]
         y = within(photo, y, pts)
     y = cv2.GaussianBlur(y.astype(np.float32), (3, 3), 0)  # soft edge, as for the automatic removal
-    return Image.fromarray((y * 255).astype(np.uint8), "L")
+    out = Image.fromarray((y * 255).astype(np.uint8), "L")
+    if straight:
+        out.info["rotate"] = str(lean(y))
+    elif turn:
+        out.info["rotate"] = turn[1]
+    return out
+
+
+def save(img: Image.Image, method: str, out: Path) -> None:
+    """Write the shape with its notes: the method, and the turn if straightened."""
+    from PIL import PngImagePlugin
+    info = PngImagePlugin.PngInfo()
+    info.add_text("method", method)
+    if "rotate" in img.info:
+        info.add_text("rotate", img.info["rotate"])
+    img.save(out, optimize=True, pnginfo=info)
+
+
+def made_with(path: Path) -> str | None:
+    """The method a saved shape notes, or None for shapes saved before the note was added."""
+    return Image.open(path).info.get("method")
 
 
 def main() -> None:
@@ -228,7 +276,8 @@ def main() -> None:
     with CUTOUTS_CSV.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     wanted = [(r["brand"], r["product"]) for r in rows]
-    bad = {r["method"] for r in rows if AT.sub("", IN.sub("", r["method"])) not in METHODS}
+    bad = {r["method"] for r in rows
+           if AT.sub("", IN.sub("", TURN.sub("", r["method"].removesuffix(STRAIGHT)))) not in METHODS}
     if bad:
         raise SystemExit(f"unknown method(s) {bad}; use one of {sorted(METHODS)}")
     CUTOUTS_DIR.mkdir(exist_ok=True)
@@ -238,12 +287,14 @@ def main() -> None:
             print(f"no photo: {brand} {name}")
             continue
         out = CUTOUTS_DIR / cutout_name(photo["image_url"])
-        if out.exists() and not args.redo:
+        if out.exists() and not args.redo and made_with(out) in (None, row["method"]):
             continue
         r = requests.get(photo["image_url"], timeout=30)
         r.raise_for_status()
-        shape(Image.open(io.BytesIO(r.content)), row["method"]).save(out, optimize=True)
-        print(f"{out.name}  {row['method']:9}  {brand} {name}")
+        img = shape(Image.open(io.BytesIO(r.content)), row["method"])
+        save(img, row["method"], out)
+        turn = f"  turned {img.info['rotate']}°" if "rotate" in img.info else ""
+        print(f"{out.name}  {row['method']:9}  {brand} {name}{turn}")
     keep = {cutout_name(p["image_url"]) for b, n in wanted if (p := product_image(b, n))}
     for old in CUTOUTS_DIR.glob("*.png"):
         if old.name not in keep:  # product taken off the list, or its photo changed

@@ -218,6 +218,32 @@ def test_saved_cutout_shape_replaces_the_automatic_background_removal():
     assert tuple(a[c, c, :3]) == (250, 250, 250)         # the product's own colours
 
 
+def test_saved_cutout_can_turn_a_tilted_product_upright():
+    # a bottle photographed at a slant: the shape's "rotate" note turns photo and shape together
+    import io
+
+    import numpy as np
+    from PIL import Image, ImageDraw, PngImagePlugin
+    shape = Image.new("L", (400, 400), 0)
+    ImageDraw.Draw(shape).rectangle((170, 60, 230, 340), fill=255)   # an upright bottle, 60 x 280...
+    shape = shape.rotate(-15)                                        # ...leaning 15 degrees clockwise
+    photo = Image.new("RGB", (400, 400), (120, 160, 90))
+    photo.paste((250, 250, 250), mask=shape)
+
+    def kept(rotate):
+        info = PngImagePlugin.PngInfo()
+        if rotate is not None:
+            info.add_text("rotate", str(rotate))
+        buf = io.BytesIO()
+        shape.save(buf, format="PNG", pnginfo=info)
+        a = np.asarray(Image.open(io.BytesIO(pi.tidy_photo(_png(photo), mask=buf.getvalue()))))[..., 3]
+        ys, xs = np.nonzero(a > 128)
+        return (xs.max() - xs.min()) / (ys.max() - ys.min())   # width / height of what is shown
+
+    assert kept(None) > 0.4                   # as photographed: the slant makes it look wide
+    assert kept(15) == pytest.approx(60 / 280, abs=0.03)   # turned upright: the bottle's own shape
+
+
 def test_cutout_lookup_is_tied_to_the_photo_address(tmp_path):
     (tmp_path / pi.cutout_name("https://img/a.jpeg")).write_bytes(b"png")
     assert pi.cutout_mask("https://img/a.jpeg", tmp_path) == b"png"

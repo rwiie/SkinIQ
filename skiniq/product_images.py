@@ -80,7 +80,8 @@ _EDGE_LOW, _EDGE_HIGH = 8, 24  # product outline (Canny thresholds): low, so the
 def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL, mask: bytes | None = None) -> bytes:
     """PNG of the product on a transparent square, trimmed and centred with even margins.
 
-    With `mask` (a saved cut-out, see cutout_mask) the product is cut out along that shape instead.
+    With `mask` (a saved cut-out, see cutout_mask) the product is cut out along that shape instead,
+    turned by the shape's "rotate" note (degrees anticlockwise) if it has one.
 
     The background is removed only when the photo has a plain light (white/grey) background:
     near-white pixels connected to the photo's border become transparent, but the fill stops at
@@ -105,7 +106,12 @@ def tidy_photo(data: bytes, size: int = PHOTO_SIZE, fill: float = PHOTO_FILL, ma
     sides = [plain[0], plain[-1], plain[:, 0], plain[:, -1]]
     alpha = np.full((h, w), 255, np.uint8)
     if mask is not None:
-        alpha = np.asarray(Image.open(io.BytesIO(mask)).convert("L").resize((w, h), Image.LANCZOS))
+        shape = Image.open(io.BytesIO(mask))
+        alpha = np.asarray(shape.convert("L").resize((w, h), Image.LANCZOS))
+        turn = float(shape.info.get("rotate", 0))  # degrees anticlockwise, to stand a tilted product upright
+        if turn:
+            rgb = np.asarray(Image.fromarray(rgb).rotate(turn, Image.BICUBIC, expand=True))
+            alpha = np.asarray(Image.fromarray(alpha).rotate(turn, Image.BICUBIC, expand=True))
     elif np.concatenate(sides).mean() >= 0.6 or sum(s.mean() >= 0.9 for s in sides) >= 2:
         grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
         edges = cv2.dilate(cv2.Canny(grey, _EDGE_LOW, _EDGE_HIGH), np.ones((3, 3), np.uint8))

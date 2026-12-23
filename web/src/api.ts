@@ -78,7 +78,7 @@ export async function analyse(answers: Answers, photo: Blob | null, location: Lo
 
 // Raise when the server's photo tidying (background removal) changes, so browsers fetch the new photos
 // instead of the ones they kept (cached for a day)
-const PHOTO_VERSION = 7
+const PHOTO_VERSION = 8
 export const productPhotoUrl = (url: string) =>
   DEMO ? demo.productPhotoUrl(url) : `/api/product-photo?url=${encodeURIComponent(url)}&v=${PHOTO_VERSION}`
 
