@@ -124,12 +124,12 @@ def _dark_spot_tip(c) -> str:
     reported = c.self_reported >= KNOWN_CONDITION_SCORE   # only a melasma answer sets this
     seen = c.photo_status == "detected"
     if reported and seen:
-        return ("You reported melasma, and your photo analysis also detected signs of hyperpigmentation. Since both "
+        return ("You reported melasma, and your photo analysis also detected signs of hyperpigmentation: both "
                 "can be affected by sun exposure, consistent daily sun protection is essential.")
     if reported:
-        return ("You reported melasma, a type of hyperpigmentation that can be persistent and may worsen with sun "
+        return ("You reported melasma: a type of hyperpigmentation that can be persistent and may worsen with sun "
                 "exposure. Consistent daily sun protection is essential.")
-    return ("Your photo analysis detected signs of hyperpigmentation. These dark spots may take time to fade, so "
+    return ("Hyperpigmentation: these dark spots may take time to fade, so "
             "consistent skincare and daily sun protection are important.")
 
 
