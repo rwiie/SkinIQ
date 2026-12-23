@@ -164,8 +164,30 @@ def _condition_tip(usce: USCE) -> str | None:
     return f"For your {and_list(names)}: {', and '.join(parts)}. {flare}"
 
 
+def simple_routine(usce: USCE) -> bool:
+    """Sensitive skin (Q4/Q5), a medical skin condition or pregnancy: advise a short routine and mark the
+    other steps as optional."""
+    return usce.is_sensitive or usce.pregnant
+
+
+def _simple_routine_tip(usce: USCE) -> str | None:
+    if not simple_routine(usce):
+        return None
+    has = (["sensitive skin"] if usce.sensitivity >= 2 / 3 else []) + \
+        [c.replace("_", " ") for c in usce.medical_conditions]
+    if not has:   # only through the sensitivity answers rounding (kept for safety)
+        has = ["sensitive skin"]
+    reason = f"have {and_list(has)}" if usce.is_sensitive else ""
+    if usce.pregnant:
+        reason = f"{reason}, and are pregnant or breastfeeding" if reason else "are pregnant or breastfeeding"
+    return (f"Since you {reason}, it is advised to keep your daily routine simple with 3–4 essential steps: "
+            "Cleanser → Serum (optional) → Moisturizer → Sunscreen (AM). You can still explore the full 10-step "
+            "Korean skincare routine, but focus on gentle, suitable products that meet your skin's needs.")
+
+
 def personalised_advice(usce: USCE) -> list[str]:
-    """Section 2: short, rule-based skincare advice for this user."""
+    """Section 2: short, rule-based skincare advice for this user: sun and weather first, then skin type
+    and concerns, then conditions and exclusions, then sensitivity, pregnancy and the routine length."""
     tips = []
     flags = usce.env_flags
     if flags.get("high_uv"):
@@ -173,17 +195,19 @@ def personalised_advice(usce: USCE) -> list[str]:
                     "every 4 hours outdoors.")
     else:
         tips.append("Use sunscreen every morning, even on cloudy days.")
-    if "hyperpigmentation" in usce.detected_conditions:   # sun protection matters most for dark spots
+    detected = set(usce.detected_conditions)
+    if "hyperpigmentation" in detected:   # sun protection matters most for dark spots
         tips.append(_dark_spot_tip(usce.concerns["hyperpigmentation"]))
     if flags.get("humid") or flags.get("hot"):
         tips.append("Hot, humid weather: choose light gel or lotion textures and cleanse gently twice a day.")
     if flags.get("dry_air") or flags.get("cold"):
         tips.append("Dry or cold air: layer a hydrating toner or serum under your moisturizer.")
-    if usce.is_sensitive:
-        tips.append("Sensitive skin: patch-test new products on your jaw for 2–3 days and introduce one at a time.")
-    if usce.pregnant:
-        tips.append("Pregnancy or breastfeeding: retinoids and hydroquinone were excluded; check new actives "
-                    "with your doctor.")
+    if usce.skin_type == "dry":
+        tips.append("Dry skin: use lukewarm water and apply moisturizer to slightly damp skin.")
+    if usce.skin_type in ("oily", "combination"):
+        tips.append("Oily areas still need moisturizer: skipping it can increase oil production.")
+    if "acne" in detected:
+        tips.append("Acne: avoid picking, change pillowcases often, and give a new routine 6–8 weeks.")
     condition_tip = _condition_tip(usce)
     if condition_tip:
         tips.append(condition_tip)
@@ -192,13 +216,14 @@ def personalised_advice(usce: USCE) -> list[str]:
                     + ", so gentle products were chosen. Check with a dermatologist before starting new actives.")
     if usce.avoid_custom:
         tips.append("Products containing " + ", ".join(usce.avoid_custom) + " were left out, as you asked.")
-    detected = set(usce.detected_conditions)
-    if "acne" in detected:
-        tips.append("Acne: avoid picking, change pillowcases often, and give a new routine 6–8 weeks.")
-    if usce.skin_type == "dry":
-        tips.append("Dry skin: use lukewarm water and apply moisturizer to slightly damp skin.")
-    if usce.skin_type in ("oily", "combination"):
-        tips.append("Oily areas still need moisturizer: skipping it can increase oil production.")
+    if usce.is_sensitive:
+        tips.append("Sensitive skin: patch-test new products on your jaw for 2–3 days and introduce one at a time.")
+    if usce.pregnant:
+        tips.append("Pregnancy or breastfeeding: retinoids and hydroquinone were excluded; check new actives "
+                    "with your doctor.")
+    routine_tip = _simple_routine_tip(usce)
+    if routine_tip:
+        tips.append(routine_tip)
     return tips
 
 

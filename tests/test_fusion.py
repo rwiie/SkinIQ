@@ -348,3 +348,37 @@ def test_dark_spot_tip_comes_right_after_the_sunscreen_tip(answers, image, kl_af
     tips = personalised_advice(build_usce(answers(known_conditions=["melasma"]), image(hyperpigmentation=0.9),
                                           kl_afternoon))
     assert tips[0].startswith("UV peaks at") and tips[1].startswith("You reported melasma, and your photo")
+
+
+def _advice(answers, environment=None, **given):
+    from skiniq.explain import personalised_advice
+    return personalised_advice(build_usce(answers(**given), environment=environment))
+
+
+def test_advice_order_weather_then_skin_then_conditions_then_safety(answers, kl_afternoon):
+    tips = _advice(answers, kl_afternoon, oiliness="very_oily", oil_location="all_over", tightness="never",
+                   breakouts="frequently", known_conditions=["rosacea"], pregnant="yes")
+    starts = [t.split(":")[0].split(",")[0] for t in tips]
+    assert starts == ["UV peaks at 10 today", "Hot", "Oily areas still need moisturizer", "Acne",
+                      "For your rosacea", "Sensitive skin", "Pregnancy or breastfeeding", "Since you have rosacea"]
+
+
+@pytest.mark.parametrize("given, reason", [
+    ({"sensitivity": "highly"}, "have sensitive skin"),
+    ({"reacts_to_products": "yes"}, "have sensitive skin"),
+    ({"known_conditions": ["eczema"]}, "have eczema"),
+    ({"sensitivity": "moderately", "known_conditions": ["rosacea", "psoriasis"]}, "have sensitive skin, rosacea and psoriasis"),
+    ({"pregnant": "yes"}, "are pregnant or breastfeeding"),
+    ({"known_conditions": ["eczema"], "pregnant": "yes"}, "have eczema, and are pregnant or breastfeeding"),
+])
+def test_simple_routine_tip_names_why(answers, given, reason):
+    tip = _advice(answers, **given)[-1]
+    assert tip == (f"Since you {reason}, it is advised to keep your daily routine simple with 3–4 essential steps: "
+                   "Cleanser → Serum (optional) → Moisturizer → Sunscreen (AM). You can still explore the full "
+                   "10-step Korean skincare routine, but focus on gentle, suitable products that meet your skin's needs.")
+
+
+def test_no_simple_routine_tip_otherwise(answers):
+    # slightly sensitive, sometimes reacts, melasma only: none of the three groups
+    tips = _advice(answers, sensitivity="slightly", reacts_to_products="sometimes", known_conditions=["melasma"])
+    assert not any(t.startswith("Since you") for t in tips)

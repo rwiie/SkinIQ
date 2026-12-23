@@ -351,3 +351,18 @@ def test_results_pdf_lists_several_cautions_as_bullets(answers, kl_afternoon):
     product["cautions"] = ["Only caution"]
     text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(build_pdf(result))).pages)
     assert "Caution: Only caution" in text
+
+
+def test_simple_routine_marks_non_essential_steps_optional(answers):
+    r = analyse(answers(sensitivity="highly"))["routine"]
+    optional = {part: {s["step"] for s in r[part] if s["optional"]} for part in ("morning", "evening")}
+    assert optional["morning"] == {"toner", "essence"} & {s["step"] for s in r["morning"]}
+    essential = {"cleanser", "treatment", "moisturizer", "sunscreen"}
+    assert not any(s["optional"] for part in ("morning", "evening") for s in r[part] if s["step"] in essential)
+    assert {"first_cleanser", "exfoliator", "toner", "essence", "sheet_mask", "sleeping_mask"} \
+        & {s["step"] for s in r["evening"]} <= optional["evening"]
+
+
+def test_no_optional_steps_for_other_users(answers):
+    r = analyse(answers())["routine"]
+    assert not any(s["optional"] for part in ("morning", "evening") for s in r[part])

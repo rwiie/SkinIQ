@@ -24,6 +24,11 @@ export function RoutineCard({ s, index, part, sourceName }: {
       <header className="flex items-baseline gap-3 font-mono text-[0.78rem] uppercase tracking-[0.06em]">
         <span className="tabular text-ink-soft">{number}</span>
         <span>{s.label}</span>
+        {s.optional && (
+          <span className="-my-1 ml-auto self-center rounded-full border border-line px-2 py-0.5 font-sans text-[0.7rem] normal-case tracking-normal text-ink-soft">
+            Optional
+          </span>
+        )}
       </header>
 
       <div className={`relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl ${tiles[index % 3]}`}>
