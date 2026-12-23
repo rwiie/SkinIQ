@@ -19,6 +19,7 @@ The built React app in web/dist is served at / when present. Run with `fastapi d
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import os
@@ -156,11 +157,24 @@ def showcase() -> dict[str, Any]:
     return home_showcase()
 
 
+@lru_cache(maxsize=1)
+def _catalogue_body() -> tuple[bytes, str]:
+    body = json.dumps(list(product_catalogue()), ensure_ascii=False, separators=(",", ":")).encode()
+    return body, '"' + hashlib.sha256(body).hexdigest()[:20] + '"'
+
+
 @app.get("/api/catalogue")
-def catalogue(response: Response) -> list[dict[str, Any]]:
-    """Every catalogue product for the products page; the page filters by brand and category itself."""
-    response.headers["Cache-Control"] = "public, max-age=3600"
-    return list(product_catalogue())
+def catalogue(request: Request) -> Response:
+    """Every catalogue product for the products page; the page filters by brand and category itself.
+
+    The browser checks for a newer list on every visit (no-cache + ETag), so a deploy that changes
+    the catalogue shows at once; an unchanged list costs only a 304.
+    """
+    body, etag = _catalogue_body()
+    headers = {"Cache-Control": "no-cache", "ETag": etag}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type="application/json", headers=headers)
 
 
 def clean_answers(raw: dict[str, Any]) -> dict[str, Any]:

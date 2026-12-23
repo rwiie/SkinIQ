@@ -193,6 +193,15 @@ def test_catalogue_endpoint():
     assert {"brand", "name", "category", "key_ingredients", "photo_url"} <= set(body[0])
 
 
+def test_catalogue_is_rechecked_on_every_visit():
+    # no-cache + ETag: after a deploy the products page gets the new list at once, unchanged lists cost a 304
+    r = client.get("/api/catalogue")
+    assert r.headers["cache-control"] == "no-cache" and r.headers["etag"]
+    assert client.get("/api/catalogue", headers={"If-None-Match": r.headers["etag"]}).status_code == 304
+    anua = next(p for p in r.json() if p["name"] == "Heartleaf Gentle Facial Cleanser")  # page without a photo
+    assert anua["photo_url"] is None and anua["page_url"].startswith("https://inkeedecoder.com/")
+
+
 def test_preferred_ingredients_default_to_empty_and_keep_typed_text():
     base = {q.id: next(iter(q.options)) for q in api.QUESTIONS if not q.multi} | {"known_conditions": ["none"]}
     out = api.clean_answers({**base, "prefer_ingredients": ["other", "bogus"], "prefer_other": "  mugwort  "})
