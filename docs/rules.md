@@ -32,6 +32,12 @@ Hard exclusions are used only for safety (pregnancy, ingredients the user avoids
 | `S2_prefer_custom` | User typed ingredients they prefer (Q12 'Other') -> rank products containing them higher | prefer | +0.25 | User preference (questionnaire Q12, 'Other'); names standardized with the ingredient alias table |
 | `S3_medical_fragrance` | Rosacea, eczema, psoriasis, dermatitis or another reported condition -> exclude fragrance and essential oils | exclude | – | Hakulinen (2025); Schachner et al. (2023) |
 | `S3_medical_aggravates` | Rosacea or eczema-type condition -> caution for products flagged as aggravating it | caution | -0.25 | Product dataset tags |
+| `S5_rosacea_avoid` | Rosacea -> caution for drying alcohol, menthol, witch hazel, AHA/BHA exfoliating acids and harsh sulfates | caution | -0.25 | Condition ingredient table (source to be confirmed) |
+| `S5_melasma_avoid` | Melasma -> caution for citrus oils, hydroquinone, steroids, mercury, AHA/BHA exfoliating acids and a physical scrub | caution | -0.25 | Condition ingredient table (source to be confirmed) |
+| `S5_dermatitis_avoid` | Dermatitis -> caution for MI preservatives, formaldehyde releasers, cocamidopropyl betaine and harsh sulfates | caution | -0.25 | Condition ingredient table (source to be confirmed) |
+| `S5_seborrheic_dermatitis_avoid` | Seborrheic dermatitis -> caution for coconut oil, olive oil, shea butter, heavy oils and butters and fatty esters | caution | -0.25 | Condition ingredient table (source to be confirmed) |
+| `S5_eczema_avoid` | Eczema -> caution for drying alcohol, harsh sulfates, lanolin, AHA/BHA exfoliating acids and retinoids | caution | -0.25 | Condition ingredient table (source to be confirmed) |
+| `S5_psoriasis_avoid` | Psoriasis -> caution for drying alcohol, a physical scrub, harsh sulfates and AHA/BHA exfoliating acids | caution | -0.25 | Condition ingredient table (source to be confirmed) |
 | `S4_sensitive_irritating` | Sensitive skin -> caution for products flagged as irritating | caution | -0.20 | Product dataset tags |
 | `S4_sensitive_fragrance` | Sensitive skin -> caution for fragrance, essential oils and drying alcohol | caution | -0.15 | Hakulinen (2025); Schachner et al. (2023) |
 | `S4_sensitive_soothing` | Sensitive skin -> prefer soothing, barrier-repairing products | prefer | +0.10 | Schachner et al. (2023); product dataset tags |

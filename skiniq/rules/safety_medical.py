@@ -8,6 +8,9 @@ only raise a product's score, so a safety exclusion always wins over a preferenc
 
 from __future__ import annotations
 
+import re
+
+from skiniq.products import exfoliation_strength
 from skiniq.rules.base import Action, Rule, ingredient_list
 
 KB = "safety_medical"
@@ -78,6 +81,88 @@ def _aggravated(p, u) -> list[str]:
     "Eczema" tag the eczema-like conditions (e.g. ["eczema", "seborrheic dermatitis"])."""
     return [c.replace("_", " ") for c in u.medical_conditions
             if (c == "rosacea" and "Rosacea" in p.tags) or (c in ECZEMA_LIKE and "Eczema" in p.tags)]
+
+
+# S5: ingredients to avoid with each reported skin condition (fragrance and essential oils are
+# already excluded for these conditions by S3_medical_fragrance). Each entry: a name for the
+# explanation, then an ingredient group, a name pattern (matched in each ingredient), or "scrub".
+_AVOID_ITEMS: dict[str, str] = {
+    "drying alcohol": "group:drying_alcohol",
+    "AHA/BHA exfoliating acids": "group:aha|group:bha",
+    "a physical scrub": "scrub",
+    "retinoids": "group:retinoid",
+    "hydroquinone": "group:hydroquinone",
+    "menthol": r"\bmenthol|\bmenthyl",
+    "witch hazel": r"hamamelis|witch hazel",
+    "harsh sulfates": r"\b(sodium|ammonium) laur(yl|eth) sulfate",
+    "MI preservatives": r"methyl(chloro)?isothiazolinone",
+    "formaldehyde releasers": r"dmdm hydantoin|imidazolidinyl urea|diazolidinyl urea|quaternium-15|bronopol"
+                              r"|2-bromo-2-nitropropane|sodium hydroxymethylglycinate",
+    "cocamidopropyl betaine": r"cocamidopropyl betaine",
+    "lanolin": r"lanolin",
+    "citrus oils": r"(citrus|lemon|lime|bergamot|orange|grapefruit|yuzu|mandarin|tangerine).*\boil\b",
+    "steroids": r"hydrocortisone|clobetasol|betamethasone|dexamethasone|triamcinolone|mometasone",
+    "mercury": r"mercur|calomel",
+    "coconut oil": r"cocos nucifera.*\boil\b|coconut oil",
+    "olive oil": r"olea europaea.*\boil\b|olive oil",
+    "shea butter": r"butyrospermum parkii|\bshea\b",
+    "heavy oils and butters": r"theobroma cacao.*butter|cocoa butter|persea gratissima.*\boil\b|avocado oil",
+    "fatty esters": r"isopropyl (myristate|palmitate)|ethylhexyl palmitate",
+}
+# condition (Q3 option) -> (ingredients to avoid, why)
+CONDITION_AVOID: dict[str, tuple[tuple[str, ...], str]] = {
+    "rosacea": (("drying alcohol", "menthol", "witch hazel", "AHA/BHA exfoliating acids", "harsh sulfates"),
+                "can cause redness, flushing and irritation"),
+    "melasma": (("citrus oils", "hydroquinone", "steroids", "mercury", "AHA/BHA exfoliating acids", "a physical scrub"),
+                "can worsen pigmentation and irritate the skin"),
+    "dermatitis": (("MI preservatives", "formaldehyde releasers", "cocamidopropyl betaine",
+                    "harsh sulfates"),
+                   "can trigger allergic reactions, itching and rashes"),
+    "seborrheic_dermatitis": (("coconut oil", "olive oil", "shea butter",
+                               "heavy oils and butters",
+                               "fatty esters"),
+                              "may worsen yeast-related irritation and flaking"),
+    "eczema": (("drying alcohol", "harsh sulfates", "lanolin", "AHA/BHA exfoliating acids", "retinoids"),
+               "can damage the skin barrier and trigger dryness and itching"),
+    "psoriasis": (("drying alcohol", "a physical scrub", "harsh sulfates", "AHA/BHA exfoliating acids"),
+                  "can irritate the skin and trigger new patches"),
+}
+
+
+def _avoid_found(p, item: str) -> list[str]:
+    """The product's ingredients that make it contain `item` (["(physical scrub)"] for a scrub)."""
+    spec = _AVOID_ITEMS[item]
+    if spec == "scrub":
+        return ["(physical scrub)"] if exfoliation_strength(p)[1] == "physical scrub" else []
+    if spec.startswith("group:"):
+        return [i for g in spec.split("|") if p.has(g[6:]) for i in p.matching(g[6:])]
+    rx = re.compile(spec, re.IGNORECASE)
+    return [i for i in p.ingredients if rx.search(i)]
+
+
+def _condition_avoid_reason(p, condition: str) -> str:
+    items, why = CONDITION_AVOID[condition]
+    parts = []
+    for item in items:
+        found = list(dict.fromkeys(_avoid_found(p, item)))
+        if found == ["(physical scrub)"]:
+            parts.append(item)
+        elif found:
+            parts.append(f"{item} ({', '.join(found)})")
+    return f"Contains {and_list(parts)}, which {why} with {condition.replace('_', ' ')}"
+
+
+def _condition_avoid_rule(condition: str) -> Rule:
+    items, _ = CONDITION_AVOID[condition]
+    return Rule(
+        id=f"S5_{condition}_avoid", kb=KB,
+        description=f"{condition.replace('_', ' ').capitalize()} -> caution for {and_list(list(items))}",
+        applies=lambda u, c=condition: c in u.known_conditions,
+        matches=lambda p, u, it=items: any(_avoid_found(p, i) for i in it),
+        action=Action.CAUTION, weight=-0.25,
+        source="Condition ingredient table (source to be confirmed)",
+        reason=lambda p, u, c=condition: _condition_avoid_reason(p, c),
+    )
 
 
 def and_list(items: list[str]) -> str:
@@ -187,6 +272,7 @@ RULES: list[Rule] = [
          source="Product dataset tags",
         reason=lambda p, u: f"Contains ingredients flagged as possibly aggravating {and_list(_aggravated(p, u))}",
     ),
+    *[_condition_avoid_rule(c) for c in CONDITION_AVOID],
     Rule(
         "S4_sensitive_irritating", KB,
         "Sensitive skin -> caution for products flagged as irritating",

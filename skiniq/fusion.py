@@ -110,6 +110,7 @@ class USCE:
     has_photo: bool
     gender: str = ""
     other_conditions: list[str] = field(default_factory=list)  # typed under "Other" (Q4)
+    known_conditions: list[str] = field(default_factory=list)  # every listed condition picked in Q3 (melasma too)
     avoid_custom: list[str] = field(default_factory=list)      # typed under "Other" (Q13), standardised names
     prefer_ingredients: list[str] = field(default_factory=list)  # Q12 options (PREFERABLE)
     prefer_custom: list[str] = field(default_factory=list)     # typed under "Other" (Q12), standardised names
@@ -262,6 +263,7 @@ def build_usce(
         pregnant=answers["pregnant"] == "yes" and answers["gender"] != "male",
         age_group=answers["age_group"],
         medical_conditions=medical,
+        known_conditions=[k for k in answers["known_conditions"] if k not in ("none", "other")],
         goals=list(answers["goals"]),
         avoid_ingredients=[a for a in answers["avoid_ingredients"] if a != "other"],
         environment=environment,

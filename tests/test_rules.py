@@ -468,6 +468,84 @@ def test_rule_score_ignores_exclusions_and_sums_cautions_and_benefits(user):
     assert a.rule_score == pytest.approx(sum(f.weight for f in a.findings if f.action is not Action.EXCLUDE))
 
 
+# S5: ingredients to avoid per reported condition (cautions naming the ingredients found)
+
+def test_rosacea_cautions_witch_hazel_menthol_alcohol_acids_sulfates(user):
+    u = user(known_conditions=["rosacea"])
+    f = fired(u, product("Water", "Hamamelis Virginiana (Witch Hazel) Water", "Menthol"), "S5_rosacea_avoid")
+    assert f.action is Action.CAUTION and f.reason == (
+        "Contains menthol (Menthol) and witch hazel (Hamamelis Virginiana (Witch Hazel) Water), "
+        "which can cause redness, flushing and irritation with rosacea")
+    for ing in ("Alcohol Denat.", "Salicylic Acid", "Glycolic Acid", "Sodium Laureth Sulfate"):
+        assert fired(u, product("Water", ing), "S5_rosacea_avoid") is not None, ing
+    assert fired(u, product("Water", "Glycerin", "Centella Asiatica Extract"), "S5_rosacea_avoid") is None
+
+
+def test_melasma_cautions_citrus_oils_hydroquinone_steroids_mercury_exfoliants(user):
+    u = user(known_conditions=["melasma"])
+    assert not u.medical_conditions   # melasma is not a medical condition, but S5 still applies
+    f = fired(u, product("Water", "Citrus Aurantium Dulcis (Orange) Peel Oil"), "S5_melasma_avoid")
+    assert f.reason == ("Contains citrus oils (Citrus Aurantium Dulcis (Orange) Peel Oil), "
+                        "which can worsen pigmentation and irritate the skin with melasma")
+    for ing in ("Hydroquinone", "Hydrocortisone", "Mercury", "Lactic Acid"):
+        assert fired(u, product("Water", ing), "S5_melasma_avoid") is not None, ing
+    assert fired(u, product(name="Brightening Peach Scrub"), "S5_melasma_avoid").reason.startswith(
+        "Contains a physical scrub, which")
+    # citrus extracts and fruit water are not oils
+    assert fired(u, product("Water", "Citrus Junos Fruit Extract"), "S5_melasma_avoid") is None
+
+
+def test_dermatitis_cautions_preservative_and_surfactant_allergens(user):
+    u = user(known_conditions=["dermatitis"])
+    for ing in ("Methylisothiazolinone", "DMDM Hydantoin", "Cocamidopropyl Betaine", "Sodium Lauryl Sulfate"):
+        f = fired(u, product("Water", ing), "S5_dermatitis_avoid")
+        assert f is not None and f.reason.endswith("can trigger allergic reactions, itching and rashes with dermatitis"), ing
+    assert fired(u, product("Water", "Sodium Cocoyl Glycinate"), "S5_dermatitis_avoid") is None
+
+
+def test_seborrheic_dermatitis_cautions_oils_butters_and_fatty_esters(user):
+    u = user(known_conditions=["seborrheic_dermatitis"])
+    for ing in ("Cocos Nucifera (Coconut) Oil", "Olea Europaea (Olive) Fruit Oil", "Butyrospermum Parkii (Shea) Butter",
+                "Theobroma Cacao (Cocoa) Seed Butter", "Isopropyl Myristate", "Ethylhexyl Palmitate"):
+        assert fired(u, product("Water", ing), "S5_seborrheic_dermatitis_avoid") is not None, ing
+    f = fired(u, product("Water", "Cocos Nucifera (Coconut) Oil"), "S5_seborrheic_dermatitis_avoid")
+    assert f.reason.endswith("may worsen yeast-related irritation and flaking with seborrheic dermatitis")
+    # olive-derived emulsifiers and leaf extracts are not oils
+    assert fired(u, product("Water", "Cetearyl Olivate", "Olea Europaea (Olive) Leaf Extract"),
+                 "S5_seborrheic_dermatitis_avoid") is None
+
+
+def test_eczema_cautions_alcohol_sulfates_lanolin_acids_retinoids(user):
+    u = user(known_conditions=["eczema"])
+    for ing in ("Alcohol Denat.", "Sodium Lauryl Sulfate", "Lanolin", "Glycolic Acid", "Retinol"):
+        assert fired(u, product("Water", ing), "S5_eczema_avoid") is not None, ing
+    assert fired(u, product("Water", "Ceramide NP"), "S5_eczema_avoid") is None
+
+
+def test_psoriasis_cautions_alcohol_scrubs_sulfates_exfoliants(user):
+    u = user(known_conditions=["psoriasis"])
+    for ing in ("Alcohol Denat.", "Sodium Laureth Sulfate", "Salicylic Acid"):
+        assert fired(u, product("Water", ing), "S5_psoriasis_avoid") is not None, ing
+    f = fired(u, product(name="Sugar Body Scrub"), "S5_psoriasis_avoid")
+    assert f.reason == "Contains a physical scrub, which can irritate the skin and trigger new patches with psoriasis"
+
+
+def test_condition_avoid_rules_only_apply_to_the_reported_condition(user):
+    witch_hazel = product("Water", "Hamamelis Virginiana Water")
+    assert fired(user(known_conditions=["none"]), witch_hazel, "S5_rosacea_avoid") is None
+    assert fired(user(known_conditions=["eczema"]), witch_hazel, "S5_rosacea_avoid") is None
+    # a condition typed under "Other" has no table entry
+    u = user(known_conditions=["other"], known_conditions_other="Perioral dermatitis")
+    assert fired(u, product("Water", "Lanolin"), "S5_eczema_avoid") is None
+
+
+def test_condition_avoid_names_every_ingredient_found(user):
+    u = user(known_conditions=["eczema"])
+    f = fired(u, product("Water", "Alcohol Denat.", "Lanolin", "Retinol"), "S5_eczema_avoid")
+    assert f.reason == ("Contains drying alcohol (Alcohol Denat.), lanolin (Lanolin) and retinoids (Retinol), "
+                        "which can damage the skin barrier and trigger dryness and itching with eczema")
+
+
 def test_rule_ids_unique():
     ids = [r.id for r in ALL_RULES]
     assert len(ids) == len(set(ids))
