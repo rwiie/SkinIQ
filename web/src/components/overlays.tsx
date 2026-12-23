@@ -245,7 +245,8 @@ export function ZoomImage({ src, alt, caption, className, children, visual, blen
       {/* drawn on <body>, above any open panel (z-60), so it covers the page even when the photo sits inside one */}
       {createPortal(<div className="relative z-[60]"><AnimatePresence>
         {open && <>
-          <Backdrop onClick={() => setOpen(false)} />
+          {/* with the X button, only the X or Esc closes it: a tap beside the photo does nothing */}
+          <Backdrop onClick={() => { if (!xClose) setOpen(false) }} />
           <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
             <div ref={ref} role="dialog" aria-modal="true" aria-label={alt}
               className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
