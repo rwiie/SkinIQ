@@ -140,10 +140,19 @@ def _avoid_found(p, item: str) -> list[str]:
     return [i for i in p.ingredients if rx.search(i)]
 
 
-def _condition_avoid_reason(p, condition: str) -> str:
-    items, why = CONDITION_AVOID[condition]
+# Clear allergens or irritants found in only a few products: these are excluded, the rest cautioned
+CONDITION_EXCLUDE_ITEMS = frozenset({"MI preservatives", "formaldehyde releasers", "harsh sulfates", "lanolin",
+                                     "steroids", "mercury"})
+
+
+def _condition_items(condition: str, exclude: bool) -> tuple[str, ...]:
+    return tuple(i for i in CONDITION_AVOID[condition][0] if (i in CONDITION_EXCLUDE_ITEMS) == exclude)
+
+
+def _condition_avoid_reason(p, condition: str, exclude: bool = False) -> str:
+    why = CONDITION_AVOID[condition][1]
     parts = []
-    for item in items:
+    for item in _condition_items(condition, exclude):
         found = list(dict.fromkeys(_avoid_found(p, item)))
         if found == ["(physical scrub)"]:
             parts.append(item)
@@ -152,16 +161,17 @@ def _condition_avoid_reason(p, condition: str) -> str:
     return f"Contains {and_list(parts)}, which {why} with {condition.replace('_', ' ')}"
 
 
-def _condition_avoid_rule(condition: str) -> Rule:
-    items, _ = CONDITION_AVOID[condition]
+def _condition_avoid_rule(condition: str, exclude: bool = False) -> Rule:
+    items = _condition_items(condition, exclude)
+    name = condition.replace('_', ' ').capitalize()
     return Rule(
-        id=f"S5_{condition}_avoid", kb=KB,
-        description=f"{condition.replace('_', ' ').capitalize()} -> caution for {and_list(list(items))}",
+        id=f"S5_{condition}_{'exclude' if exclude else 'avoid'}", kb=KB,
+        description=f"{name} -> {'exclude' if exclude else 'caution for'} {and_list(list(items))}",
         applies=lambda u, c=condition: c in u.known_conditions,
         matches=lambda p, u, it=items: any(_avoid_found(p, i) for i in it),
-        action=Action.CAUTION, weight=-0.25,
+        action=Action.EXCLUDE if exclude else Action.CAUTION, weight=0.0 if exclude else -0.25,
         source="Condition ingredient table (source to be confirmed)",
-        reason=lambda p, u, c=condition: _condition_avoid_reason(p, c),
+        reason=lambda p, u, c=condition, e=exclude: _condition_avoid_reason(p, c, e),
     )
 
 
@@ -290,6 +300,7 @@ RULES: list[Rule] = [
          source="Product dataset tags",
         reason=lambda p, u: f"Contains ingredients flagged as possibly aggravating {and_list(_aggravated(p, u))}",
     ),
+    *[_condition_avoid_rule(c, exclude=True) for c in CONDITION_AVOID if _condition_items(c, True)],
     *[_condition_avoid_rule(c) for c in CONDITION_AVOID],
     Rule(
         "S4_sensitive_irritating", KB,
