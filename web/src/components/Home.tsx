@@ -35,7 +35,7 @@ function Hero({ onStart }: { onStart: () => void }) {
           <span className="block whitespace-nowrap">Discover your skin.</span>
           <span className="block whitespace-nowrap">Define your glow.</span>
         </h1>
-        <Pill onClick={onStart} className="mt-8 min-h-13 px-9 sm:mt-10">Start the analysis</Pill>
+        <Pill onClick={onStart} className="mt-8 min-h-13 px-9 sm:mt-10">Analyze my skin</Pill>
       </div>
 
       <motion.button type="button" onClick={down} aria-label="Scroll to learn about Skin Notes"
