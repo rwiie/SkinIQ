@@ -60,11 +60,6 @@
     h1, h2, h3 { text-wrap: balance; }
     p, li { text-wrap: pretty; }
   }
-  /* Running text is justified everywhere; centred text (text-center) and buttons keep their own alignment */
-  p, li, dd, figcaption, blockquote { text-align: justify; hyphens: manual; }
-  /* …except inside a block that is centred or right-aligned on purpose (the wheel's middle, the phone steps) */
-  .text-center :where(p, li, dd, figcaption, blockquote) { text-align: center; }
-  .text-right :where(p, li, dd, figcaption, blockquote) { text-align: right; }
   ::selection { background: var(--color-blush); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
   .tabular { font-variant-numeric: tabular-nums; }
