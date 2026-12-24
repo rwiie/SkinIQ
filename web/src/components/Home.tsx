@@ -30,11 +30,11 @@ function Hero({ onStart }: { onStart: () => void }) {
             src={`${import.meta.env.BASE_URL}hero.mp4`} autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         )}
       </div>
-      {/* Phones only: a soft pink water photo under the film, behind the headline, in the same white frame */}
+      {/* Portrait screens (phones, upright tablets): a soft pink water photo under the film, behind the headline, in the same white frame */}
       <div aria-hidden="true" style={{ backgroundImage: `url(${heroWater})` }}
-        className="absolute inset-x-3 top-[calc(50%+0.75rem)] bottom-3 hidden bg-cover bg-center max-sm:portrait:block" />
+        className="absolute inset-x-3 top-[calc(50%+0.75rem)] bottom-3 hidden bg-cover bg-center portrait:block sm:inset-x-5 sm:top-[calc(50%+1.25rem)] sm:bottom-5" />
 
-      <div className="wordmark-rise absolute inset-x-0 mx-auto max-w-7xl px-4 sm:px-12 landscape:top-1/2 landscape:-translate-y-1/2 portrait:bottom-[9svh] portrait:px-5 max-sm:portrait:px-9">
+      <div className="wordmark-rise absolute inset-x-0 mx-auto max-w-7xl px-4 sm:px-12 landscape:top-1/2 landscape:-translate-y-1/2 portrait:bottom-[9svh] portrait:px-9 sm:portrait:px-14">
         <p className="text-[0.75rem] uppercase tracking-[0.2em] sm:text-[0.8rem]">Personalized Korean skincare</p>
         <h1 id="hero-title" className="mt-4 text-[clamp(2.1rem,5.6vw,5.75rem)] leading-[1.02] tracking-[-0.02em]">
           <span className="block whitespace-nowrap">Discover your skin.</span>
