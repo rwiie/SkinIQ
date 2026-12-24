@@ -385,3 +385,9 @@ def test_results_pdf_keeps_the_arrow(answers, kl_afternoon):
     r = analyse(answers(sensitivity="highly"), environment=kl_afternoon)
     text = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(build_pdf(r))).pages)
     assert "Cleanser → Serum" in text and "->" not in text
+
+
+def test_eye_mask_is_tagged_optional(answers, selfie, kl_afternoon):
+    r = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
+    eye = [s for s in r["routine"]["evening"] if s["step"] == "eye_mask"]
+    assert eye and eye[0]["tag"] == "optional"
