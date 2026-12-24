@@ -247,11 +247,16 @@ function Routine({ showcase }: { showcase: Showcase }) {
             <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-ivory text-ink-soft">
               <StepIcon step={s.step} className="h-7 w-7" />
             </span>
-            <div className="pt-1.5">
+            <div className="min-w-0 flex-1 pt-1.5">
               <p className="font-display text-[1.1rem] leading-tight">{i + 1}. {s.label}</p>
               <p className="mt-1 text-[0.92rem] leading-snug">{s.purpose}</p>
               <p className="mt-1 text-[0.8rem] text-ink-soft">{s.frequency}</p>
             </div>
+            {/* the step's swatch, beside its title */}
+            {SWATCH_IMG[`../assets/swatches/${s.step}.webp`] && (
+              <img src={SWATCH_IMG[`../assets/swatches/${s.step}.webp`]} alt="" loading="lazy"
+                className="mt-1 aspect-[20/11] w-[4.5rem] shrink-0 self-start object-contain" />
+            )}
           </li>
         ))}
       </ol>
