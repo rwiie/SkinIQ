@@ -256,7 +256,7 @@ function StepCarousel({ steps, part, index, onPick }: { steps: StepInfo[]; part:
       {/* hints at both edges that there is more to swipe; tapping one goes to the step before or after */}
       {([[-1, 'Previous step', 'left-1', 'm11 6-6 6 6 6M18 6l-6 6 6 6'], [1, 'Next step', 'right-1', 'm6 6 6 6-6 6M13 6l6 6-6 6']] as const).map(([d, label, side, path]) => (
         <button key={d} type="button" onClick={() => go(d)} aria-label={label}
-          className={`absolute ${side} top-[5.5rem] z-10 flex flex-col items-center px-2 py-1.5 text-ink-soft`}>
+          className={`absolute ${side} top-[1.4rem] z-10 flex flex-col items-center px-2 py-1.5 text-ink-soft`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={path} />
           </svg>
@@ -279,10 +279,7 @@ function StepCarousel({ steps, part, index, onPick }: { steps: StepInfo[]; part:
             <li key={`${part}-${s.step}`} aria-hidden={!on} onClick={() => !on && near && onPick(i)}
               style={{ transform: `translateX(${off * 92}%) scale(${on ? 1 : 0.8})` }}
               className={`col-start-1 row-start-1 mx-auto flex w-[58%] flex-col items-center text-center transition-[transform,opacity,filter] duration-500 ease-out motion-reduce:transition-none ${on ? '' : near ? 'cursor-pointer opacity-45 blur-[2px]' : 'pointer-events-none opacity-0'}`}>
-              <span className={`grid h-12 w-12 place-items-center rounded-full border ${on ? 'border-ink-soft bg-ivory' : 'border-line bg-paper'} text-ink-soft`}>
-                <StepIcon step={s.step} />
-              </span>
-              {img && <img src={img} alt="" loading="lazy" draggable={false} className="mt-3 aspect-[20/11] w-24 object-contain" />}
+              {img && <img src={img} alt="" loading="lazy" draggable={false} className="aspect-[20/11] w-24 object-contain" />}
               <p className="mt-2 font-mono text-[0.7rem] text-ink-soft">Step {i + 1} of {n}</p>
               <p className="mt-1 font-display text-[1.25rem] leading-tight">{s.label}</p>
               <p className="mt-1.5 text-[0.85rem] leading-snug">{s.purpose}</p>
