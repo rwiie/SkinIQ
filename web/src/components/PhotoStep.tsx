@@ -217,7 +217,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 }
 
 /** Second page: today's weather from the viewer's location (optional). */
-export function WeatherStep({ location, setLocation }: { location: Location; setLocation: (l: Location) => void }) {
+export function WeatherStep({ location, setLocation, onReady }: {
+  location: Location; setLocation: (l: Location) => void; onReady?: (loaded: boolean) => void
+}) {
   const [locating, setLocating] = useState(false)
   const [ask, setAsk] = useState(false)
   // whether the browser already lets this site read the location: then it is found straight away, with no
@@ -231,6 +233,10 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
   const current = fetched?.key === key ? fetched : null
   const weather = !key ? null : !current ? { status: 'loading' as const }
     : current.data ? { status: 'ok' as const, data: current.data } : { status: 'error' as const, message: current.error }
+
+  // tells the wizard whether today's weather is in, so it shows "Next" instead of "Skip"
+  const loaded = weather?.status === 'ok'
+  useEffect(() => { onReady?.(loaded) }, [loaded])  // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!key) return

@@ -25,15 +25,16 @@ function Chevron({ left = false, className }: { left?: boolean; className?: stri
   )
 }
 
-// Photo, today's weather, then the questionnaire: sections A, B and C & D.
+// The questionnaire (sections A, B and C & D) first, then the photo and today's weather, both optional.
 // Photo and weather pages carry their own heading; questionnaire pages show the step title.
 const STEPS = [
-  { title: 'Your photo', sections: [] as number[] },
-  { title: "Today's weather", sections: [] as number[] },
   { title: 'About you', sections: [0] },
   { title: 'Your skin', sections: [1] },
   { title: 'Goals and ingredients', sections: [2, 3] },
+  { title: 'Your photo', sections: [] as number[] },
+  { title: "Today's weather", sections: [] as number[] },
 ]
+const PHOTO = 3, WEATHER = 4
 
 const shown = (q: Question, answers: Answers) =>
   !q.shown_if || Object.entries(q.shown_if).every(([k, v]) => answers[k] === v)
@@ -50,6 +51,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmSkip, setConfirmSkip] = useState(false)
+  const [weatherReady, setWeatherReady] = useState(false)   // today's weather has loaded on the weather page
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => { headingRef.current?.focus(); window.scrollTo({ top: 0 }) }, [step])
@@ -65,11 +67,11 @@ export function Wizard({ questionnaire, onDone, onExit }: {
 
   async function next(skip = false) {
     setError(null)
-    if (step === 0) {
+    if (step === PHOTO) {
       if (skip) setSkipPhoto(true)
       else if (photo.status !== 'ok') return setError('Upload a photo or press "Skip" to continue without one.')
       else setSkipPhoto(false)
-      return setStep(1)
+      return setStep(WEATHER)
     }
     const unanswered = (v: Answers[string]) => (Array.isArray(v) ? v.length === 0 : !v)
     const gaps = questions(step).filter((q) => q.required && unanswered(answers[q.id])).map((q) => q.id)
@@ -118,10 +120,10 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       </h1>
 
       <div className="mt-4 sm:mt-8">
-        {step === 0
+        {step === PHOTO
           ? <PhotoStep photo={photo} setPhoto={(p) => { setPhoto(p); setError(null) }} />
-          : step === 1
-          ? <WeatherStep location={location} setLocation={setLocation} />
+          : step === WEATHER
+          ? <WeatherStep location={location} setLocation={setLocation} onReady={setWeatherReady} />
           : <div className="pb-6">
               <h2 className="mb-3 text-[1.6rem] leading-tight sm:text-[1.9rem]">{STEPS[step].title}</h2>
               {questions(step).map((q) => (
@@ -138,22 +140,12 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       <div aria-hidden="true" className="h-8 shrink-0" />
       <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 mt-auto`}>
         {step > 0 && <Pill tone="line" className="bg-ivory" onClick={() => setStep(step - 1)} disabled={busy}><Chevron left />Previous</Pill>}
-        {step === 0 && photo.status === 'ok' ? (   // photo in: no Skip, so "Next" takes its chevron outside the outline
-          <button type="button" onClick={() => next()} disabled={busy} className="group inline-flex items-center gap-1.5 rounded-full text-ink">
-            <span className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ivory px-6 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-colors group-hover:bg-ink group-hover:text-paper">Next</span>
-            <Chevron />
-          </button>
+        {step >= PHOTO ? (   // photo and weather are optional: "Skip" until the photo or the weather is in, then "Next"
+          (step === PHOTO ? photo.status === 'ok' : weatherReady)
+            ? <Pill tone="line" className="bg-ivory" onClick={() => next()}>{last ? 'See my results' : 'Next'}<Chevron /></Pill>
+            : <Pill tone="line" className="bg-ivory" onClick={() => (step === PHOTO ? setConfirmSkip(true) : next())}>Skip<Chevron /></Pill>
         ) : (
-          <Pill tone="line" className="bg-ivory" onClick={() => next()} disabled={busy || photo.status === 'checking'}>
-            {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
-            {!busy && step > 0 && !last && <Chevron />}
-          </Pill>
-        )}
-        {step === 0 && photo.status !== 'ok' && (   // one button: the outlined "Skip" with the chevron outside its outline, on the right
-          <button type="button" onClick={() => setConfirmSkip(true)} className="group inline-flex items-center gap-1.5 rounded-full text-ink">
-            <span className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ivory px-6 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-colors group-hover:bg-ink group-hover:text-paper">Skip</span>
-            <Chevron />
-          </button>
+          <Pill tone="line" className="bg-ivory" onClick={() => next()}>Next<Chevron /></Pill>
         )}
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
