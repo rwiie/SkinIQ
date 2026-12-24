@@ -9,9 +9,9 @@ import { ProductMarquee } from './Marquee'
 import { Products } from './Products'
 import approachPhoto from '../assets/approach.jpg'
 
-export type SectionId = 'about' | 'routine' | 'products'
+export type SectionId = 'about' | 'explore' | 'routine' | 'products'
 
-// The mood-board photos under "How it works", in file order (01-09)
+// The mood-board photos between About and Explore, in file order (01-09)
 const MOOD = Object.entries(import.meta.glob<string>('../assets/moodboard/*.jpg', { eager: true, import: 'default' }))
   .sort(([a], [b]) => a.localeCompare(b)).map(([, url]) => url)
 
@@ -24,12 +24,17 @@ const steps = [
     text: "Get a personalized morning and evening skincare routine, with product recommendations and ingredient insights tailored to your skin's needs." },
 ]
 
-/** The home page below the hero, one section after another: About Skin Notes (with "How it works"), Skincare Routine, Skincare Products.
- *  The hero's links scroll to the section ids. */
+/** The home page below the hero, one section after another: About (what Skin Notes is, with the cream photo), Explore
+ *  ("A routine that starts with you", with "How it works"), Skincare Routine, Skincare Products. The header's links scroll to the section ids. */
 export function HomeSections({ showcase }: { showcase: Showcase | null }) {
   return (
     <>
-      <div id="about" className="-scroll-mt-6 pt-12 sm:-scroll-mt-10 sm:pt-16"><About /></div>
+      <div id="about" className="-scroll-mt-6 pt-12 sm:-scroll-mt-10 sm:pt-16"><Approach /></div>
+      {/* "Explore" scrolls to the photo row, so the row and the section under it share the screen */}
+      <div id="explore" className="mt-12 scroll-mt-3">
+        <MoodRow />
+        <div className="mt-12"><About /></div>
+      </div>
       <div id="routine" className="mt-24 md:mt-28">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
@@ -41,7 +46,6 @@ export function HomeSections({ showcase }: { showcase: Showcase | null }) {
           </>
         )}</Panel>
       </div>
-      <div className="mt-24 md:mt-28"><Approach /></div>
     </>
   )
 }
@@ -56,7 +60,7 @@ function Panel({ data, children }: { data: Showcase | null; children: (s: Showca
   )
 }
 
-/** What Skin Notes is for, closing the page before the footer: the same layout as About. */
+/** What Skin Notes is for, right under the hero (the header's "About"). */
 function Approach() {
   return (
     <section aria-labelledby="approach-title" className="mx-auto max-w-6xl px-4 sm:px-8">
@@ -70,15 +74,14 @@ function Approach() {
               skincare choices.
             </p>
             <p className="text-justify">
-              By bringing together skin concern analysis, questionnaire responses, ingredient knowledge and
-              environmental insights, Skin Notes offers personalized product recommendations and skincare routines
-              tailored to your skin's needs.
+              By bringing together skin insights, ingredient knowledge, environmental factors and Korean skincare
+              products, it helps you discover a routine that aligns with your individual needs.
             </p>
           </div>
         </div>
         <ApproachPhoto />
       </div>
-      <div className="mt-12 grid gap-4 border-t border-line pt-10 md:grid-cols-[1fr_3fr] md:gap-10">
+      <div className="mt-10 grid gap-4 border-t border-line pt-8 md:grid-cols-[1fr_3fr] md:gap-10">
         <h3 className="font-display text-[1.75rem] leading-tight italic">Our goal is simple.</h3>
         <p className="leading-relaxed md:pt-1.5">To make skincare discovery more approachable, informative and personalized.</p>
       </div>
@@ -113,22 +116,16 @@ function ApproachPhoto() {
 
 function About() {
   return (
-    <>
     <section className="mx-auto max-w-6xl px-4 sm:px-8">
       <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A routine that starts with you.</h2>
-      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
-        <p>
-          No two skin journeys are exactly alike. Your skin has its own characteristics, concerns and preferences.
-          That's why choosing skincare should be more personal.
-        </p>
-        <p>
-          Skin Notes brings together skin insights, ingredient information and Korean skincare products to help you
-          discover a routine that aligns with your individual needs.
-        </p>
-      </div>
+      {/* the full width of the section, justified */}
+      <p className="mt-4 text-justify">
+        No two skin journeys are exactly alike. Your skin has its own characteristics, concerns and preferences.
+        That's why choosing skincare should be more personal.
+      </p>
 
       {/* Heading on the left, the three steps as rows between two hairlines on the right; stacked on phones */}
-      <div className="mt-10 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
+      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
         <h3 className="text-[1.75rem] leading-tight">How it works</h3>
         <ol className="border-y border-line">
           {steps.map((st, n) => (
@@ -144,18 +141,21 @@ function About() {
       </div>
 
     </section>
+  )
+}
 
-    {/* Nine texture photos in one row (the client's mood board), as wide as the hero film: the same 12 px / 20 px
-        margin from the screen edge. On phones the row scrolls sideways. */}
+/** Nine texture photos in one row (the client's mood board), between About and Explore, as wide as the hero film: the
+ *  same 12 px / 20 px margin from the screen edge. On phones the row scrolls sideways. */
+function MoodRow() {
+  return (
     <ul aria-hidden="true"
-      className="mt-8 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
+      className="flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
       {MOOD.map((src) => (
         <li key={src} className="w-[36vw] shrink-0 snap-start sm:w-auto">
           <img src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" />
         </li>
       ))}
     </ul>
-    </>
   )
 }
 

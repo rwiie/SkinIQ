@@ -7,8 +7,9 @@ import { enter } from './motion'
 import { SiteFooter, SiteHeader, type NavItem } from './SiteChrome'
 import { Pill } from './ui'
 
-const SECTIONS: { id: SectionId; label: string }[] = [
+export const SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
+  { id: 'explore', label: 'Explore' },
   { id: 'routine', label: 'Routines' },
   { id: 'products', label: 'Products' },
 ]
@@ -49,12 +50,22 @@ function Hero({ onStart }: { onStart: () => void }) {
   )
 }
 
-export function Home({ onStart }: { onStart: () => void }) {
+/** `target`: a section to open at, when a footer link on another page leads here. */
+export function Home({ onStart, target }: { onStart: () => void; target?: SectionId }) {
   const [showcase, setShowcase] = useState<Showcase | null>(null)
+  const [loaded, setLoaded] = useState(false)
   const reduce = useReducedMotion()
-  // A link in the hero scrolls to its section
+  // A link in the header or footer scrolls to its section
   const go = (id: SectionId) => document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
-  useEffect(() => { getShowcase().then(setShowcase).catch(() => setShowcase(null)) }, [])
+  useEffect(() => { getShowcase().then(setShowcase).catch(() => setShowcase(null)).finally(() => setLoaded(true)) }, [])
+  // Opened from another page's footer: jump to the section once the sections above it have their final height
+  // (About and Explore sit above the parts that wait for the showcase)
+  const [jumped, setJumped] = useState(false)
+  useEffect(() => {
+    if (!target || jumped || (!loaded && target !== 'about' && target !== 'explore')) return
+    document.getElementById(target)?.scrollIntoView({ behavior: 'auto' })
+    setJumped(true)
+  }, [target, loaded, jumped])
 
   const nav: NavItem[] = SECTIONS.map((n) => ({ label: n.label, onClick: () => go(n.id) }))
 
