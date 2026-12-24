@@ -80,7 +80,11 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         <div className="self-start justify-self-start"><FlipReveal>
           <p className="text-ink">Your skin type</p>
           <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
-            {cap(a.skin_type)}
+            {/* as wide as the longest type ("Combination"), so every type gets the same card */}
+            <span className="grid">
+              <span className="col-start-1 row-start-1">{cap(a.skin_type)}</span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1">Combination</span>
+            </span>
           </h1>
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin</p>}
         </FlipReveal></div>
@@ -104,7 +108,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
           : <ul className="mt-4 divide-y divide-line border-b border-line">
               {a.concerns.map((c) => (
                 <li key={c.concern} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-3.5">
-                  <span className={`w-24 shrink-0 rounded-full px-3 py-1 text-center text-xs font-medium ${c.status === 'detected' ? 'bg-blush' : 'bg-dried-sage'}`}>
+                  <span className={`w-24 shrink-0 rounded-full px-3 py-1 text-center text-xs font-medium ${c.status === 'detected' ? 'bg-blush' : 'bg-mist'}`}>
                     {c.status === 'detected' ? 'Detected' : 'Possible'}
                   </span>
                   <h3 className="font-sans text-[1.05rem] font-semibold leading-snug tracking-normal">{cap(c.label)}</h3>

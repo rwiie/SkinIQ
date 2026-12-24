@@ -27,7 +27,7 @@ export function AnswersPanel({ open, onClose, questionnaire, answers, photo, pla
     <Panel open={open} onClose={onClose} title="My Responses"
       subtitle="What your results are based on. To change anything, start a new analysis.">
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex rounded-2xl border border-line bg-paper p-2">
+        <div className="flex rounded-2xl border border-line bg-ivory p-2">
           {/* the photo fills the card's height with a small even gap around it; radius 16 - 8 px gap = 8 px (rounded-lg) */}
           {photoUrl && <ZoomImage src={photoUrl} alt="Your photo" blend={false} cover xClose
             className="min-h-20 w-16 shrink-0 cursor-zoom-in rounded-lg sm:w-20" />}
@@ -36,7 +36,7 @@ export function AnswersPanel({ open, onClose, questionnaire, answers, photo, pla
             <dd className="mt-0.5 font-medium">{photo ? 'Analyzed' : 'Not used'}</dd>
           </div>
         </div>
-        <div className="min-w-0 rounded-2xl border border-line bg-paper px-4 py-3">
+        <div className="min-w-0 rounded-2xl border border-line bg-ivory px-4 py-3">
           <dt className="text-xs text-ink-soft">Weather location</dt>
           <dd className="mt-0.5 font-medium">{place ?? 'Not shared'}</dd>
           {coordinates && coordinates !== place && <dd className="tabular mt-0.5 text-sm text-ink-soft">{coordinates}</dd>}

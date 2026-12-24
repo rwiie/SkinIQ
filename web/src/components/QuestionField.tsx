@@ -42,7 +42,7 @@ export function QuestionField({ q, answers, onChange, invalid }: {
             return (
               <label key={o.key}
                 className={`relative cursor-pointer rounded-full border px-4 py-2 text-[0.9rem] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${
-                  on ? 'border-ink bg-ivory text-ink' : 'border-ink/25 bg-paper hover:border-ink/60 hover:bg-ivory/70'}`}>
+                  on ? 'border-mist bg-mist text-ink' : 'border-ink/25 bg-paper hover:border-ink/60 hover:bg-mist/50'}`}>
                 <input type={q.multi ? 'checkbox' : 'radio'} name={q.id} value={o.key} checked={on}
                   onChange={() => toggle(o.key)} className="sr-only" />
                 {o.label}

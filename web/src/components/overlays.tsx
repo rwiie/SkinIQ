@@ -93,7 +93,7 @@ export function Panel({ open, title, subtitle, onClose, children }: { open: bool
         <Backdrop blur onClick={onClose} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto flex max-h-[88svh] w-full flex-col rounded-t-[10px] bg-card shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)] sm:max-h-[85svh] sm:max-w-2xl sm:rounded-[8px]"
+            className="pointer-events-auto flex max-h-[88svh] w-full flex-col rounded-t-[10px] bg-paper shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)] sm:max-h-[85svh] sm:max-w-2xl sm:rounded-[8px]"
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={enter(0.42)}>
             <div className="flex items-start gap-4 border-b border-ink/10 px-6 pt-6 pb-4 sm:px-8 sm:pt-7">
               <div className="min-w-0 flex-1">

@@ -156,8 +156,8 @@ def brand_band() -> tuple[dict, ...]:
 
 # The dataset's categories (data/raw/products.csv) in plain words, in routine order
 CATEGORY_LABELS = {
-    "First-based Cleansing Product": "Oil cleanser",
-    "Second-based Cleansing Product": "Cleanser",
+    "First-based Cleansing Product": "First cleanser",
+    "Second-based Cleansing Product": "Second cleanser",
     "Exfoliation": "Exfoliator",
     "Wash-off Mask": "Wash-off mask",
     "Hydrating & Soothing Toner": "Toner",

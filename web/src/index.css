@@ -7,8 +7,8 @@
   --color-ivory: #F5F4F1;      /* 01 Soft Ivory: product-photo cards, step icons */
   --color-card: #EFEFEE;       /* 02 Cloud Grey: cards and product tiles */
   --color-sage: #D6E1E7;       /* 03 Powder Blue: weather card, notes, footer panel (ink text 12:1) */
-  --color-mist: #D6E1E7;       /* 03 Powder Blue */
-  --color-dried-sage: #CDA38C; /* 04 Nude Beige: "Essential" tag, "Possible" badge (ink text 6.6:1) */
+  --color-mist: #D6E1E7;       /* 03 Powder Blue: chosen answers, "Possible" badge, "Essential" tag */
+  --color-dried-sage: #CDA38C; /* 04 Nude Beige (PDF "Essential" tag and "Possible" badge) */
   --color-terracotta: #AE7B63; /* 05 Terracotta */
   --color-cream: #F8E8E8;      /* 06 Blush White: hover on light surfaces */
   --color-blush: #F3D5D8;      /* 07 Soft Blush: selected answers, photo tiles, text selection (ink text 11:1) */

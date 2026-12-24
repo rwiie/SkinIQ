@@ -24,7 +24,7 @@ export function RoutineCard({ s, index, part, sourceName }: {
         <span className="tabular text-ink-soft">{number}</span>
         <span>{s.label}</span>
         {s.tag && (
-          <span className={`-my-1 ml-auto self-center rounded-full border px-2 py-0.5 font-sans text-[0.7rem] normal-case tracking-normal ${s.tag === 'essential' ? 'border-dried-sage bg-dried-sage text-ink' : 'border-line text-ink-soft'}`}>
+          <span className={`-my-1 ml-auto self-center rounded-full border px-2 py-0.5 font-sans text-[0.7rem] normal-case tracking-normal ${s.tag === 'essential' ? 'border-mist bg-mist text-ink' : 'border-line text-ink-soft'}`}>
             {s.tag === 'essential' ? 'Essential' : 'Optional'}
           </span>
         )}
