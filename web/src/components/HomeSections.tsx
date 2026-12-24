@@ -159,6 +159,9 @@ function MoodRow() {
   )
 }
 
+// The client's product swatches, one per routine step (shown in the middle of the wheel)
+const SWATCH_IMG = import.meta.glob<string>('../assets/swatches/*.webp', { eager: true, import: 'default' })
+
 function Routine({ showcase }: { showcase: Showcase }) {
   const [part, setPart] = useState<'morning' | 'evening'>('morning')
   const [picked, setPicked] = useState(0)
@@ -202,6 +205,11 @@ function Routine({ showcase }: { showcase: Showcase }) {
           <AnimatePresence mode="wait">
             <motion.div key={`${part}-${current.step}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }} transition={enter(0.3)} aria-live="polite">
+              {/* the client's swatch for this step, on the page's own background */}
+              {SWATCH_IMG[`../assets/swatches/${current.step}.webp`] && (
+                <img src={SWATCH_IMG[`../assets/swatches/${current.step}.webp`]} alt=""
+                  className="mx-auto mb-2 aspect-[20/11] h-[clamp(3rem,7.5svh,4.75rem)] object-contain" />
+              )}
               <p className="font-mono text-xs text-ink-soft">Step {steps.indexOf(current) + 1} of {steps.length}</p>
               <p className="mt-1 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-tight">{current.label}</p>
               <p className="mx-auto mt-2 max-w-[28ch] text-[0.88rem] leading-snug">{current.purpose}</p>
