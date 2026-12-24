@@ -507,13 +507,6 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
     story += _concerns(sa, st, width)
     story += _weather(env, sa, st, width)
 
-    g = sa.get("age_guidance")
-    if g:
-        story += [Spacer(1, 16), KeepTogether([_box([Paragraph(_clean(g["label"]), st["h3"]), Spacer(1, 5),
-                                                     Paragraph(_clean(g["care_focus"]), st["body"]), Spacer(1, 3),
-                                                     Paragraph(_clean(g["common_concerns"]), st["small"])],
-                                                    width, CARD, border=LINE)])]
-
     advice = [[Paragraph(f"{i:02d}", st["label"]), Paragraph(_clean(t), st["body"])]
               for i, t in enumerate(result["advice"], 1)]
     story.append(KeepTogether([Paragraph("Advice for you", st["h2"]), _rows(advice, [10 * mm, width - 10 * mm], pad=5)]))

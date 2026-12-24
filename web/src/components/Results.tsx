@@ -121,16 +121,6 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         </div>
       </section>
 
-      <section className="mt-12">
-        {a.age_guidance && (
-          <div className="rounded-[24px] bg-card p-7">
-            <h2 className="text-[1.6rem]">{a.age_guidance.label}</h2>
-            <p className="mt-3 text-[0.95rem]">{a.age_guidance.care_focus}</p>
-            <p className="mt-2 text-sm text-ink-soft">{a.age_guidance.common_concerns}</p>
-          </div>
-        )}
-      </section>
-
       <section aria-labelledby="advice-h" className="mt-12">
         <h2 id="advice-h" className="text-[2rem]">Advice for you</h2>
         <ol className="mt-4 divide-y divide-line border-y border-line">

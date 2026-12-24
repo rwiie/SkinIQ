@@ -184,6 +184,16 @@ def _simple_routine_tip(usce: USCE) -> str | None:
             "Korean skincare routine, but focus on gentle, suitable products that meet your skin's needs.")
 
 
+def _age_tip(age_group: str | None) -> str | None:
+    """'Ages 18–25: common concerns include hormonal acne, ... Focus on ...' from the Q1 age group."""
+    try:
+        g = age_guidance(age_group)
+    except KeyError:   # unanswered or unknown
+        return None
+    concerns = g["common_concerns"]
+    return f"{g['label']}: common concerns include {concerns[:1].lower()}{concerns[1:]} {g['care_focus']}"
+
+
 def personalised_advice(usce: USCE) -> list[str]:
     """Section 2: short, rule-based skincare advice for this user: sun and weather first, then skin type
     and concerns, then conditions and exclusions, then sensitivity, pregnancy and the routine length."""
@@ -220,6 +230,9 @@ def personalised_advice(usce: USCE) -> list[str]:
     if usce.pregnant:
         tips.append("Pregnancy or breastfeeding: retinoids and hydroquinone were excluded; check new actives "
                     "with your doctor.")
+    age_tip = _age_tip(usce.age_group)
+    if age_tip:
+        tips.append(age_tip)
     routine_tip = _simple_routine_tip(usce)
     if routine_tip:
         tips.append(routine_tip)

@@ -360,7 +360,8 @@ def test_advice_order_weather_then_skin_then_conditions_then_safety(answers, kl_
                    breakouts="frequently", known_conditions=["rosacea"], pregnant="yes")
     starts = [t.split(":")[0].split(",")[0] for t in tips]
     assert starts == ["UV peaks at 10 today", "Hot", "Oily areas still need moisturizer", "Acne",
-                      "For your rosacea", "Sensitive skin", "Pregnancy or breastfeeding", "Since you have rosacea"]
+                      "For your rosacea", "Sensitive skin", "Pregnancy or breastfeeding", "Ages 18–25",
+                      "Since you have rosacea"]
 
 
 @pytest.mark.parametrize("given, reason", [
@@ -382,3 +383,15 @@ def test_no_simple_routine_tip_otherwise(answers):
     # slightly sensitive, sometimes reacts, melasma only: none of the three groups
     tips = _advice(answers, sensitivity="slightly", reacts_to_products="sometimes", known_conditions=["melasma"])
     assert not any(t.startswith("Since you") for t in tips)
+
+
+@pytest.mark.parametrize("age, tip", [
+    ("18_25", "Ages 18–25: common concerns include hormonal acne, excess oil, uneven skin texture and early sun damage. "
+              "Focus on maintaining healthy skin with a simple routine. Prioritize hydration, sun protection and "
+              "products that address your current skin concerns. Avoid over-exfoliation to protect the skin barrier."),
+    ("50_plus", "Ages 50+: common concerns include noticeable dryness, thinning skin, loss of firmness, deeper "
+                "wrinkles and age spots. Focus on intensive hydration, gentle non-stripping cleansers, nourishing moisturizers and "
+                "daily sun protection. Consider regular skin checks with a healthcare professional."),
+])
+def test_age_tip_comes_last_without_a_simple_routine(answers, age, tip):
+    assert _advice(answers, age_group=age)[-1] == tip

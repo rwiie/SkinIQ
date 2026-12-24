@@ -425,10 +425,6 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
 
   pdf.put(weather(pdf, result, icons))
 
-  const g = sa.age_guidance
-  if (g) pdf.put(stack([gap(16 * PT), pdf.box((w) => stack([pdf.text(g.label, S.h3, w), gap(5 * PT), pdf.text(g.care_focus, S.body, w),
-    gap(3 * PT), pdf.text(g.common_concerns, S.small, w)]), WIDTH, CARD, { border: LINE })]))
-
   pdf.put(stack([pdf.heading('Advice for you'), ...result.advice.map((t, k) => pdf.row([
     { w: 10, make: (w) => pdf.text(String(k + 1).padStart(2, '0'), S.label, w) },
     { w: WIDTH - 10, make: (w) => pdf.text(t, S.body, w) },
