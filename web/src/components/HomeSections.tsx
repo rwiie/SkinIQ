@@ -256,7 +256,7 @@ function StepCarousel({ steps, part, index, onPick }: { steps: StepInfo[]; part:
       {/* hints at both edges that there is more to swipe; tapping one goes to the step before or after */}
       {([[-1, 'Previous step', 'left-1', 'm11 6-6 6 6 6M18 6l-6 6 6 6'], [1, 'Next step', 'right-1', 'm6 6 6 6-6 6M13 6l6 6-6 6']] as const).map(([d, label, side, path]) => (
         <button key={d} type="button" onClick={() => go(d)} aria-label={label}
-          className={`absolute ${side} top-[1.4rem] z-10 flex flex-col items-center px-2 py-1.5 text-ink-soft`}>
+          className={`absolute ${side} top-[5.5rem] z-10 flex flex-col items-center px-2 py-1.5 text-ink-soft`}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={path} />
           </svg>
