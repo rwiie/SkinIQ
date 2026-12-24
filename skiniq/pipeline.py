@@ -17,7 +17,7 @@ from PIL import Image
 
 from skiniq.vision.weights import SKIN_CONCERN_MODEL
 from skiniq.environment import EnvironmentData
-from skiniq.explain import DISCLAIMER, explain_product, explain_skin_analysis, personalised_advice, simple_routine, step_label
+from skiniq.explain import DISCLAIMER, explain_product, explain_skin_analysis, personalised_advice, step_label
 from skiniq.fusion import USCE, ImageAnalysis, build_usce
 from skiniq.products import Product, exfoliation_strength
 from skiniq.recommender import Recommendation, rank_products
@@ -166,17 +166,16 @@ def frequency(routine: str, step: str, usce: USCE) -> str:
     return FREQUENCY[(routine, step)]
 
 
-# With a simple routine (sensitive skin, a skin condition or pregnancy), only cleanser, moisturizer and
-# sunscreen are essential: the other steps, the serum included, are marked optional
-OPTIONAL_STEPS = {
-    "morning": {"toner", "essence", "treatment"},
-    "evening": {"first_cleanser", "exfoliator", "toner", "essence", "treatment", "sheet_mask", "eye_mask",
-                "sleeping_mask"},
-}
+# Every step is tagged: the essentials are the evening (second) cleanser, moisturizer and sunscreen; the
+# rest (morning cleanse, toner, essence, serum, exfoliator, masks) is optional
+ESSENTIAL_STEPS = {"morning": {"moisturizer", "sunscreen"}, "evening": {"cleanser", "moisturizer"}}
+
+
+def step_tag(routine: str, step: str) -> str:
+    return "essential" if step in ESSENTIAL_STEPS[routine] else "optional"
 
 
 def _routine_json(steps: list[RoutineStep], usce: USCE, routine: str) -> list[dict]:
-    simple = simple_routine(usce)
     return [{
         "step": s.step,
         "label": step_label(routine, s.step),
@@ -184,7 +183,7 @@ def _routine_json(steps: list[RoutineStep], usce: USCE, routine: str) -> list[di
         "product": explain_product(s.pick, usce),
         "alternatives": [{"product": a.product.title, "score": a.score} for a in s.alternatives],
         "notes": exfoliator_notes(s.pick.product, usce) if s.step == "exfoliator" else [],
-        "optional": simple and s.step in OPTIONAL_STEPS[routine],
+        "tag": step_tag(routine, s.step),
     } for s in steps]
 
 

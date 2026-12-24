@@ -64,11 +64,12 @@ CLAY_BG = colors.HexColor("#F5DCD2")        # cautions, sensitive-skin note, pro
 NOTE_BG = _tint("#F2DEC7", 0.6)             # notes
 PHOTO_TINTS = [_tint("#E1B8A2", 0.55), _tint("#F2DEC7", 0.8), _tint("#99B4AA", 0.55)]  # product photo tiles, in turn
 
-_REPLACE = {"α": "alpha", "β": "beta", "γ": "gamma", "Ⅲ": "III", "Ⅱ": "II", "Ⅰ": "I", "≥": ">=", "≤": "<=",
-            "→": "->"}
+_REPLACE = {"α": "alpha", "β": "beta", "γ": "gamma", "Ⅲ": "III", "Ⅱ": "II", "Ⅰ": "I", "≥": ">=", "≤": "<="}
+_ARROW = {"→": "->"}   # only for the built-in fallback fonts: the bundled Hanken Grotesk has the arrow
 
 ASSETS = Path(__file__).parent / "assets"
 FONT_DIR = ASSETS / "fonts"
+_ARROW_OK = False   # set by _fonts()
 ICON_DIR = ASSETS / "icons"
 _FONTS = {"display": ("SkinIQ-Display", "BodoniModa-Medium.ttf", "Times-Roman"),
           "sans": ("SkinIQ-Sans", "HankenGrotesk-Regular.ttf", "Helvetica"),
@@ -87,6 +88,8 @@ def _fonts() -> dict[str, str]:
                 names[role] = fallback
                 continue
         names[role] = name
+    global _ARROW_OK
+    _ARROW_OK = names["sans"] != "Helvetica" and names["bold"] != "Helvetica-Bold"
     if names["sans"] != "Helvetica" and names["bold"] != "Helvetica-Bold":
         pdfmetrics.registerFontFamily(names["sans"], normal=names["sans"], bold=names["bold"],
                                       italic=names["sans"], boldItalic=names["bold"])
@@ -96,9 +99,9 @@ def _fonts() -> dict[str, str]:
 def _clean(text) -> str:
     """Escape for ReportLab paragraphs and keep only characters the fonts can show."""
     text = str(text)
-    for k, v in _REPLACE.items():
+    for k, v in (_REPLACE if _ARROW_OK else {**_REPLACE, **_ARROW}).items():
         text = text.replace(k, v)
-    return escape("".join(ch for ch in text if ord(ch) < 0x0250 or ch in "–—‘’“”…•°·™€"))
+    return escape("".join(ch for ch in text if ord(ch) < 0x0250 or ch in "–—‘’“”…•°·™€→"))
 
 
 def _cap(s: str) -> str:
@@ -390,12 +393,16 @@ def _step(i: int, step: dict, st: dict, width: float, photo: bytes | None, sourc
                                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     label = f"<font color='{OLIVE.hexval().replace('0x', '#')}'>{i:02d}</font>&nbsp;&nbsp;{_clean(step['label'].upper())}"
     head = Paragraph(label, st["label"])
-    if step.get("optional"):   # as the results page: a small outlined tag at the top right
-        tag_w = 12 * mm
-        tag = Table([[Paragraph("Optional", ParagraphStyle("opt", parent=st["tiny"], fontSize=6, leading=7.5,
-                                                           textColor=INK_SOFT, alignment=1))]],
+    tag_text = {"optional": "Optional", "essential": "Essential"}.get(step.get("tag") or "")
+    if tag_text:   # as the results page: a small tag at the top right
+        tag_w = 13 * mm
+        essential = tag_text == "Essential"
+        tag = Table([[Paragraph(tag_text, ParagraphStyle("tag", parent=st["tiny"], fontSize=6, leading=7.5,
+                                                         textColor=INK if essential else INK_SOFT, alignment=1))]],
                     colWidths=[tag_w], hAlign="RIGHT")
-        tag.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, LINE), ("ROUNDEDCORNERS", [2 * mm] * 4),
+        tag.setStyle(TableStyle([("BACKGROUND" if essential else "BOX", (0, 0), (-1, -1),
+                                  *((DRIED_SAGE,) if essential else (0.6, LINE))),
+                                 ("ROUNDEDCORNERS", [2 * mm] * 4),
                                  ("TOPPADDING", (0, 0), (-1, -1), 0.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
                                  ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
         head = Table([[head, tag]], colWidths=[first - 8 - tag_w, tag_w], hAlign="LEFT")

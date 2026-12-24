@@ -165,8 +165,7 @@ def _condition_tip(usce: USCE) -> str | None:
 
 
 def simple_routine(usce: USCE) -> bool:
-    """Sensitive skin (Q4/Q5), a medical skin condition or pregnancy: advise a short routine and mark the
-    other steps as optional."""
+    """Sensitive skin (Q4/Q5), a medical skin condition or pregnancy: advise a short routine."""
     return usce.is_sensitive or usce.pregnant
 
 

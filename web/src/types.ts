@@ -15,8 +15,8 @@ export interface Product {
 export interface RoutineStep {
   step: string; label: string; frequency: string; product: Product
   alternatives: { product: string; score: number }[]; notes: string[]
-  /** sensitive skin, a skin condition or pregnancy: a step outside the essential 3-4 */
-  optional?: boolean
+  /** essential (evening cleanser, moisturizer, sunscreen) or optional (every other step) */
+  tag?: 'essential' | 'optional'
 }
 export interface Concern { concern: string; label: string; status: string; confidence?: number; text: string; basis?: string }
 export interface SkinAnalysis {
