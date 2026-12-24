@@ -28,7 +28,7 @@ const steps = [
 export function HomeSections({ showcase }: { showcase: Showcase | null }) {
   return (
     <>
-      <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About /></div>
+      <div id="about" className="-scroll-mt-6 pt-12 sm:-scroll-mt-10 sm:pt-16"><About /></div>
       <div id="routine" className="mt-24 md:mt-28">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
@@ -60,7 +60,7 @@ function Approach() {
   return (
     <section aria-labelledby="approach-title" className="mx-auto max-w-6xl px-4 sm:px-8">
       <h2 id="approach-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A more personal approach to skincare.</h2>
-      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
+      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2 [&_p]:text-justify">
         <p>
           Skin Notes is a personalized Korean skincare advisory platform designed to help you make more informed
           skincare choices.
@@ -96,11 +96,11 @@ function About() {
       </div>
 
       {/* Heading on the left, the three steps as rows between two hairlines on the right; stacked on phones */}
-      <div className="mt-16 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
+      <div className="mt-10 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
         <h3 className="text-[1.75rem] leading-tight">How it works</h3>
         <ol className="border-y border-line">
           {steps.map((st, n) => (
-            <li key={st.title} className="grid gap-y-2 py-7 md:grid-cols-[4rem_1fr] md:py-8">
+            <li key={st.title} className="grid gap-y-2 py-6 md:grid-cols-[4rem_1fr] md:py-5">
               <p className="tabular text-[0.85rem] text-ink-soft">{String(n + 1).padStart(2, '0')}</p>
               <div>
                 <h4 className="font-display text-[1.5rem] leading-tight italic">{st.title}</h4>
@@ -116,7 +116,7 @@ function About() {
     {/* Nine texture photos in one row (the client's mood board), as wide as the hero film: the same 12 px / 20 px
         margin from the screen edge. On phones the row scrolls sideways. */}
     <ul aria-hidden="true"
-      className="mt-12 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
+      className="mt-8 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
       {MOOD.map((src) => (
         <li key={src} className="w-[36vw] shrink-0 snap-start sm:w-auto">
           <img src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" />

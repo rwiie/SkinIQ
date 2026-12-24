@@ -64,9 +64,9 @@ export function Products({ showcase }: { showcase: Showcase }) {
 
   return (
     <section ref={box} aria-label="Skincare products" className="mx-auto max-w-6xl px-4 sm:px-8">
-      <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-16">
-        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products we choose from</h2>
-        <p className="max-w-[50ch] text-ink-soft">
+      <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-end md:gap-14">
+        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05] md:max-w-[7.6em]">The products we choose from</h2>
+        <p className="max-w-[64ch] text-justify text-ink-soft">
           {items ? `${plural(total, 'Korean skincare product')} from ${brandTotal} brands. ` : 'Korean skincare products from dozens of brands. '}
           Your routine is picked from this list, using your skin, your answers and the weather.
         </p>
@@ -84,9 +84,9 @@ export function Products({ showcase }: { showcase: Showcase }) {
               return (
                 <button key={c || 'all'} type="button" aria-pressed={on} onClick={() => pickCategory(c)}
                   disabled={!items || (!n && !on)}
-                  className={`min-h-10 shrink-0 rounded-full border px-4 text-[0.9rem] transition-colors disabled:opacity-40 ${on ? 'border-blush bg-blush text-ink' : 'border-ink/20 bg-white/70 text-ink hover:border-blush'}`}>
+                  className={`min-h-10 shrink-0 rounded-full border px-4 text-[0.9rem] transition-colors disabled:opacity-40 ${on ? 'border-ink bg-ink text-paper' : 'border-ink/20 bg-white/70 text-ink hover:border-ink'}`}>
                   {c || 'All'}
-                  {items && <span className={`ml-1.5 tabular text-[0.8rem] ${'text-ink-soft'}`}>{n}</span>}
+                  {items && <span className={`ml-1.5 tabular text-[0.8rem] ${on ? 'text-paper/75' : 'text-ink-soft'}`}>{n}</span>}
                 </button>
               )
             })}

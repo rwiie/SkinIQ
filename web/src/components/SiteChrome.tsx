@@ -8,7 +8,7 @@ export type NavItem = { label: string; onClick: () => void }
 export function SiteHeader({ nav = [], onHome }: { nav?: NavItem[]; onHome: () => void }) {
   return (
     <header className="relative z-10 bg-paper">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 py-0.5 font-sans text-[clamp(0.6rem,2.6vw,0.78rem)] leading-none tracking-[0.08em] uppercase sm:gap-x-3 sm:px-5 sm:py-1 sm:text-[0.8rem] sm:tracking-[0.16em] [&_button]:uppercase">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-5 py-0.5 font-sans text-[clamp(0.6rem,2.6vw,0.78rem)] leading-none tracking-[0.08em] uppercase sm:gap-x-3 sm:px-9 sm:py-1 sm:text-[0.8rem] sm:tracking-[0.16em] [&_button]:uppercase">
         <button type="button" onClick={onHome} className="min-h-10 justify-self-start font-display text-[clamp(1.05rem,4vw,1.35rem)] tracking-[-0.01em] whitespace-nowrap normal-case!">skin notes.</button>
         {nav.length > 0 && (
           <nav aria-label="Site">
