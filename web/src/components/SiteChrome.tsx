@@ -9,7 +9,7 @@ export function SiteHeader({ nav = [], onHome }: { nav?: NavItem[]; onHome: () =
   return (
     <header className="relative z-10 bg-paper">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 py-0.5 font-sans text-[clamp(0.6rem,2.6vw,0.78rem)] leading-none tracking-[0.08em] uppercase sm:gap-x-3 sm:px-5 sm:py-1 sm:text-[0.8rem] sm:tracking-[0.16em] [&_button]:uppercase">
-        <button type="button" onClick={onHome} className="min-h-10 justify-self-start font-display text-[clamp(1.05rem,4vw,1.35rem)] tracking-[-0.01em] whitespace-nowrap normal-case!">Skin Notes</button>
+        <button type="button" onClick={onHome} className="min-h-10 justify-self-start font-display text-[clamp(1.05rem,4vw,1.35rem)] tracking-[-0.01em] whitespace-nowrap normal-case!">skin notes.</button>
         {nav.length > 0 && (
           <nav aria-label="Site">
             <ul className="flex items-center gap-x-[1em] sm:gap-x-10">
@@ -64,10 +64,9 @@ export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
         </div>
       </div>
       <p aria-hidden="true"
-        className="mx-auto mt-16 max-w-7xl overflow-hidden px-4 text-center font-display text-[clamp(3rem,13.4vw,12.5rem)] leading-[0.82] tracking-[0.04em] whitespace-nowrap uppercase sm:px-8">
-        Skin Notes
+        className="mx-auto mt-16 max-w-7xl overflow-hidden px-4 pb-10 text-center font-display text-[clamp(3rem,13.4vw,12.5rem)] leading-[0.9] tracking-[-0.01em] whitespace-nowrap sm:px-8 sm:pb-14">
+        skin notes.
       </p>
-      <p className="mx-auto max-w-7xl px-4 pt-6 pb-8 text-[0.78rem] text-ink-soft sm:px-8">© {new Date().getFullYear()} Skin Notes</p>
     </footer>
   )
 }
