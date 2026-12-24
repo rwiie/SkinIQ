@@ -53,7 +53,7 @@ export type Location =
 /** Home page content (GET /api/showcase, skiniq.showcase). */
 export interface SkinTypeInfo { key: string; label: string; text: string }
 export interface StepInfo { step: string; label: string; purpose: string; frequency: string }
-export interface ShowcaseProduct { brand: string; name: string; step: string; step_label: string; photo_url: string; page_url: string }
+export interface ShowcaseProduct { brand: string; name: string; step: string; step_label: string; category?: string; photo_url: string; page_url: string }
 export interface Showcase {
   skin_types: SkinTypeInfo[]
   routine: { morning: StepInfo[]; evening: StepInfo[] }

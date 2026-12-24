@@ -28,16 +28,13 @@ export function ProductMarquee({ products, label }: { products: ShowcaseProduct[
   const resume = () => { target.current = 1 }
   const items = (copy: number) => products.map((p) => (
     <li key={`${copy}-${p.brand}-${p.name}`} aria-hidden={copy > 0 || undefined} className="w-44 shrink-0 sm:w-52">
-      <figure>
-        <div className="grid aspect-square place-items-center bg-ivory p-[17%]">
-          <img src={productPhotoUrl(p.photo_url)} alt={copy > 0 ? '' : `${p.brand} ${p.name}`} loading="lazy"
-            className="h-full w-full object-contain mix-blend-multiply" draggable={false} />
-        </div>
-        <figcaption className="mt-3 px-1">
-          <span className="block font-mono text-[0.7rem] text-ink-soft">{p.step_label}</span>
-          <span className="mt-0.5 line-clamp-2 block text-[0.88rem] leading-snug">
-            <span className="font-semibold">{p.brand}</span> {p.name}
-          </span>
+      {/* The brand (bold) top right and the category bottom right, inside the photo card */}
+      <figure className="relative grid aspect-square place-items-center bg-ivory p-[19%]">
+        <img src={productPhotoUrl(p.photo_url)} alt={copy > 0 ? '' : `${p.brand} ${p.name}`} loading="lazy"
+          className="h-full w-full object-contain mix-blend-multiply" draggable={false} />
+        <figcaption className="contents">
+          <span className="absolute top-3 right-3 left-3 truncate text-right text-[0.8rem] font-semibold leading-tight">{p.brand}</span>
+          <span className="absolute right-3 bottom-3 left-3 truncate text-right text-[0.75rem] leading-tight text-ink-soft">{p.category ?? p.step_label}</span>
         </figcaption>
       </figure>
     </li>
@@ -45,7 +42,7 @@ export function ProductMarquee({ products, label }: { products: ShowcaseProduct[
 
   return (
     <section aria-label={label} onPointerEnter={slow} onPointerLeave={resume} onFocus={slow} onBlur={resume}
-      className="overflow-hidden py-10">
+      className="overflow-hidden pt-10 pb-16 sm:pb-20">
       {reduce
         ? <ul className="flex gap-5 overflow-x-auto px-4 pb-2 sm:px-8">{items(0)}</ul>
         : <motion.ul ref={track} style={{ x }} className="flex w-max gap-5 pr-5">{items(0)}{items(1)}</motion.ul>}

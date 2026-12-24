@@ -64,3 +64,29 @@ def test_catalogue_photos_are_links_or_missing():
     rows = catalogue()
     assert all(r["photo_url"] is None or r["photo_url"].startswith("https://") for r in rows)
     assert sum(1 for r in rows if r["photo_url"]) > 1000
+
+
+def test_brand_band_has_one_product_with_a_photo_per_brand():
+    from skiniq.product_images import product_image
+    from skiniq.products import load_products
+    from skiniq.showcase import brand_band
+    band = brand_band()
+    brands = [p["brand"] for p in band]
+    assert len(brands) == len(set(brands))                          # one product per brand
+    with_photo = {p.brand for p in load_products() if product_image(p.brand, p.name)}
+    assert set(brands) == with_photo                                  # every brand that has a photo
+    assert brands == sorted(brands, key=str.lower)                    # alphabetical
+    assert all(p["photo_url"] and p["category"] in CATEGORY_LABELS.values() for p in band)
+    assert showcase()["products"] == list(band)
+
+
+def test_brand_band_picks_name_real_products_with_photos():
+    from skiniq.product_images import product_image
+    from skiniq.products import load_products
+    from skiniq.showcase import BRAND_BAND_PICKS, brand_band
+    names = {(p.brand, p.name) for p in load_products()}
+    for brand, name in BRAND_BAND_PICKS.items():
+        assert (brand, name) in names, (brand, name)
+        assert product_image(brand, name), (brand, name)
+    shown = {p["brand"]: p["name"] for p in brand_band()}
+    assert all(shown[b] == n for b, n in BRAND_BAND_PICKS.items())

@@ -8,22 +8,22 @@ export type NavItem = { label: string; onClick: () => void }
 export function SiteHeader({ nav = [], onHome }: { nav?: NavItem[]; onHome: () => void }) {
   return (
     <header className="relative z-10 bg-paper">
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-4 py-2 font-sans text-[clamp(0.6rem,2.8vw,0.85rem)] leading-none tracking-[0.08em] uppercase sm:gap-x-3 sm:px-8 sm:py-3 sm:text-[1rem] sm:tracking-[0.16em] [&_button]:uppercase">
-        <button type="button" onClick={onHome} className="min-h-11 justify-self-start font-bold whitespace-nowrap">Skin Notes</button>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-3 py-0.5 font-sans text-[clamp(0.6rem,2.6vw,0.78rem)] leading-none tracking-[0.08em] uppercase sm:gap-x-3 sm:px-5 sm:py-1 sm:text-[0.8rem] sm:tracking-[0.16em] [&_button]:uppercase">
+        <button type="button" onClick={onHome} className="min-h-10 justify-self-start font-bold whitespace-nowrap">Skin Notes</button>
         {nav.length > 0 && (
           <nav aria-label="Site">
             <ul className="flex items-center gap-x-[1em] sm:gap-x-10">
               {nav.map((n) => (
                 <li key={n.label}>
                   <button type="button" onClick={n.onClick}
-                    className="min-h-11 underline-offset-[6px] decoration-1 hover:underline">{n.label}</button>
+                    className="min-h-10 underline-offset-[6px] decoration-1 hover:underline">{n.label}</button>
                 </li>
               ))}
             </ul>
           </nav>
         )}
         <button type="button" onClick={onHome} aria-label="Skin Notes home"
-          className="col-start-3 grid min-h-11 place-items-center justify-self-end pl-2">
+          className="col-start-3 grid min-h-10 place-items-center justify-self-end pl-2">
           <Monogram className="h-[1.7em]" />
         </button>
       </div>

@@ -132,7 +132,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
         <div className="inline-flex rounded-full border border-ink/25 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-cream/75'}`}>
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-ink text-paper' : 'text-ink hover:bg-ink/5'}`}>
               <DayPartIcon part={p} />{p === 'morning' ? 'AM' : 'PM'}
             </button>
           ))}

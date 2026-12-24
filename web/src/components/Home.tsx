@@ -29,10 +29,11 @@ function Hero({ onStart }: { onStart: () => void }) {
         )}
       </div>
 
-      <div className="wordmark-rise absolute inset-x-0 bottom-[14svh] mx-auto max-w-7xl px-4 sm:px-12 portrait:bottom-[9svh] portrait:px-5">
+      <div className="wordmark-rise absolute inset-x-0 mx-auto max-w-7xl px-4 sm:px-12 landscape:top-1/2 landscape:-translate-y-1/2 portrait:bottom-[9svh] portrait:px-5">
         <p className="text-[0.75rem] uppercase tracking-[0.2em] sm:text-[0.8rem]">Personalized Korean skincare</p>
-        <h1 id="hero-title" className="mt-4 max-w-[13ch] text-[clamp(2.8rem,6.4vw,6.5rem)] leading-[0.98] tracking-[-0.02em]">
-          Discover your skin. Define your glow.
+        <h1 id="hero-title" className="mt-4 text-[clamp(2.1rem,5.6vw,5.75rem)] leading-[1.02] tracking-[-0.02em]">
+          <span className="block whitespace-nowrap">Discover your skin.</span>
+          <span className="block whitespace-nowrap">Define your glow.</span>
         </h1>
         <Pill onClick={onStart} className="mt-8 min-h-13 px-9 sm:mt-10">Start the analysis</Pill>
       </div>
