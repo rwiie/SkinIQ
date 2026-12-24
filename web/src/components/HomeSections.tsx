@@ -145,13 +145,13 @@ function About() {
 }
 
 /** Nine texture photos in one row (the client's mood board), between About and Explore, as wide as the hero film: the
- *  same 12 px / 20 px margin from the screen edge. On phones the row scrolls sideways. */
+ *  same 12 px / 20 px margin from the screen edge. On phones the nine photos stack 3 by 3. */
 function MoodRow() {
   return (
     <ul aria-hidden="true"
-      className="flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
+      className="grid grid-cols-3 gap-1.5 px-3 sm:grid-cols-9 sm:px-5">
       {MOOD.map((src) => (
-        <li key={src} className="w-[36vw] shrink-0 snap-start sm:w-auto">
+        <li key={src}>
           <img src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" />
         </li>
       ))}
