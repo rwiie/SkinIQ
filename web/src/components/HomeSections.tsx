@@ -7,6 +7,7 @@ import { Bone } from './Skeleton'
 import { StepIcon } from './StepIcon'
 import { ProductMarquee } from './Marquee'
 import { Products } from './Products'
+import approachPhoto from '../assets/approach.jpg'
 
 export type SectionId = 'about' | 'routine' | 'products'
 
@@ -59,23 +60,54 @@ function Panel({ data, children }: { data: Showcase | null; children: (s: Showca
 function Approach() {
   return (
     <section aria-labelledby="approach-title" className="mx-auto max-w-6xl px-4 sm:px-8">
-      <h2 id="approach-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A more personal approach to skincare.</h2>
-      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2 [&_p]:text-justify">
-        <p>
-          Skin Notes is a personalized Korean skincare advisory platform designed to help you make more informed
-          skincare choices.
-        </p>
-        <p>
-          By bringing together skin concern analysis, questionnaire responses, ingredient knowledge and environmental
-          insights, Skin Notes offers personalized product recommendations and skincare routines tailored to your
-          skin's needs.
-        </p>
+      {/* Text on the left, the client's cream photo on the right; stacked on phones */}
+      <div className="grid gap-8 md:grid-cols-[1fr_minmax(0,26rem)] md:items-start md:gap-14">
+        <div>
+          <h2 id="approach-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A more personal approach to skincare.</h2>
+          <div className="mt-6 max-w-[60ch] space-y-4">
+            <p className="text-justify">
+              Skin Notes is a personalized Korean skincare advisory platform designed to help you make more informed
+              skincare choices.
+            </p>
+            <p className="text-justify">
+              By bringing together skin concern analysis, questionnaire responses, ingredient knowledge and
+              environmental insights, Skin Notes offers personalized product recommendations and skincare routines
+              tailored to your skin's needs.
+            </p>
+          </div>
+        </div>
+        <ApproachPhoto />
       </div>
       <div className="mt-12 grid gap-4 border-t border-line pt-10 md:grid-cols-[1fr_3fr] md:gap-10">
         <h3 className="font-display text-[1.75rem] leading-tight italic">Our goal is simple.</h3>
-        <p className="leading-relaxed md:pt-1.5">To make skincare discovery more approachable, informative and personal.</p>
+        <p className="leading-relaxed md:pt-1.5">To make skincare discovery more approachable, informative and personalized.</p>
       </div>
     </section>
+  )
+}
+
+/** The client's cream photo, cut square, with its two notes set as real text (so they stay sharp and readable at
+ *  any size) and thin leader lines pointing at the cream, as in the original artwork. Positions are in % of the
+ *  square; the type scales with the photo's width. */
+function ApproachPhoto() {
+  return (
+    <figure className="relative w-full max-w-md justify-self-center [container-type:inline-size] md:max-w-none">
+      <img src={approachPhoto} width={736} height={736} loading="lazy" alt="A swatch of soft green cream"
+        className="aspect-square w-full object-cover" />
+      <figcaption className="absolute inset-0 text-[clamp(0.72rem,3.4cqw,1rem)] leading-snug text-ink">
+        <p className="absolute top-[7%] left-[7%] w-[54%]">
+          daily rituals, mindful routines and gentle care shape the way your skin feels over time
+        </p>
+        <p className="absolute top-[82%] left-[30%] w-[64%]">
+          true wellness begins with small moments of attention to yourself, your body and your skin
+        </p>
+        {/* leader lines: hairline boxes with one or two borders, and a dot where each line meets the cream */}
+        <span aria-hidden="true" className="absolute top-[9%] left-[62.5%] h-[12%] w-[5%] border-t border-r border-ink/70" />
+        <span aria-hidden="true" className="absolute top-[21%] left-[67.5%] size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
+        <span aria-hidden="true" className="absolute top-[64%] left-[19%] h-[20%] w-[9%] border-b border-l border-ink/70" />
+        <span aria-hidden="true" className="absolute top-[64%] left-[19%] size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
+      </figcaption>
+    </figure>
   )
 }
 
