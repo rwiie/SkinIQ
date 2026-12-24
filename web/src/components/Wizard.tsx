@@ -16,6 +16,11 @@ const SKIP_POINTS = [
   { icon: pointIcon(<><path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" /><path d="M17 3v6M14 6h6" /><circle cx="9" cy="9.5" r="1.6" /><path d="m4.5 18.5 5-5a1.5 1.5 0 0 1 2.1 0l5.9 5.9" /></>),
     text: 'You can come back and add a photo before you see your results.' },
 ]
+// Skipping the weather page: the routine is not adjusted for today's UV and humidity (no location is sent)
+const WEATHER_SKIP_POINTS = [
+  { icon: pointIcon(<><circle cx="8" cy="8" r="3" /><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7" /><path d="M9 20h8.5a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 9 20Z" /></>),
+    text: "Your routine won't be adjusted for today's UV and humidity." },
+]
 
 function Chevron({ left = false, className }: { left?: boolean; className?: string }) {
   return (
@@ -50,7 +55,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
   const [missing, setMissing] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [confirmSkip, setConfirmSkip] = useState(false)
+  const [confirmSkip, setConfirmSkip] = useState<'photo' | 'weather' | null>(null)
   const [weatherReady, setWeatherReady] = useState(false)   // today's weather has loaded on the weather page
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -84,7 +89,8 @@ export function Wizard({ questionnaire, onDone, onExit }: {
     setBusy(true)
     try {
       const usePhoto = skipPhoto ? null : photo.blob
-      onDone(await analyse(answers, usePhoto, location), usePhoto, answers)
+      // skipping the weather page sends no location, so the routine is not adjusted for the weather
+      onDone(await analyse(answers, usePhoto, skip ? null : location), usePhoto, answers)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -143,17 +149,20 @@ export function Wizard({ questionnaire, onDone, onExit }: {
         {step >= PHOTO ? (   // photo and weather are optional: "Skip" until the photo or the weather is in, then "Next"
           (step === PHOTO ? photo.status === 'ok' : weatherReady)
             ? <Pill tone="line" className="bg-ivory" onClick={() => next()}>{last ? 'See my results' : 'Next'}<Chevron /></Pill>
-            : <Pill tone="line" className="bg-ivory" onClick={() => (step === PHOTO ? setConfirmSkip(true) : next())}>Skip<Chevron /></Pill>
+            : <Pill tone="line" className="bg-ivory" onClick={() => setConfirmSkip(step === PHOTO ? 'photo' : 'weather')}>Skip<Chevron /></Pill>
         ) : (
           <Pill tone="line" className="bg-ivory" onClick={() => next()}>Next<Chevron /></Pill>
         )}
         {missing.length > 0 && <p role="alert" className="text-sm font-semibold text-alert">Answer all marked questions to continue.</p>}
       </div>
 
-      <PermissionPrompt open={confirmSkip} title="Skipping photo?" points={SKIP_POINTS}
+      <PermissionPrompt open={confirmSkip === 'photo'} title="Skipping photo?" points={SKIP_POINTS}
         subtitle="No worries!"
         allowLabel="Continue without photo" cancelLabel="Go back"
-        onAllow={() => { setConfirmSkip(false); next(true) }} onCancel={() => setConfirmSkip(false)} />
+        onAllow={() => { setConfirmSkip(null); next(true) }} onCancel={() => setConfirmSkip(null)} />
+      <PermissionPrompt open={confirmSkip === 'weather'} title="Skipping weather?" points={WEATHER_SKIP_POINTS}
+        allowLabel="Continue without weather" cancelLabel="Go back"
+        onAllow={() => { setConfirmSkip(null); next(true) }} onCancel={() => setConfirmSkip(null)} />
     </main>
   )
 }

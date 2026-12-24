@@ -153,7 +153,7 @@ export function PermissionPrompt({ open, title, subtitle, children, points, allo
         <Backdrop blur onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-[21rem] rounded-[8px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)]"
+            className="pointer-events-auto w-full max-w-[max(24rem,340px)] rounded-[8px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)]"
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
             <h2 id={id} className="text-center text-[1.35rem] leading-tight">{title}</h2>
