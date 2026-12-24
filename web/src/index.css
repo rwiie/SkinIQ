@@ -172,7 +172,6 @@
 /* Home hero: a still of the blush-flower film (public/hero.mp4), shown until the film plays or when motion is reduced. */
 .hero-bg { background: var(--color-paper) url("./assets/hero.jpg") center / cover no-repeat; }
 @media (orientation: portrait) { .hero-bg { background-position: 78% 50%; } }
-@media (orientation: landscape) { .hero-bg { background-position: 74% 50%; } }
 .home-bg { background: var(--color-paper); }
 
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
