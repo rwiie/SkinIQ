@@ -20,14 +20,14 @@ export function ResultsSkeleton() {
       <Bone className="mt-12 h-8 w-56" />
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[2, 3, 4].map((i) => (
-          <motion.div key={i} {...card(i)} className="rounded-[24px] bg-card/70 p-6">
+          <motion.div key={i} {...card(i)} className="rounded-[8px] bg-card/70 p-6">
             <Bone className="h-3.5 w-16" /><Bone className="mt-3 h-7 w-32" /><Bone className="mt-5 h-3.5 w-full" /><Bone className="mt-2 h-3.5 w-2/3" />
           </motion.div>
         ))}
       </div>
       <div className="mt-12 grid gap-4 md:grid-cols-2">
         {[5, 6].map((i) => (
-          <motion.div key={i} {...card(i)} className="h-44 rounded-[24px] bg-card/70 p-7">
+          <motion.div key={i} {...card(i)} className="h-44 rounded-[8px] bg-card/70 p-7">
             <Bone className="h-7 w-44" /><Bone className="mt-5 h-3.5 w-full" /><Bone className="mt-2 h-3.5 w-3/4" />
           </motion.div>
         ))}
@@ -35,7 +35,7 @@ export function ResultsSkeleton() {
       <Bone className="mt-14 h-14 w-72 rounded-2xl" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[7, 8, 9, 10, 11, 12].map((i) => (
-          <motion.div key={i} {...card(i)} className="rounded-[22px] bg-card p-5 sm:p-6"><RoutineCardBones /></motion.div>
+          <motion.div key={i} {...card(i)} className="rounded-[8px] bg-card p-5 sm:p-6"><RoutineCardBones /></motion.div>
         ))}
       </div>
     </main>

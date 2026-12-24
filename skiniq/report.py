@@ -42,14 +42,14 @@ from skiniq.environment import coordinates_label
 from skiniq.questionnaire import QUESTIONS, SECTIONS
 
 # Palette: the web app's design tokens (web/src/index.css @theme)
-INK = colors.HexColor("#2F3122")
-INK_SOFT = colors.HexColor("#55573F")
-OLIVE = colors.HexColor("#6B6D43")
-LINE = colors.HexColor("#E3D5C2")
-CARD = colors.HexColor("#FDF9F3")
-PAPER = colors.HexColor("#F8EFE4")
+INK = colors.HexColor("#35251D")              # Espresso
+INK_SOFT = colors.HexColor("#60483B")         # Deep Taupe
+OLIVE = colors.HexColor("#60483B")            # Deep Taupe (section labels, step numbers)
+LINE = colors.HexColor("#E2DBD5")
+CARD = colors.HexColor("#F5F4F1")             # Soft Ivory
+PAPER = colors.HexColor("#FFFFFF")
 PINE = colors.HexColor("#36574C")
-WARN = colors.HexColor("#9A4530")
+WARN = colors.HexColor("#8E3F2C")
 
 
 def _tint(hex_color: str, amount: float) -> colors.Color:
@@ -58,11 +58,11 @@ def _tint(hex_color: str, amount: float) -> colors.Color:
     return colors.Color(*(1 - amount + amount * v for v in (c.red, c.green, c.blue)))
 
 
-BLUSH = colors.HexColor("#E1B8A2")          # "Detected" badge
-DRIED_SAGE = colors.HexColor("#D6CE93")     # "Possible" badge
-CLAY_BG = colors.HexColor("#F5DCD2")        # cautions, sensitive-skin note, products to keep apart
-NOTE_BG = _tint("#F2DEC7", 0.6)             # notes
-PHOTO_TINTS = [_tint("#E1B8A2", 0.55), _tint("#F2DEC7", 0.8), _tint("#99B4AA", 0.55)]  # product photo tiles, in turn
+BLUSH = colors.HexColor("#F3D5D8")          # Soft Blush: skin type card, "Detected" badge
+DRIED_SAGE = colors.HexColor("#CDA38C")     # Nude Beige: "Possible" badge, Essential tag
+CLAY_BG = colors.HexColor("#F8E8E8")        # cautions, sensitive-skin note, products to keep apart
+NOTE_BG = colors.HexColor("#F8E8E8")             # notes
+PHOTO_TINTS = [colors.HexColor("#F5F4F1")]   # Soft Ivory behind every product photo  # product photo tiles, in turn
 
 _REPLACE = {"α": "alpha", "β": "beta", "γ": "gamma", "Ⅲ": "III", "Ⅱ": "II", "Ⅰ": "I", "≥": ">=", "≤": "<="}
 _ARROW = {"→": "->"}   # only for the built-in fallback fonts: the bundled Hanken Grotesk has the arrow
@@ -208,7 +208,7 @@ def _answer_list(q, answers: dict) -> list[str]:
     return [f"{q.options.get(k, k)}: {other}" if k == "other" and other else q.options.get(k, k) for k in keys]
 
 
-SAGE_CHIP = _tint("#99B4AA", 0.4)   # bg-sage/40, the answer chips of "My Responses"
+SAGE_CHIP = colors.HexColor("#D6E1E7")   # Powder Blue, the answer chips of "My Responses"
 
 
 class Chips(Flowable):
@@ -288,7 +288,7 @@ def _responses(answers: dict, st: dict, width: float, fonts: dict[str, str]) -> 
             t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                    ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm), ("RIGHTPADDING", (-1, 0), (-1, -1), 0),
                                    ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7)]
-                                  + ([("LINEBELOW", (0, 0), (-1, -1), 0.6, _tint("#2F3122", 0.1))] if k < len(qs) - 1 else [])))  # divide-y ink/10
+                                  + ([("LINEBELOW", (0, 0), (-1, -1), 0.6, _tint("#35251D", 0.1))] if k < len(qs) - 1 else [])))  # divide-y ink/10
             rows.append(t)
         out += [KeepTogether([Spacer(1, 18), Paragraph(_clean(section), heading), Spacer(1, 2), rows[0]]), *rows[1:]]
     return out
@@ -347,7 +347,7 @@ def _weather(env: dict | None, sa: dict, st: dict, width: float) -> list:
     place = _plain(Table([[_icon("location", 6 * mm), [Paragraph(_clean(env["location"]), st["strong"]),
                                                        *([Paragraph(_clean(sub), st["small"])] if sub else [])]]],
                          colWidths=[9 * mm, width - 8 * mm - 9 * mm]))
-    out.append(_box(place, width, CARD, pad=4 * mm, border=_tint("#2F3122", 0.15)))
+    out.append(_box(place, width, CARD, pad=4 * mm, border=_tint("#35251D", 0.15)))
 
     def fmt(v):
         return None if v is None else f"{v:.1f}" if not float(v).is_integer() else f"{v:g}"
@@ -365,7 +365,7 @@ def _weather(env: dict | None, sa: dict, st: dict, width: float) -> list:
         icon_row.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                       ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
         tiles.append(_box([icon_row, Spacer(1, 2), Paragraph(label, st["tile"]), Spacer(1, 4), shown],
-                          w, CARD, pad=4 * mm, radius=5 * mm, border=_tint("#2F3122", 0.1)))
+                          w, CARD, pad=4 * mm, radius=5 * mm, border=_tint("#35251D", 0.1)))
     grid = Table([[tiles[0], "", tiles[1], "", tiles[2], "", tiles[3]]], colWidths=[w, gap, w, gap, w, gap, w],
                  hAlign="LEFT")
     span = ("Averages over the next 24 hours; the peak UV index is the highest in that time."
@@ -388,7 +388,7 @@ def _step(i: int, step: dict, st: dict, width: float, photo: bytes | None, sourc
         except Exception:  # not a readable image
             pass
     picture = Table([[content]], colWidths=[first - 8], rowHeights=[26 * mm], hAlign="LEFT")  # the tile from the results page
-    picture.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), PHOTO_TINTS[(i - 1) % 3]),
+    picture.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), PHOTO_TINTS[(i - 1) % len(PHOTO_TINTS)]),
                                  ("ROUNDEDCORNERS", [3.5 * mm] * 4), ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                                  ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
     label = f"<font color='{OLIVE.hexval().replace('0x', '#')}'>{i:02d}</font>&nbsp;&nbsp;{_clean(step['label'].upper())}"
@@ -468,7 +468,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
     st = _styles(f)
     buf = io.BytesIO()
     doc = BaseDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=24 * mm,
-                          bottomMargin=20 * mm, title="SkinIQ: Your Personalized Skincare Advice", author="SkinIQ")
+                          bottomMargin=20 * mm, title="Skin Notes: Your Personalized Skincare Advice", author="Skin Notes")
     width = doc.width - 12  # the frame keeps 6 pt padding on each side
     generated = generated or datetime.now()
     sa = result["skin_analysis"]
@@ -476,7 +476,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
     source_name = result.get("photo_source_name") or "INKEEDecoder"
 
     place = (sa.get("location") or {}).get("place") or _coords(sa)
-    heading: list = [Paragraph("SkinIQ", ParagraphStyle("brand", parent=st["title"], fontSize=36, leading=40)), Spacer(1, 8),
+    heading: list = [Paragraph("Skin Notes", ParagraphStyle("brand", parent=st["title"], fontSize=36, leading=40)), Spacer(1, 8),
                      Paragraph("Your Personalized Skincare Advice", st["h3"]), Spacer(1, 4),
                      Paragraph(_clean(f"Prepared {generated.day} {generated:%B %Y}"), st["soft"])]
     if place:
@@ -526,7 +526,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
                                          width, CLAY_BG, pad=4 * mm)]
 
     # the footer already says "not a medical diagnosis" on every page, so keep only the advice to see a dermatologist
-    disclaimer = re.sub(r"^SkinIQ gives general skincare guidance, not a medical diagnosis\.\s*", "", result["disclaimer"])
+    disclaimer = re.sub(r"^Skin Notes gives general skincare guidance, not a medical diagnosis\.\s*", "", result["disclaimer"])
     story += [Spacer(1, 10), KeepTogether([Paragraph(_clean(disclaimer), st["small"])])]
 
     def page(canvas, doc_):
@@ -535,7 +535,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
         top = A4[1] - 12 * mm
         canvas.setFillColor(INK)
         canvas.setFont(f["bold"], 9)
-        canvas.drawString(left, top, " ".join("SKINIQ"))
+        canvas.drawString(left, top, " ".join("SKIN NOTES"))
         canvas.setFont(f["sans"], 7.5)
         canvas.drawRightString(right, top, "   ".join(" ".join(w) for w in "PERSONALIZED KOREAN SKINCARE".split()))
         canvas.setStrokeColor(INK)
@@ -546,7 +546,7 @@ def build_pdf(result: dict, photo: bytes | None = None, generated: datetime | No
         canvas.line(left, 13 * mm, right, 13 * mm)
         canvas.setFillColor(INK_SOFT)
         canvas.setFont(f["sans"], 7.5)
-        canvas.drawString(left, 9 * mm, "SkinIQ gives general skincare guidance, not a medical diagnosis")
+        canvas.drawString(left, 9 * mm, "Skin Notes gives general skincare guidance, not a medical diagnosis")
         canvas.drawRightString(right, 9 * mm, f"Page {doc_.page}")
         canvas.restoreState()
 

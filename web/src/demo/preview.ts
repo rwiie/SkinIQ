@@ -109,5 +109,5 @@ export async function getCatalogue(): Promise<CatalogueProduct[]> {
 
 /** The PDF report, drawn in the browser (the full app asks the server for it). */
 export async function downloadReport(result: Result, photo: Blob | null, answers?: Answers): Promise<void> {
-  await saveFile(await buildPdf(result, photo, productPhotoUrl, answers, questionnaire as Questionnaire), 'SkinIQ_report.pdf')
+  await saveFile(await buildPdf(result, photo, productPhotoUrl, answers, questionnaire as Questionnaire), 'SkinNotes_report.pdf')
 }

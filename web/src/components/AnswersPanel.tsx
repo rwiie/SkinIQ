@@ -16,7 +16,7 @@ function answerText(q: Question, answers: Answers): string[] {
   })
 }
 
-/** Everything the person told SkinIQ: the questionnaire, the photo (if any) and where the weather came from. */
+/** Everything the person told Skin Notes: the questionnaire, the photo (if any) and where the weather came from. */
 export function AnswersPanel({ open, onClose, questionnaire, answers, photo, place, coordinates }: {
   open: boolean; onClose: () => void; questionnaire: Questionnaire; answers: Answers
   photo: Blob | null; place: string | null; coordinates: string | null

@@ -63,7 +63,7 @@ def step_label(routine: str, step: str) -> str:
     return ROUTINE_STEP_LABELS.get((routine, step), STEP_LABELS[step])
 
 
-DISCLAIMER = ("SkinIQ gives general skincare guidance, not a medical diagnosis. For persistent or severe "
+DISCLAIMER = ("Skin Notes gives general skincare guidance, not a medical diagnosis. For persistent or severe "
               "skin problems, or before using new actives while pregnant, consult a dermatologist.")
 
 
@@ -221,7 +221,7 @@ def personalised_advice(usce: USCE) -> list[str]:
     if condition_tip:
         tips.append(condition_tip)
     if usce.other_conditions:
-        tips.append("SkinIQ has no specific rules for " + ", ".join(usce.other_conditions)
+        tips.append("Skin Notes has no specific rules for " + ", ".join(usce.other_conditions)
                     + ", so gentle products were chosen. Check with a dermatologist before starting new actives.")
     if usce.avoid_custom:
         tips.append("Products containing " + ", ".join(usce.avoid_custom) + " were left out, as you asked.")

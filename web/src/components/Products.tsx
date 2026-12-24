@@ -13,7 +13,7 @@ const ALL = ''
 const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' })
 const plural = (n: number, word: string) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`
 
-/** The whole product catalogue SkinIQ chooses from, filtered by category, brand and a name search. */
+/** The whole product catalogue Skin Notes chooses from, filtered by category, brand and a name search. */
 export function Products({ showcase }: { showcase: Showcase }) {
   const [items, setItems] = useState<CatalogueProduct[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -65,7 +65,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
   return (
     <section ref={box} aria-label="Skincare products" className="mx-auto max-w-6xl px-4 sm:px-8">
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-16">
-        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products SkinIQ chooses from</h2>
+        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products Skin Notes chooses from</h2>
         <p className="max-w-[50ch] text-ink-soft">
           {items ? `${plural(total, 'Korean skincare product')} from ${brandTotal} brands. ` : 'Korean skincare products from dozens of brands. '}
           Your routine is picked from this list, using your skin, your answers and the weather.
@@ -127,19 +127,19 @@ export function Products({ showcase }: { showcase: Showcase }) {
       </div>
 
       {failed && (
-        <p className="mt-4 rounded-[24px] bg-clay p-5">The product list didn't load. Check your connection and open this tab again.</p>
+        <p className="mt-4 rounded-[8px] bg-clay p-5">The product list didn't load. Check your connection and open this tab again.</p>
       )}
 
       {!items && !failed && (
         <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
-          {Array.from({ length: 8 }, (_, i) => <li key={i}><Bone className="aspect-[3/4] rounded-[28px]!" /></li>)}
+          {Array.from({ length: 8 }, (_, i) => <li key={i}><Bone className="aspect-[3/4] rounded-none!" /></li>)}
         </ul>
       )}
 
       {items && list.length === 0 && (
-        <div className="mt-4 rounded-[28px] border border-white/70 bg-white/60 p-8 text-center">
+        <div className="mt-4 rounded-[8px] bg-ivory p-8 text-center">
           <p className="font-display text-[1.5rem]">No products match these filters.</p>
-          <Pill tone="line" onClick={reset} className="mt-4 hover:border-blush! hover:bg-blush!">Clear filters</Pill>
+          <Pill tone="line" onClick={reset} className="mt-4">Clear filters</Pill>
         </div>
       )}
 
@@ -150,7 +150,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
           </ul>
           {shown < list.length && (
             <div className="mt-10 flex justify-center">
-              <Pill tone="line" onClick={() => setShown((n) => n + PAGE)} className="hover:border-blush! hover:bg-blush!">
+              <Pill tone="line" onClick={() => setShown((n) => n + PAGE)}>
                 Show {Math.min(PAGE, list.length - shown)} more
               </Pill>
             </div>
@@ -164,7 +164,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
 function ProductCard({ p, sourceName }: { p: CatalogueProduct; sourceName: string }) {
   return (
     <li className="flex flex-col">
-      <div className="grid aspect-square place-items-center overflow-hidden rounded-[28px] bg-white p-4">
+      <div className="grid aspect-square place-items-center overflow-hidden bg-ivory p-[17%]">
         <Thumb p={p} />
       </div>
       <p className="mt-3 font-mono text-[0.7rem] text-ink-soft">{p.category}</p>

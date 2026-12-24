@@ -1,27 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  /* Spring-garden palette (the client's palette): sage sky, olive stems, moss, terracotta,
-     blush petals, cream. Text colors are darkened from the olive so they stay readable. */
-  --color-sage: #99B4AA;       /* weather card, step-icon fill (ink text 6:1) */
-  --color-olive: #6B6D43;
-  --color-moss: #ABA66F;
-  --color-terracotta: #CF7D65; /* accent; too light for white text, use with ink */
-  --color-blush: #E1B8A2;      /* hero tint, answers card, text selection (ink text 7.3:1) */
-  --color-petal: #F2C4CE;      /* light rose pink: the phone camera's scan band */
-  --color-cream: #F2DEC7;
-  --color-dried-sage: #D6CE93; /* About page "Today's weather" card (ink text 10:1) */
-  --color-sand: #F4D08E;       /* golden sand: "Start the analysis" and the analysis buttons (ink text 11:1) */
-  --color-deep: #6B6D43;       /* primary buttons and selected answers: olive (white text 5.4:1) */
-  --color-paper: #F8EFE4;      /* page */
-  --color-card: #FDF9F3;       /* raised surfaces */
-  --color-ink: #2F3122;        /* text (11.7:1 on paper) */
-  --color-ink-soft: #55573F;   /* secondary text (6.9:1 on paper) */
-  --color-line: #E3D5C2;
-  --color-pine: #36574C;       /* "Photo accepted" text: deep sage (5.5:1 on the sage/40 box) */
-  --color-clay: #F5DCD2;       /* cautions only: pale terracotta */
-  --color-warn: #9A4530;
-  --color-alert: #D61F1F;      /* bright red: required-question marks and "answer all marked questions" (4.5:1 on paper) */       /* caution text, dark terracotta (4.9:1 on clay) */
+  /* Modern classic, in the client's 14-colour palette: white page, Soft Ivory product-photo cards, Cloud Grey cards,
+     Powder Blue panels, blush accents, Espresso Brown type. Token names are kept from the earlier palette so components keep working. */
+  --color-paper: #FFFFFF;      /* page: white */
+  --color-ivory: #F5F4F1;      /* 01 Soft Ivory: product-photo cards, step icons */
+  --color-card: #EFEFEE;       /* 02 Cloud Grey: cards and product tiles */
+  --color-sage: #D6E1E7;       /* 03 Powder Blue: weather card, notes, footer panel (ink text 12:1) */
+  --color-mist: #D6E1E7;       /* 03 Powder Blue */
+  --color-dried-sage: #CDA38C; /* 04 Nude Beige: "Essential" tag, "Possible" badge (ink text 6.6:1) */
+  --color-terracotta: #AE7B63; /* 05 Terracotta */
+  --color-cream: #F8E8E8;      /* 06 Blush White: hover on light surfaces */
+  --color-blush: #F3D5D8;      /* 07 Soft Blush: selected answers, photo tiles, text selection (ink text 11:1) */
+  --color-petal: #EABFC5;      /* 08 Rose Pink: the phone camera's scan band */
+  --color-rose: #DDA5AE;       /* 09 Dusty Rose */
+  --color-moss: #C98794;       /* 10 Muted Pink */
+  --color-taupe: #A18A7B;      /* 11 Soft Taupe */
+  --color-olive: #60483B;      /* 12 Deep Taupe: small icons and labels (8.3:1 on ivory) */
+  --color-ink-soft: #60483B;   /* 12 Deep Taupe: secondary text */
+  --color-deep: #35251D;       /* 14 Espresso Brown: selected/primary */
+  --color-sand: #35251D;       /* 14 Espresso Brown: primary buttons, ivory text */
+  --color-ink: #35251D;        /* 14 Espresso Brown: text (15:1 on white) */
+  --color-line: #E2DBD5;       /* hairlines: between Cloud Grey and Nude Beige */
+  --color-pine: #36574C;       /* "Photo accepted" text */
+  --color-clay: #F8E8E8;       /* cautions: Blush White */
+  --color-warn: #8E3F2C;       /* caution text (6.6:1 on Blush White) */
+  --color-alert: #B21A1A;      /* required-question marks */
+
+  /* Squarer corners than before: classic, quiet surfaces; pills stay round */
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
 
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
   --font-sans: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
@@ -30,8 +39,6 @@
 
 @layer base {
   html { background: var(--color-paper); color: var(--color-ink); }
-  /* The page sits on a soft wash of the palette: sage, blush and moss on cream. A fixed layer, since phones ignore background-attachment: fixed. */
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60rem 40rem at 85% 10%, rgb(153 180 170 / 0.35), transparent 70%), radial-gradient(50rem 40rem at 10% 70%, rgb(225 184 162 / 0.35), transparent 70%), radial-gradient(40rem 30rem at 70% 100%, rgb(171 166 111 / 0.18), transparent 70%), var(--color-paper); }
   body {
     font-family: var(--font-sans);
     font-size: 1.0625rem;
@@ -40,7 +47,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
   /* Balanced and "pretty" line breaks only on wider screens: on phones Safari evens out the lines, which
      left a third of the width empty; there plain wrapping fills each line */
   @media (min-width: 640px) {
@@ -76,7 +83,7 @@
 .face-camera .scan-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.35); pointer-events: none; }
 .face-camera .scan-title { position: absolute; left: 1.25rem; right: 1.25rem; top: 1rem; margin: 0; color: #fff;
   font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
-.face-camera .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--color-ink); }
+.face-camera .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--color-ink); }
 .face-camera video, .face-camera .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face-camera video { transform: scaleX(-1); }
 .face-camera [hidden] { display: none; }
@@ -153,13 +160,13 @@
 }
 
 /* Skeleton screens: a slow, low-contrast sweep. */
-.skeleton { background: linear-gradient(100deg, rgb(47 49 34 / 0.07) 30%, rgb(47 49 34 / 0.12) 50%, rgb(47 49 34 / 0.07) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
+.skeleton { background: linear-gradient(100deg, rgb(53 37 29 / 0.05) 30%, rgb(53 37 29 / 0.09) 50%, rgb(53 37 29 / 0.05) 70%) 0 0 / 300% 100%; animation: sweep 1.8s ease-in-out infinite; }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Home hero: a still of the petal film (public/hero.mp4), shown until the film plays or when motion is reduced. */
-.hero-bg { background: var(--color-blush) url("./assets/hero.jpg") center / cover no-repeat; }
-/* Below the hero the blush settles into the page. */
-.home-bg { background-image: linear-gradient(180deg, rgb(225 184 162 / 0.45), rgb(248 239 228 / 0) 38rem); }
+/* Home hero: a still of the blush-flower film (public/hero.mp4), shown until the film plays or when motion is reduced. */
+.hero-bg { background: var(--color-paper) url("./assets/hero.jpg") center / cover no-repeat; }
+@media (orientation: portrait) { .hero-bg { background-position: 78% 50%; } }
+.home-bg { background: var(--color-paper); }
 
 @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 .scroll-hint { animation: nudge 2.2s ease-in-out infinite; }

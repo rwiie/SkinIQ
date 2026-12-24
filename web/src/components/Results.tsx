@@ -65,7 +65,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
       {result.demo && (
         <div className="mt-6"><Callout tone="note" title="Preview result">
           This preview has no server. Your skin type comes from your own answers. The concerns, weather, advice and routine
-          come from the closest sample profile, {result.demo.id} ({result.demo.title}), which SkinIQ computed from that
+          come from the closest sample profile, {result.demo.id} ({result.demo.title}), which Skin Notes computed from that
           profile's answers and weather, without a photo. The full app builds all of it from your own answers, photo and weather.
         </Callout></div>
       )}
@@ -76,8 +76,8 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         </Pill>
         {questionnaire && <Pill tone="line" onClick={() => setShowAnswers(true)}>View my responses</Pill>}
       </div>
-      <section aria-labelledby="type-h" className="grid gap-8 border-b border-ink/80 pb-10 pt-6 md:grid-cols-[1fr_1.1fr] md:gap-14">
-        <div className="self-start"><FlipReveal>
+      <section aria-labelledby="type-h" className="grid gap-5 border-b border-ink/80 pb-10 pt-6 md:grid-cols-[auto_1fr] md:gap-8">
+        <div className="self-start justify-self-start"><FlipReveal>
           <p className="text-ink">Your skin type</p>
           <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
             {cap(a.skin_type)}
@@ -140,7 +140,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
             {(['morning', 'evening'] as const).map((k) => (
               <button key={k} role="tab" type="button" aria-selected={part === k} aria-controls="routine-panel"
                 onClick={() => setPart(k)}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-sand text-ink' : 'hover:bg-ink/5'}`}>
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-[0.95rem] transition-colors ${part === k ? 'bg-ink text-paper' : 'hover:bg-ink/5'}`}>
                 <DayPartIcon part={k} />{k === 'morning' ? 'AM' : 'PM'} <span className="tabular font-mono text-xs opacity-70">{result.routine[k].length}</span>
               </button>
             ))}

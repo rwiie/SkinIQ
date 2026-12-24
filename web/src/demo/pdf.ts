@@ -17,17 +17,17 @@ import iconMorning from '../../../skiniq/assets/icons/morning.png?inline'
 import iconEvening from '../../../skiniq/assets/icons/evening.png?inline'
 
 // Palette: the web app's design tokens (web/src/index.css @theme), as in report.py
-const INK = '#2F3122', INK_SOFT = '#55573F', OLIVE = '#6B6D43', LINE = '#E3D5C2', CARD = '#FDF9F3'
-const PINE = '#36574C', WARN = '#9A4530', BLUSH = '#E1B8A2', DRIED_SAGE = '#D6CE93', CLAY_BG = '#F5DCD2'
+const INK = '#35251D', INK_SOFT = '#60483B', OLIVE = '#60483B', LINE = '#E2DBD5', CARD = '#F5F4F1'
+const PINE = '#36574C', WARN = '#8E3F2C', BLUSH = '#F3D5D8', DRIED_SAGE = '#CDA38C', CLAY_BG = '#F8E8E8'
 /** The color mixed with white (amount 0..1 of the color), as report.py's _tint. */
 function tint(hex: string, amount: number) {
   const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   return '#' + v.map((c) => Math.round(255 * (1 - amount) + amount * c).toString(16).padStart(2, '0')).join('')
 }
-const NOTE_BG = tint('#F2DEC7', 0.6)
-const PHOTO_TINTS = [tint('#E1B8A2', 0.55), tint('#F2DEC7', 0.8), tint('#99B4AA', 0.55)]
-const CARD_BORDER = tint('#2F3122', 0.15), TILE_BORDER = tint('#2F3122', 0.1), DIVIDER = tint('#2F3122', 0.1)
-const SAGE_CHIP = tint('#99B4AA', 0.4)
+const NOTE_BG = '#F8E8E8'
+const PHOTO_TINTS = ['#F5F4F1']   // Soft Ivory behind every product photo
+const CARD_BORDER = tint('#35251D', 0.15), TILE_BORDER = tint('#35251D', 0.1), DIVIDER = tint('#35251D', 0.1)
+const SAGE_CHIP = '#D6E1E7'
 
 const PT = 25.4 / 72   // mm per point
 const PAGE_W = 210, PAGE_H = 297
@@ -168,13 +168,13 @@ class Pdf {
     for (let i = 1; i <= pages; i++) {
       this.doc.setPage(i)
       this.font({ font: 'bold', size: 9, leading: 11 })
-      this.doc.text('S K I N I Q', left, top)
+      this.doc.text('S K I N   N O T E S', left, top)
       this.font({ font: 'sans', size: 7.5, leading: 10 })
       this.doc.text('PERSONALIZED KOREAN SKINCARE'.split(' ').map((w) => w.split('').join(' ')).join('   '), right, top, { align: 'right' })
       this.doc.setDrawColor(INK); this.doc.setLineWidth(0.8 * PT); this.doc.line(left, top + 3.5, right, top + 3.5)
       this.doc.setDrawColor(LINE); this.doc.setLineWidth(0.6 * PT); this.doc.line(left, PAGE_H - 13, right, PAGE_H - 13)
       this.font({ ...S.tiny, size: 7.5 })
-      this.doc.text('SkinIQ gives general skincare guidance, not a medical diagnosis', left, PAGE_H - 9)
+      this.doc.text('Skin Notes gives general skincare guidance, not a medical diagnosis', left, PAGE_H - 9)
       this.doc.text(`Page ${i}`, right, PAGE_H - 9, { align: 'right' })
     }
   }
@@ -292,7 +292,7 @@ function step(pdf: Pdf, i: number, s: RoutineStep, photo: Img | null, sourceName
     const tileW = first - 8 * PT, tileH = 26
     const content: Block & { w?: number } = photo ? pdf.image(photo, tileW - 10, 20) : pdf.text('No photo', { ...S.tiny, align: 'center' }, tileW)
     const tile: Block = { h: tileH, draw: (x, y) => {
-      pdf.doc.setFillColor(PHOTO_TINTS[(i - 1) % 3]); pdf.doc.roundedRect(x, y, tileW, tileH, 3.5, 3.5, 'F')
+      pdf.doc.setFillColor(PHOTO_TINTS[(i - 1) % PHOTO_TINTS.length]); pdf.doc.roundedRect(x, y, tileW, tileH, 3.5, 3.5, 'F')
       const cw = 'w' in content && content.w ? content.w : tileW
       content.draw(x + (tileW - cw) / 2, y + (tileH - content.h) / 2)
     } }
@@ -354,13 +354,13 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
   }
 
   const pdf = new Pdf()
-  pdf.doc.setProperties({ title: 'SkinIQ: Your Personalized Skincare Advice', author: 'SkinIQ' })
+  pdf.doc.setProperties({ title: 'Skin Notes: Your Personalized Skincare Advice', author: 'Skin Notes' })
   const now = new Date()
 
   // Page 1: title, date, place and photo, then the answers
   const place = sa.location?.place || coords(result)
   const headW = WIDTH * 0.7
-  const heading = stack([pdf.text('SkinIQ', S.title, headW), gap(8 * PT), pdf.text('Your Personalized Skincare Advice', S.h3, headW),
+  const heading = stack([pdf.text('Skin Notes', S.title, headW), gap(8 * PT), pdf.text('Your Personalized Skincare Advice', S.h3, headW),
     gap(4 * PT), pdf.text(`Prepared ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`, S.soft, headW),
     ...(place ? [pdf.text(place, S.strong, headW)] : [])])
   const picture = face ? pdf.image(face, WIDTH * 0.28, heading.h) : null
@@ -444,7 +444,7 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
     }
   }
   // the footer already says "not a medical diagnosis" on every page, so keep only the advice to see a dermatologist
-  const disclaimer = result.disclaimer.replace(/^SkinIQ gives general skincare guidance, not a medical diagnosis\.\s*/, '')
+  const disclaimer = result.disclaimer.replace(/^Skin Notes gives general skincare guidance, not a medical diagnosis\.\s*/, '')
   pdf.put(stack([gap(12 * PT), pdf.text(disclaimer, S.small, WIDTH)]))
   pdf.frame()
   return pdf.doc.output('blob')

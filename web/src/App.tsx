@@ -7,6 +7,7 @@ import { Wizard } from './components/Wizard'
 import { enter } from './components/motion'
 import { BannerProvider } from './components/overlays'
 import { QuestionsSkeleton } from './components/Skeleton'
+import { SiteFooter, SiteHeader } from './components/SiteChrome'
 import { Callout, Pill } from './components/ui'
 import type { Answers, Questionnaire, Result } from './types'
 
@@ -16,6 +17,9 @@ export default function App() {
   const [view, setView] = useState<View>({ name: 'home' })
   const [questionnaire, setQuestionnaire] = useState<Questionnaire | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+
+  // From the questions or results: back to the top of the home page
+  const goHome = () => { setView({ name: 'home' }); window.scrollTo({ top: 0 }) }
 
   useEffect(() => {
     getQuestions().then(setQuestionnaire).catch((e: Error) => setLoadError(e.message))
@@ -27,18 +31,14 @@ export default function App() {
     <div className="min-h-dvh">
       {view.name === 'home'
         ? <Home onStart={() => setView({ name: 'wizard' })} />
-        : <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
-            <button type="button" onClick={() => setView({ name: 'home' })} aria-label="SkinIQ home"
-              className="min-h-11 text-[0.85rem] font-medium tracking-[0.16em] sm:text-[1rem]">SKINIQ</button>
-            <span className="text-[0.68rem] uppercase tracking-[0.16em] sm:text-[0.85rem]">Personalized Korean Skincare</span>
-          </header>}
+        : <SiteHeader onHome={goHome} />}
       {view.name === 'wizard' && (questionnaire
         ? <Wizard questionnaire={questionnaire} onExit={() => setView({ name: 'home' })}
             onDone={(result, photo, answers) => { setView({ name: 'results', result, photo, answers }); window.scrollTo({ top: 0 }) }} />
         : <main className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
             {loadError
               ? <Callout tone="warn" title="The questions could not be loaded">
-                  {loadError} Check that the SkinIQ server is running, then try again.
+                  {loadError} Check that the Skin Notes server is running, then try again.
                   <div className="mt-3"><Pill tone="line" onClick={() => location.reload()}>Try again</Pill></div>
                 </Callout>
               : <QuestionsSkeleton />}
@@ -47,6 +47,7 @@ export default function App() {
         <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={enter(0.5)}>
           <Results result={view.result} photo={view.photo} answers={view.answers} questionnaire={questionnaire}
             onRestart={() => setView({ name: 'wizard' })} onHome={() => { setView({ name: 'home' }); window.scrollTo({ top: 0 }) }} />
+          <SiteFooter />
         </motion.div>
       )}
     </div>

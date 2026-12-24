@@ -66,7 +66,7 @@ export function ConfirmDialog({ open, title, hideTitle = false, children, confir
         <Backdrop onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-md rounded-[26px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
+            className="pointer-events-auto w-full max-w-md rounded-[8px] bg-card p-7 shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)]"
             initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
             transition={enter(0.32)}>
             <h2 id={id} className={hideTitle ? 'sr-only' : 'text-[1.7rem] leading-tight'}>{title}</h2>
@@ -93,7 +93,7 @@ export function Panel({ open, title, subtitle, onClose, children }: { open: bool
         <Backdrop blur onClick={onClose} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto flex max-h-[88svh] w-full flex-col rounded-t-[28px] bg-card shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)] sm:max-h-[85svh] sm:max-w-2xl sm:rounded-[28px]"
+            className="pointer-events-auto flex max-h-[88svh] w-full flex-col rounded-t-[10px] bg-card shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)] sm:max-h-[85svh] sm:max-w-2xl sm:rounded-[8px]"
             initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={enter(0.42)}>
             <div className="flex items-start gap-4 border-b border-ink/10 px-6 pt-6 pb-4 sm:px-8 sm:pt-7">
               <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export function BottomSheet({ open, title, onClose, children }: { open: boolean;
       {open && <>
         <Backdrop onClick={onClose} />
         <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-card px-5 pt-3 shadow-[0_-12px_40px_-16px_rgb(47_49_34/0.4)]"
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-[10px] bg-card px-5 pt-3 shadow-[0_-12px_40px_-16px_rgb(53_37_29/0.4)]"
           style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
           initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={enter(0.42)}
           drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
@@ -153,7 +153,7 @@ export function PermissionPrompt({ open, title, subtitle, children, points, allo
         <Backdrop blur onClick={onCancel} />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id}
-            className="pointer-events-auto w-full max-w-[21rem] rounded-[26px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(47_49_34/0.45)]"
+            className="pointer-events-auto w-full max-w-[21rem] rounded-[8px] bg-card p-6 shadow-[0_24px_60px_-20px_rgb(53_37_29/0.28)]"
             initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }} animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
             exit={{ opacity: 0, filter: 'blur(6px)' }} transition={enter(0.5)}>
             <h2 id={id} className="text-center text-[1.35rem] leading-tight">{title}</h2>
@@ -167,7 +167,7 @@ export function PermissionPrompt({ open, title, subtitle, children, points, allo
             )}
             {children && <div className="mt-3 text-ink-soft">{children}</div>}
             <div className="mt-6 flex flex-col gap-1">
-              <Pill className="min-h-12! w-full bg-blush! text-ink! hover:bg-blush/80!" onClick={onAllow}>{allowLabel}</Pill>
+              <Pill className="min-h-12! w-full" onClick={onAllow}>{allowLabel}</Pill>
               <Pill tone="quiet" className="min-h-11 w-full no-underline!" onClick={onCancel}>{cancelLabel}</Pill>
             </div>
           </motion.div>
@@ -198,7 +198,7 @@ export function BannerProvider({ children }: { children: ReactNode }) {
           {banner && (
             <motion.div key={banner.id} initial={{ y: -80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -80, opacity: 0 }}
               transition={enter(0.4)}
-              className={`pointer-events-auto flex max-w-xl items-center gap-4 rounded-full py-2.5 pl-5 pr-2 text-[0.95rem] shadow-[0_12px_30px_-14px_rgb(47_49_34/0.5)] ${
+              className={`pointer-events-auto flex max-w-xl items-center gap-4 rounded-full py-2.5 pl-5 pr-2 text-[0.95rem] shadow-[0_12px_30px_-14px_rgb(53_37_29/0.5)] ${
                 banner.tone === 'warn' ? 'bg-clay text-warn' : 'bg-ink text-paper'}`}>
               <span>{banner.text}</span>
               <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss"
@@ -250,7 +250,7 @@ export function ZoomImage({ src, alt, caption, className, children, visual, blen
           <motion.div layoutRoot className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6">
             <div ref={ref} role="dialog" aria-modal="true" aria-label={alt}
               className="pointer-events-auto relative flex w-full max-w-lg flex-col items-center">
-              <motion.div className={xClose ? 'relative' : 'relative w-full rounded-[28px] bg-card p-8'}
+              <motion.div className={xClose ? 'relative' : 'relative w-full rounded-[8px] bg-card p-8'}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
                 {visual
                   ? <motion.div layoutId={layoutId} transition={enter(0.45)} role="img" aria-label={alt}

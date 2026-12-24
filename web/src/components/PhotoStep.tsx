@@ -133,7 +133,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   const tab = (m: 'upload' | 'camera', label: string) => (
     <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
       className={`min-h-11 rounded-full px-5 text-[0.97rem] transition-colors ${
-        mode === m ? 'bg-blush/75 text-ink' : 'text-ink-soft hover:bg-cream/75 hover:text-ink'}`}>
+        mode === m ? 'bg-ivory text-ink' : 'text-ink-soft hover:bg-ivory/70 hover:text-ink'}`}>
       {label}
     </button>
   )
@@ -164,7 +164,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
               {/* the same dashed box as the upload tab: the whole box opens the camera */}
               {chip
                 ? <div className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 p-2.5">
-                    {chip}<Pill tone="line" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill>
+                    {chip}<Pill tone="line" className="bg-ivory" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill>
                   </div>
                 : <button type="button" onClick={() => setOpen(true)}
                     className="flex min-h-[15.25rem] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 px-5 text-olive transition-colors hover:border-ink/45 hover:bg-cream/75">
@@ -282,7 +282,7 @@ export function WeatherStep({ location, setLocation }: { location: Location; set
           : !ok && allowed === 'yes' && locating
           ? <p className="text-sm text-ink-soft">Finding your location…</p>
           : !ok && allowed !== 'checking' && <>
-              <Pill tone="line" onClick={() => setAsk(true)} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
+              <Pill tone="line" className="bg-ivory" onClick={() => setAsk(true)} disabled={locating}>{locating ? 'Finding you…' : 'Use my location'}</Pill>
               {location?.status === 'denied' && <p className="mt-3 text-sm">Location access is blocked for this site, so your browser can't ask again. To use it, allow location for this site in your browser or phone settings, then try again. Otherwise the routine skips weather adjustments.</p>}
               {location?.status === 'unavailable' && <p className="mt-3 text-sm">Your location could not be found. The routine will skip weather adjustments.</p>}
             </>}

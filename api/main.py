@@ -54,7 +54,7 @@ DIST = ROOT / "web" / "dist"
 FACEDETECT = ROOT / "api" / "static" / "facedetect"
 BROWSER_MODELS = ("face_parsing", "palm")   # the camera guide's trained models (as app/services.py)
 
-app = FastAPI(title="SkinIQ API", max_body_size=MAX_PHOTO_BYTES + 1024 * 1024)
+app = FastAPI(title="Skin Notes API", max_body_size=MAX_PHOTO_BYTES + 1024 * 1024)
 app.add_middleware(  # the Vite dev server (npm run dev) runs on another port
     CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_methods=["GET", "POST"], allow_headers=["*"],
@@ -309,9 +309,9 @@ def report(body: ReportIn) -> Response:
     try:
         pdf = build_pdf(body.result, photo, product_photos=photos, answers=body.answers)
     except (KeyError, TypeError) as e:
-        raise HTTPException(422, f"Not a SkinIQ result ({e}).")
+        raise HTTPException(422, f"Not a Skin Notes result ({e}).")
     return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": 'attachment; filename="SkinIQ_report.pdf"'})
+                    headers={"Content-Disposition": 'attachment; filename="SkinNotes_report.pdf"'})
 
 
 # ---- live camera guide ----------------------------------------------------------------------

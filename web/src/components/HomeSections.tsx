@@ -7,32 +7,35 @@ import { Bone } from './Skeleton'
 import { StepIcon } from './StepIcon'
 import { ProductMarquee } from './Marquee'
 import { Products } from './Products'
-import { Pill } from './ui'
 
 export type SectionId = 'about' | 'routine' | 'products'
 
-const inputs = [
-  { tile: 'bg-cream/75', title: 'An optional selfie',
-    text: 'A photo model looks for six concerns: acne, blackheads, dark spots, redness, visible pores and fine lines. You can skip it.' },
-  { tile: 'bg-dried-sage', title: "Today's weather",
-    text: 'UV, humidity and temperature where you are adjust the routine, for example a stronger sunscreen on a high-UV day.' },
-  { tile: 'bg-blush/75', title: 'Your answers',
-    text: 'Thirteen short questions about how your skin behaves, your goals and the ingredients you want or avoid. They decide your skin type.' },
+// The mood-board photos under "How it works", in file order (01-09)
+const MOOD = Object.entries(import.meta.glob<string>('../assets/moodboard/*.jpg', { eager: true, import: 'default' }))
+  .sort(([a], [b]) => a.localeCompare(b)).map(([, url]) => url)
+
+const steps = [
+  { title: 'Get to know your skin',
+    text: 'Answer a few questions about your skin type, sensitivity, concerns and skincare goals. You can also provide a facial photo for additional skin concern analysis.' },
+  { title: 'Understand your skin environment',
+    text: 'Local environmental conditions, including temperature, humidity and UV levels, help provide additional context for your skincare recommendations.' },
+  { title: 'Build your routine',
+    text: "Get a personalized morning and evening skincare routine, with product recommendations and ingredient insights tailored to your skin's needs." },
 ]
 
-/** The home page below the hero, one section after another: About SkinIQ, Skincare Routine, Skincare Products.
+/** The home page below the hero, one section after another: About Skin Notes (with "How it works"), Skincare Routine, Skincare Products.
  *  The hero's links scroll to the section ids. */
-export function HomeSections({ showcase, onStart }: { showcase: Showcase | null; onStart: () => void }) {
+export function HomeSections({ showcase }: { showcase: Showcase | null }) {
   return (
     <>
-      <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About onStart={onStart} /></div>
+      <div id="about" className="scroll-mt-6 pt-12 sm:pt-16"><About /></div>
       <div id="routine" className="mt-24 md:mt-28">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
       <div id="products" className="scroll-mt-6 pt-2 sm:pt-4">
         <Panel data={showcase}>{(s) => (
           <>
-            {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products SkinIQ chooses from" />}
+            {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products Skin Notes chooses from" />}
             <Products showcase={s} />
           </>
         )}</Panel>
@@ -46,37 +49,56 @@ function Panel({ data, children }: { data: Showcase | null; children: (s: Showca
   return (
     <div className="mx-auto grid max-w-6xl gap-4 px-4 sm:px-8" aria-busy="true">
       <span className="sr-only">Loading</span>
-      {[0, 1, 2].map((i) => <Bone key={i} className="h-48 rounded-[32px]!" />)}
+      {[0, 1, 2].map((i) => <Bone key={i} className="h-48 rounded-[8px]!" />)}
     </div>
   )
 }
 
-function About({ onStart }: { onStart: () => void }) {
+function About() {
   return (
+    <>
     <section className="mx-auto max-w-6xl px-4 sm:px-8">
-      <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">
-        A Korean skincare routine, morning and night, chosen for your skin and today's weather.
-      </h2>
-      <div className="mt-5 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-10">
-        <p className="max-w-[62ch]">
-          Every product comes with the reason it was picked: the ingredients that help you, and anything to be careful
-          with. It takes about five minutes.
+      <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A routine that starts with you.</h2>
+      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
+        <p>
+          No two skin journeys are exactly alike. Your skin has its own characteristics, concerns and preferences.
+          That's why choosing skincare should be more personal.
         </p>
-        <Pill onClick={onStart} className="min-h-13 shrink-0 bg-ink! px-8 text-base text-white! hover:bg-deep!">Start the analysis</Pill>
+        <p>
+          Skin Notes brings together skin insights, ingredient information and Korean skincare products to help you
+          discover a routine that aligns with your individual needs.
+        </p>
       </div>
 
-      <h3 className="mt-16 mb-6 text-[1.75rem]">What SkinIQ looks at</h3>
-      {/* One row on wide screens, one column on phones */}
-      <ul className="grid gap-5 md:grid-cols-3">
-        {inputs.map((i) => (
-          <li key={i.title}
-            className={`${i.tile} rounded-[36px] border border-white/70 p-8 backdrop-blur-md`}>
-            <h4 className="font-display text-[clamp(1.35rem,1.8vw,1.6rem)] leading-tight">{i.title}</h4>
-            <p className="mt-3 leading-relaxed">{i.text}</p>
-          </li>
-        ))}
-      </ul>
+      {/* Heading on the left, the three steps as rows between two hairlines on the right; stacked on phones */}
+      <div className="mt-16 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
+        <h3 className="text-[1.75rem] leading-tight">How it works</h3>
+        <ol className="border-y border-line">
+          {steps.map((st, n) => (
+            <li key={st.title} className="grid gap-y-2 py-7 md:grid-cols-[4rem_1fr] md:py-8">
+              <p className="tabular text-[0.85rem] text-ink-soft">{String(n + 1).padStart(2, '0')}</p>
+              <div>
+                <h4 className="font-display text-[1.5rem] leading-tight italic">{st.title}</h4>
+                <p className="mt-3 leading-relaxed text-ink-soft">{st.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
     </section>
+
+    {/* Nine texture photos in one row (the client's mood board), as wide as the hero film: the same 12 px / 20 px
+        margin from the screen edge. On phones the row scrolls sideways. */}
+    <ul aria-hidden="true"
+      className="mt-12 flex snap-x scroll-px-3 gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible sm:px-5">
+      {MOOD.map((src) => (
+        <li key={src} className="w-[36vw] shrink-0 snap-start sm:w-auto">
+          <img src={src} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+        </li>
+      ))}
+    </ul>
+    </>
   )
 }
 
@@ -95,7 +117,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
       <div>
         <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
         <p className="mt-4">
-          SkinIQ recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
+          Skin Notes recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
           AM (protection and hydration) and PM (deep cleansing and repair) routines to make daily skincare more
           manageable.
         </p>
@@ -107,7 +129,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
 
       {/* The AM/PM switch and the wheel together fit one screen */}
       <div className="mt-8 flex flex-col items-start md:items-center">
-        <div className="inline-flex rounded-full border border-ink/25 bg-white/50 p-1" role="group" aria-label="Routine">
+        <div className="inline-flex rounded-full border border-ink/25 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
               className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors ${part === p ? 'bg-blush text-ink' : 'text-ink hover:bg-cream/75'}`}>
@@ -140,7 +162,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
                 <motion.button type="button" onClick={() => setPicked(i)} aria-pressed={on}
                   initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={enter(0.35, i * 0.04)}
                   className="group flex w-24 flex-col items-center gap-1.5 text-center">
-                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-white/70 bg-cream text-ink' : 'border-white bg-white text-ink group-hover:border-blush'}`}>
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border transition-colors ${on ? 'border-ink-soft bg-ivory text-ink-soft' : 'border-line bg-paper text-ink-soft group-hover:border-ink-soft'}`}>
                     <StepIcon step={s.step} />
                   </span>
                   <span className={`rounded-full bg-paper/85 px-2 py-0.5 text-[0.76rem] leading-tight ${on ? 'font-semibold' : ''}`}>{i + 1}. {short(s)}</span>
@@ -157,7 +179,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
           <li key={`${part}-${s.step}`} className="relative flex gap-4 pb-6 last:pb-0">
             {/* the line runs from this icon to the next one, so it ends at the last icon */}
             {i < steps.length - 1 && <span className="absolute top-5 bottom-0 left-5 w-px bg-ink/30" aria-hidden="true" />}
-            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 bg-white">
+            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-ivory text-ink-soft">
               <StepIcon step={s.step} className="h-7 w-7" />
             </span>
             <div className="pt-1.5">

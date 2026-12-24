@@ -137,14 +137,14 @@ export function Wizard({ questionnaire, onDone, onExit }: {
       {/* room between the page and the footer line, however long the page is */}
       <div aria-hidden="true" className="h-8 shrink-0" />
       <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 mt-auto`}>
-        {step > 0 && <Pill tone="line" onClick={() => setStep(step - 1)} disabled={busy}><Chevron left />Previous</Pill>}
-        <Pill tone="line" onClick={() => next()} disabled={busy || photo.status === 'checking'}>
+        {step > 0 && <Pill tone="line" className="bg-ivory" onClick={() => setStep(step - 1)} disabled={busy}><Chevron left />Previous</Pill>}
+        <Pill tone="line" className="bg-ivory" onClick={() => next()} disabled={busy || photo.status === 'checking'}>
           {busy ? 'Building your routine…' : last ? 'See my results' : 'Next'}
           {!busy && step > 0 && !last && <Chevron />}
         </Pill>
         {step === 0 && (   // one button: the outlined "Skip" with the chevron outside its outline, on the right
           <button type="button" onClick={() => setConfirmSkip(true)} className="group inline-flex items-center gap-1.5 rounded-full text-ink">
-            <span className="inline-flex min-h-11 items-center rounded-full border border-ink/40 px-6 text-[0.95rem] font-medium transition-colors group-hover:bg-cream/75">Skip</span>
+            <span className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ivory px-6 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-colors group-hover:bg-ink group-hover:text-paper">Skip</span>
             <Chevron />
           </button>
         )}

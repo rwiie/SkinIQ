@@ -99,7 +99,7 @@ export async function downloadReport(result: Result, photo: Blob | null, answers
   })
   if (!r.ok) await fail(r)
   const url = URL.createObjectURL(await r.blob())
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'SkinIQ_report.pdf' })
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'SkinNotes_report.pdf' })
   a.click()
   URL.revokeObjectURL(url)
 }

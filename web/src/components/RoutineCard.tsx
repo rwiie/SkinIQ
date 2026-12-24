@@ -7,7 +7,6 @@ import { enter } from './motion'
 import { ZoomImage } from './overlays'
 import { Bone } from './Skeleton'
 
-const tiles = ['bg-blush', 'bg-cream', 'bg-sage']
 
 export function RoutineCard({ s, index, part, sourceName }: {
   s: RoutineStep; index: number; part: 'morning' | 'evening'; sourceName: string
@@ -20,7 +19,7 @@ export function RoutineCard({ s, index, part, sourceName }: {
   const frequency = /^(daily|every)/i.test(s.frequency) ? null : s.frequency
 
   return (
-    <article className="flex flex-col rounded-[22px] bg-card p-5 sm:p-6">
+    <article className="flex flex-col rounded-[8px] bg-ivory p-5 sm:p-6">
       <header className="flex items-baseline gap-3 font-mono text-[0.78rem] uppercase tracking-[0.06em]">
         <span className="tabular text-ink-soft">{number}</span>
         <span>{s.label}</span>
@@ -31,7 +30,7 @@ export function RoutineCard({ s, index, part, sourceName }: {
         )}
       </header>
 
-      <div className={`relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl ${tiles[index % 3]}`}>
+      <div className={`relative mt-4 flex aspect-[4/3] items-center justify-center overflow-hidden bg-paper`}>
         {photo === 'none' && <span className="text-sm text-ink-soft">No photo</span>}
         {photo === 'loading' && <Bone className="absolute inset-0 rounded-none" />}
         {src && photo !== 'none' && (

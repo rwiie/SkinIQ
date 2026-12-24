@@ -29,9 +29,9 @@ export function ProductMarquee({ products, label }: { products: ShowcaseProduct[
   const items = (copy: number) => products.map((p) => (
     <li key={`${copy}-${p.brand}-${p.name}`} aria-hidden={copy > 0 || undefined} className="w-44 shrink-0 sm:w-52">
       <figure>
-        <div className="grid aspect-square place-items-center rounded-[28px] bg-white/80 p-4 shadow-[0_1px_0_rgb(255_255_255/0.8)_inset]">
+        <div className="grid aspect-square place-items-center bg-ivory p-[17%]">
           <img src={productPhotoUrl(p.photo_url)} alt={copy > 0 ? '' : `${p.brand} ${p.name}`} loading="lazy"
-            className="h-full w-full object-contain" draggable={false} />
+            className="h-full w-full object-contain mix-blend-multiply" draggable={false} />
         </div>
         <figcaption className="mt-3 px-1">
           <span className="block font-mono text-[0.7rem] text-ink-soft">{p.step_label}</span>
