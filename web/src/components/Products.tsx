@@ -65,7 +65,7 @@ export function Products({ showcase }: { showcase: Showcase }) {
   return (
     <section ref={box} aria-label="Skincare products" className="mx-auto max-w-6xl px-4 sm:px-8">
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr] md:items-end md:gap-16">
-        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products Skin Notes chooses from</h2>
+        <h2 className="text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.05]">The products we choose from</h2>
         <p className="max-w-[50ch] text-ink-soft">
           {items ? `${plural(total, 'Korean skincare product')} from ${brandTotal} brands. ` : 'Korean skincare products from dozens of brands. '}
           Your routine is picked from this list, using your skin, your answers and the weather.

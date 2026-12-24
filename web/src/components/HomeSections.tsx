@@ -35,11 +35,12 @@ export function HomeSections({ showcase }: { showcase: Showcase | null }) {
       <div id="products" className="scroll-mt-6 pt-2 sm:pt-4">
         <Panel data={showcase}>{(s) => (
           <>
-            {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products Skin Notes chooses from" />}
+            {s.products.length > 0 && <ProductMarquee products={s.products} label="Some of the products we choose from" />}
             <Products showcase={s} />
           </>
         )}</Panel>
       </div>
+      <div className="mt-24 md:mt-28"><Approach /></div>
     </>
   )
 }
@@ -51,6 +52,30 @@ function Panel({ data, children }: { data: Showcase | null; children: (s: Showca
       <span className="sr-only">Loading</span>
       {[0, 1, 2].map((i) => <Bone key={i} className="h-48 rounded-[8px]!" />)}
     </div>
+  )
+}
+
+/** What Skin Notes is for, closing the page before the footer: the same layout as About. */
+function Approach() {
+  return (
+    <section aria-labelledby="approach-title" className="mx-auto max-w-6xl px-4 sm:px-8">
+      <h2 id="approach-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A more personal approach to skincare.</h2>
+      <div className="mt-6 grid gap-x-10 gap-y-4 md:grid-cols-2">
+        <p>
+          Skin Notes is a personalized Korean skincare advisory platform designed to help you make more informed
+          skincare choices.
+        </p>
+        <p>
+          By bringing together skin concern analysis, questionnaire responses, ingredient knowledge and environmental
+          insights, Skin Notes offers personalized product recommendations and skincare routines tailored to your
+          skin's needs.
+        </p>
+      </div>
+      <div className="mt-12 grid gap-4 border-t border-line pt-10 md:grid-cols-[1fr_3fr] md:gap-10">
+        <h3 className="font-display text-[1.75rem] leading-tight italic">Our goal is simple.</h3>
+        <p className="leading-relaxed md:pt-1.5">To make skincare discovery more approachable, informative and personal.</p>
+      </div>
+    </section>
   )
 }
 
