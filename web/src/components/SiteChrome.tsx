@@ -38,7 +38,7 @@ export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-14 sm:grid-cols-3 sm:px-8">
         <div>
           <h2 className="font-sans text-[0.75rem] font-medium uppercase tracking-[0.16em]">Skin Notes</h2>
-          <p className="mt-3 text-[0.95rem]">
+          <p className="mt-3 text-justify text-[0.95rem]">
             A Korean skincare routine, morning and night, chosen for your skin and today's weather.
           </p>
         </div>

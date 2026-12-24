@@ -133,7 +133,7 @@ function About() {
               <p className="tabular text-[0.85rem] text-ink-soft">{String(n + 1).padStart(2, '0')}</p>
               <div>
                 <h4 className="font-display text-[1.5rem] leading-tight italic">{st.title}</h4>
-                <p className="mt-3 leading-relaxed text-ink-soft">{st.text}</p>
+                <p className="mt-3 text-justify leading-relaxed text-ink-soft">{st.text}</p>
               </div>
             </li>
           ))}
@@ -176,12 +176,12 @@ function Routine({ showcase }: { showcase: Showcase }) {
       className="mx-auto max-w-6xl px-4 sm:px-8">
       <div>
         <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
-        <p className="mt-4">
+        <p className="mt-4 text-justify">
           Skin Notes recommends suitable products for each skincare step. The 10-step Korean skincare routine is divided into
           AM (protection and hydration) and PM (deep cleansing and repair) routines to make daily skincare more
           manageable.
         </p>
-        <p className="mt-4 text-ink-soft">
+        <p className="mt-4 text-justify text-ink-soft">
           <strong className="font-semibold text-ink">Skincare tip:</strong> You don't need to follow all 10 steps! The
           routine is flexible and can be simplified based on your preference and lifestyle.
         </p>
