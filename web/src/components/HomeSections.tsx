@@ -253,4 +253,4 @@ function Routine({ showcase }: { showcase: Showcase }) {
 }
 
 // Ring labels need to be short; the full name shows in the middle
-const short = (s: StepInfo) => ({ exfoliator: 'Exfoliator', treatment: 'Serum', first_cleanser: 'Oil cleanser' } as Record<string, string>)[s.step] ?? s.label
+const short = (s: StepInfo) => ({ exfoliator: 'Exfoliator', treatment: 'Serum', first_cleanser: 'First cleanser' } as Record<string, string>)[s.step] ?? s.label
