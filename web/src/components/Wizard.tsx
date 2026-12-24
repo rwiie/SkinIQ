@@ -95,7 +95,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
   return (
     <main className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col px-4 pb-6 sm:px-8">
       {/* on wide screens the back arrow sits in the margin, left of the content's edge */}
-      <div className="relative mt-2 flex items-start gap-3 sm:gap-4">
+      <div className="relative mt-5 flex items-start gap-3 sm:gap-4">
       {step === 0 && (
         <button type="button" onClick={onExit} aria-label="Back to the home page"
           className="-mt-2.5 -ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-cream xl:absolute xl:top-0 xl:right-full xl:mr-4 xl:ml-0">

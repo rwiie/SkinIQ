@@ -133,7 +133,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   const tab = (m: 'upload' | 'camera', label: string) => (
     <button type="button" role="tab" aria-selected={mode === m} onClick={() => pick(m)}
       className={`min-h-11 rounded-full px-5 text-[0.97rem] transition-colors ${
-        mode === m ? 'bg-ivory text-ink' : 'text-ink-soft hover:bg-ivory/70 hover:text-ink'}`}>
+        mode === m ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-ivory hover:text-ink'}`}>
       {label}
     </button>
   )
