@@ -175,7 +175,6 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         <Pill ref={pdfButton} tone="line" onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
         <Pill tone="line" onClick={() => ask('restart')}>Start a new analysis</Pill>
       </div>
-      <p className="mt-8 max-w-[75ch] text-sm text-ink-soft">{result.disclaimer}</p>
 
       {questionnaire && <AnswersPanel open={showAnswers} onClose={() => setShowAnswers(false)} questionnaire={questionnaire}
         answers={answers} photo={a.photo_used ? photo : null} place={a.location?.place ?? null}

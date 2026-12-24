@@ -57,9 +57,9 @@ export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
         )}
         <div className={nav.length ? '' : 'sm:col-span-2'}>
           <h2 className="font-sans text-[0.75rem] font-medium uppercase tracking-[0.16em]">Please note</h2>
-          <p className="mt-3 max-w-[44ch] text-[0.95rem]">
-            Skin Notes gives general skincare guidance. It is not a medical diagnosis. See a dermatologist for
-            persistent or severe skin problems.
+          <p className="mt-3 max-w-[44ch] text-justify text-[0.95rem]">
+            Skin Notes gives general skincare guidance, not a medical diagnosis. For persistent or severe skin problems,
+            or before using new actives while pregnant, consult a dermatologist.
           </p>
         </div>
       </div>
