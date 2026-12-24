@@ -47,6 +47,12 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Phones: a 13px root instead of 16px, so all type (and the rem spacing with it) is smaller, and body
+     text is 13px instead of 17px */
+  @media (max-width: 639px) {
+    html { font-size: 81.25%; }
+    body { font-size: 1rem; }
+  }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
   /* Balanced and "pretty" line breaks only on wider screens: on phones Safari evens out the lines, which
      left a third of the width empty; there plain wrapping fills each line */
@@ -54,6 +60,11 @@
     h1, h2, h3 { text-wrap: balance; }
     p, li { text-wrap: pretty; }
   }
+  /* Running text is justified everywhere; centred text (text-center) and buttons keep their own alignment */
+  p, li, dd, figcaption, blockquote { text-align: justify; hyphens: manual; }
+  /* …except inside a block that is centred or right-aligned on purpose (the wheel's middle, the phone steps) */
+  .text-center :where(p, li, dd, figcaption, blockquote) { text-align: center; }
+  .text-right :where(p, li, dd, figcaption, blockquote) { text-align: right; }
   ::selection { background: var(--color-blush); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
   .tabular { font-variant-numeric: tabular-nums; }

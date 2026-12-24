@@ -253,14 +253,16 @@ function StepCarousel({ steps, part, index, onPick }: { steps: StepInfo[]; part:
   const startX = useRef<number | null>(null)
   return (
     <div className="relative -mx-4 w-[calc(100%+2rem)] overflow-hidden md:hidden">
-      {/* a hint at the right edge that there is more to swipe; tapping it goes to the next step */}
-      <button type="button" onClick={() => go(1)} aria-label="Next step"
-        className="absolute right-1 top-[5.5rem] z-10 flex flex-col items-center rounded-full bg-paper/80 px-2 py-1.5 text-ink-soft">
-        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 6 6 6-6 6" /><path d="m13 6 6 6-6 6" />
-        </svg>
-        <span className="text-[0.7rem] leading-none">swipe</span>
-      </button>
+      {/* hints at both edges that there is more to swipe; tapping one goes to the step before or after */}
+      {([[-1, 'Previous step', 'left-1', 'm11 6-6 6 6 6M18 6l-6 6 6 6'], [1, 'Next step', 'right-1', 'm6 6 6 6-6 6M13 6l6 6-6 6']] as const).map(([d, label, side, path]) => (
+        <button key={d} type="button" onClick={() => go(d)} aria-label={label}
+          className={`absolute ${side} top-[5.5rem] z-10 flex flex-col items-center px-2 py-1.5 text-ink-soft`}>
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={path} />
+          </svg>
+          <span className="text-[0.7rem] leading-none">swipe</span>
+        </button>
+      ))}
       <ol aria-roledescription="carousel" aria-label="Routine steps" tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
         onPointerDown={(e) => { startX.current = e.clientX }}

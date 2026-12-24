@@ -38,7 +38,7 @@ export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-14 sm:grid-cols-3 sm:px-8">
         <div>
           <h2 className="font-sans text-[0.75rem] font-medium uppercase tracking-[0.16em]">Skin Notes</h2>
-          <p className="mt-3 max-w-[34ch] text-[0.95rem]">
+          <p className="mt-3 text-[0.95rem]">
             A Korean skincare routine, morning and night, chosen for your skin and today's weather.
           </p>
         </div>
@@ -63,10 +63,14 @@ export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
           </p>
         </div>
       </div>
-      <p aria-hidden="true"
-        className="mx-auto mt-16 max-w-7xl overflow-hidden px-4 pb-10 text-center font-display text-[clamp(3rem,13.4vw,12.5rem)] leading-[0.9] tracking-[-0.01em] whitespace-nowrap sm:px-8 sm:pb-14">
-        skin notes.
-      </p>
+      {/* the name runs the full width of the screen: "skin notes." is 4.75 em wide in Bodoni Moda, so the size is the
+          footer's width (less 1rem each side) divided by that */}
+      <div className="mt-16 overflow-hidden pb-10 [container-type:inline-size] sm:pb-14">
+        <p aria-hidden="true"
+          className="text-center! font-display text-[calc((100cqw-2rem)/4.75)] leading-[0.9] tracking-[-0.01em] whitespace-nowrap">
+          skin notes.
+        </p>
+      </div>
     </footer>
   )
 }
