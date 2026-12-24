@@ -1,6 +1,6 @@
 import { DayPartIcon } from './DayPartIcon'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { Showcase, StepInfo } from '../types'
 import { enter } from './motion'
 import { Bone } from './Skeleton'
@@ -188,7 +188,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
       </div>
 
       {/* The AM/PM switch and the wheel together fit one screen */}
-      <div className="mt-8 flex flex-col items-start md:items-center">
+      <div className="mt-8 flex flex-col items-center">
         <div className="inline-flex rounded-full border border-ink/25 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
@@ -238,30 +238,59 @@ function Routine({ showcase }: { showcase: Showcase }) {
         </ol>
       </div>
 
-      {/* Phones: the steps down one straight line */}
-      <ol className="relative mt-8 md:hidden">
-        {steps.map((s, i) => (
-          <li key={`${part}-${s.step}`} className="relative flex gap-4 pb-6 last:pb-0">
-            {/* the line runs from this icon to the next one, so it ends at the last icon */}
-            {i < steps.length - 1 && <span className="absolute top-5 bottom-0 left-5 w-px bg-ink/30" aria-hidden="true" />}
-            <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-ivory text-ink-soft">
-              <StepIcon step={s.step} className="h-7 w-7" />
-            </span>
-            <div className="min-w-0 flex-1 pt-1.5">
-              <p className="font-display text-[1.1rem] leading-tight">{i + 1}. {s.label}</p>
-              <p className="mt-1 text-[0.92rem] leading-snug">{s.purpose}</p>
-              <p className="mt-1 text-[0.8rem] text-ink-soft">{s.frequency}</p>
-            </div>
-            {/* the step's swatch, beside its title */}
-            {SWATCH_IMG[`../assets/swatches/${s.step}.webp`] && (
-              <img src={SWATCH_IMG[`../assets/swatches/${s.step}.webp`]} alt="" loading="lazy"
-                className="mt-1 aspect-[20/11] w-[4.5rem] shrink-0 self-start object-contain" />
-            )}
-          </li>
-        ))}
-      </ol>
+      {/* Phones: the steps side by side, swiped one at a time */}
+      <StepCarousel steps={steps} part={part} index={steps.indexOf(current)} onPick={setPicked} />
       </div>
     </motion.section>
+  )
+}
+
+// Phones: the picked step big in the middle, the step before and after peeking, smaller and blurred, at the sides.
+// It loops, so the last step sits left of step 1. Swipe, tap a side step, or use the arrow keys.
+function StepCarousel({ steps, part, index, onPick }: { steps: StepInfo[]; part: string; index: number; onPick: (i: number) => void }) {
+  const n = steps.length
+  const go = (d: number) => onPick((index + d + n) % n)
+  const startX = useRef<number | null>(null)
+  return (
+    <div className="relative -mx-4 w-[calc(100%+2rem)] overflow-hidden md:hidden">
+      {/* a hint at the right edge that there is more to swipe; tapping it goes to the next step */}
+      <button type="button" onClick={() => go(1)} aria-label="Next step"
+        className="absolute right-1 top-[5.5rem] z-10 flex flex-col items-center rounded-full bg-paper/80 px-2 py-1.5 text-ink-soft">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 6 6 6-6 6" /><path d="m13 6 6 6-6 6" />
+        </svg>
+        <span className="text-[0.7rem] leading-none">swipe</span>
+      </button>
+      <ol aria-roledescription="carousel" aria-label="Routine steps" tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
+        onPointerDown={(e) => { startX.current = e.clientX }}
+        onPointerUp={(e) => { if (startX.current === null) return; const dx = e.clientX - startX.current; startX.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1) }}
+        onPointerCancel={() => { startX.current = null }}
+        className="mt-5 grid touch-pan-y select-none rounded-2xl outline-offset-4">
+        {steps.map((s, i) => {
+          // how far this step is from the picked one, the short way round the loop
+          let off = (i - index + n) % n
+          if (off > n / 2) off -= n
+          const on = off === 0, near = Math.abs(off) === 1
+          const img = SWATCH_IMG[`../assets/swatches/${s.step}.webp`]
+          return (
+            <li key={`${part}-${s.step}`} aria-hidden={!on} onClick={() => !on && near && onPick(i)}
+              style={{ transform: `translateX(${off * 92}%) scale(${on ? 1 : 0.8})` }}
+              className={`col-start-1 row-start-1 mx-auto flex w-[58%] flex-col items-center text-center transition-[transform,opacity,filter] duration-500 ease-out motion-reduce:transition-none ${on ? '' : near ? 'cursor-pointer opacity-45 blur-[2px]' : 'pointer-events-none opacity-0'}`}>
+              <span className={`grid h-12 w-12 place-items-center rounded-full border ${on ? 'border-ink-soft bg-ivory' : 'border-line bg-paper'} text-ink-soft`}>
+                <StepIcon step={s.step} />
+              </span>
+              {img && <img src={img} alt="" loading="lazy" draggable={false} className="mt-3 aspect-[20/11] w-24 object-contain" />}
+              <p className="mt-2 font-mono text-[0.7rem] text-ink-soft">Step {i + 1} of {n}</p>
+              <p className="mt-1 font-display text-[1.25rem] leading-tight">{s.label}</p>
+              <p className="mt-1.5 text-[0.85rem] leading-snug">{s.purpose}</p>
+              <p className="mt-1.5 text-[0.75rem] text-ink-soft">{s.frequency}</p>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="sr-only" aria-live="polite">Step {index + 1} of {n}: {steps[index]?.label}</p>
+    </div>
   )
 }
 
