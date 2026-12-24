@@ -283,7 +283,7 @@ def _responses(answers: dict, st: dict, width: float, fonts: dict[str, str]) -> 
         for k, q in enumerate(qs):   # a table per question, so a page can end between questions
             answer = _answer_list(q, answers)
             t = Table([[Paragraph(q.number, ParagraphStyle("n", parent=question, fontSize=8.5)), Paragraph(_clean(q.text), question),
-                        Chips(answer, fonts["sans"]) if answer else Paragraph("-", question)]],
+                        Chips(answer, fonts["sans"]) if answer else Paragraph("Not answered", question)]],
                       colWidths=[9 * mm, (width - 9 * mm) / 2, (width - 9 * mm) / 2], hAlign="LEFT")
             t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                                    ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm), ("RIGHTPADDING", (-1, 0), (-1, -1), 0),

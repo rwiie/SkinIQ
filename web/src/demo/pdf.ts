@@ -375,7 +375,7 @@ export async function buildPdf(result: Result, photo: Blob | null, photoUrl: (ur
       const rows = qs.map((q, k) => pdf.row([
         { w: 9, make: (w) => pdf.text(q.number, { ...question, size: 8.5 }, w) },
         { w: half, make: (w) => pdf.text(q.text, question, w - 4) },
-        { w: half, make: (w) => { const a = answerList(q, answers); return a.length ? chips(pdf, a, w) : pdf.text('-', question, w) } },
+        { w: half, make: (w) => { const a = answerList(q, answers); return a.length ? chips(pdf, a, w) : pdf.text('Not answered', question, w) } },
       ], { top: 7 * PT, bottom: 7 * PT, below: k < qs.length - 1 ? DIVIDER : undefined }))
       pdf.put(stack([gap(18 * PT), pdf.text(section, { font: 'bold', size: 8.5, leading: 11, color: OLIVE }, WIDTH), gap(2 * PT), rows[0]]))
       for (const r of rows.slice(1)) pdf.put(r)

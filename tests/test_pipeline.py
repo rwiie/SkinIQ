@@ -391,3 +391,19 @@ def test_eye_mask_is_tagged_optional(answers, selfie, kl_afternoon):
     r = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
     eye = [s for s in r["routine"]["evening"] if s["step"] == "eye_mask"]
     assert eye and eye[0]["tag"] == "optional"
+
+
+def test_results_pdf_says_not_answered_for_a_skipped_question(answers, kl_afternoon):
+    # The PDF writes "Not answered" (as the website's My Responses panel does), not a bare hyphen
+    import io
+
+    from skiniq.report import build_pdf
+
+    PdfReader = pytest.importorskip("pypdf").PdfReader
+    given = {k: v for k, v in answers().items() if k != "prefer_ingredients"}
+    pdf = build_pdf(analyse(given, environment=kl_afternoon), answers=given)
+    first = PdfReader(io.BytesIO(pdf)).pages[0].extract_text()
+    from skiniq.questionnaire import QUESTIONS
+    asked = next(q.text for q in QUESTIONS if q.id == "prefer_ingredients")
+    assert asked.split("?")[0][:30] in " ".join(first.split())
+    assert "Not answered" in first
