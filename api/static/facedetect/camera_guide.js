@@ -411,13 +411,12 @@ async function modelProblems(M, frame, f, S) {
   return codes;
 }
 
-// Short hints for the live guide; other problems use the server check's messages.
+// Short hints for the live guide; other problems (e.g. a tilted head) use the server check's messages.
 const LIVE_HINTS = {
   too_far: "Move closer — fit your face in the outline",
   too_close: "Move back — your whole face should fit inside the outline",
   off_centre: "Center your face in the outline",
   cut_off: "Center your face in the outline",
-  tilted: "Face the camera straight on",
   turned: "Face the camera straight on",
   hand: "Move your hands away from your face",
   eye_hidden: "Keep both eyes open and uncovered",

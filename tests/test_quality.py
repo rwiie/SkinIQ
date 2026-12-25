@@ -107,6 +107,16 @@ def test_camera_guide_gets_the_same_thresholds():
                                   "too_close", "too_dark", "too_bright", "uneven_light"}
 
 
+
+def test_live_camera_shows_the_server_message_for_a_tilted_head():
+    """The live guide flags a tilted head (roll over max_roll_deg) with the same text as the photo check."""
+    from pathlib import Path
+    js = (Path(__file__).parents[1] / "api/static/facedetect/camera_guide.js").read_text()
+    hints = js[js.index("const LIVE_HINTS"):js.index("};", js.index("const LIVE_HINTS"))]
+    assert "tilted:" not in hints   # falls back to the server's message
+    assert 'codes.push("tilted")' in js and "max_roll_deg" in js
+    assert q.settings()["messages"]["tilted"] == "Keep your head straight, not tilted to one side."
+
 # ---- real photos (skipped without the dataset) ----------------------------------------------
 
 def head_and_shoulders(img: np.ndarray, face: np.ndarray, face_height: float = 0.45) -> np.ndarray:
