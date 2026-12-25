@@ -70,15 +70,20 @@ const LOCATION_POINTS = [
   { icon: icon(<><path d="M11 4.5 12.6 9 17 10.5l-4.4 1.6L11 16.5l-1.6-4.4L5 10.5 9.4 9z" /><path d="M18 3v3M16.5 4.5h3" /></>),
     text: 'The weather is used to adjust your skincare routine.' },
 ]
+// Phones and tablets use the device's own camera app; these tips are shown before it opens
+const PHOTO_TIPS = UPLOAD_RULES.map((text) => ({ icon: icon(<path d="M5 12.5 9.5 17 19 7" />), text }))
 const SCAN_MIN_MS = 1200   // the "Analyzing your photo…" screen stays up at least this long
 
 const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
 const fileSize = (b: Blob) => (b.size >= 1e6 ? `${(b.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b.size / 1e3))} KB`)
 
-/** First page: upload a face photo or take one with the live camera guide, then the photo check. */
+/** First page: upload a face photo or take one (computers: the live camera guide; phones and tablets: the device's
+ *  own camera, after the photo tips), then the photo check. */
 export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p: PhotoState) => void }) {
   const uploadRef = useRef<HTMLInputElement>(null)
+  const nativeRef = useRef<HTMLInputElement>(null)   // phones and tablets: the device's own camera
   const phone = usePhoneCamera()
+  const [tips, setTips] = useState(false)   // phones and tablets: the photo tips, before the camera opens
   const [open, setOpen] = useState(false)   // the full-screen phone camera
   const [mode, setMode] = useState<'upload' | 'camera'>('upload')
   const preview = useMemo(() => (photo.blob ? URL.createObjectURL(photo.blob) : null), [photo.blob])
@@ -88,11 +93,14 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   function pick(m: 'upload' | 'camera') {
     if (m === mode) return
+    if (m === 'camera' && !DEMO && phone) return setTips(true)
     if (m === 'camera' && !DEMO) { preloadFaceGuide(); return setAsk(true) }
     setPhoto(empty); setMode(m)
   }
   function startCamera() { setAsk(false); setPhoto(empty); setMode('camera'); setOpen(true) }
   const browse = () => uploadRef.current?.click()
+  // Continue in the tips: opens the camera app straight from the tap (browsers only open it from a tap)
+  function openNative() { nativeRef.current?.click(); setTips(false); setPhoto(empty); setMode('camera') }
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
@@ -127,7 +135,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       </button>
     </div>
   )
-  const liveCamera = mode === 'camera' && !DEMO
+  const liveCamera = mode === 'camera' && !DEMO && !phone
   const scanning = photo.status === 'checking' && !!preview && !liveCamera && !open
 
   const tab = (m: 'upload' | 'camera', label: string) => (
@@ -158,21 +166,24 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
           (page width minus that column's 18rem and the 2rem gap before it), whether or not it is showing */}
       <div className="max-w-full md:w-[calc(100cqw-20rem)]">
       <div className="mt-4">
+        {/* phones and tablets: the device's own front camera; the photo is checked like an uploaded one */}
+        <input ref={nativeRef} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1}
+          onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
         {/* the camera opens in a window over the page: full screen on phones, almost full screen on computers */}
         {mode === 'camera' && !DEMO
           ? <>
               {/* the same dashed box as the upload tab: the whole box opens the camera */}
               {chip
                 ? <div className="flex flex-wrap items-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 p-2.5">
-                    {chip}<Pill tone="line" className="bg-ivory" onClick={() => { setPhoto(empty); setOpen(true) }}>Retake</Pill>
+                    {chip}<Pill tone="line" className="bg-ivory" onClick={() => (phone ? setTips(true) : (setPhoto(empty), setOpen(true)))}>Retake</Pill>
                   </div>
-                : <button type="button" onClick={() => setOpen(true)}
+                : <button type="button" onClick={() => (phone ? setTips(true) : setOpen(true))}
                     className="flex min-h-[15.25rem] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-ink/25 bg-card/60 px-5 text-olive transition-colors hover:border-ink/45 hover:bg-cream/75">
                     <CameraIcon className="size-14" />
                     <span className="text-[1.05rem] font-medium">Open camera</span>
                   </button>}
               {/* phones and tablets: a 3:4 camera box on black; computers: a large window over the page */}
-              {open && <FaceCamera variant="fullscreen" boxed={phone} windowed={!phone} scanning={photo.status === 'checking'}
+              {open && !phone && <FaceCamera variant="fullscreen" boxed={phone} windowed={!phone} scanning={photo.status === 'checking'}
                 onPhoto={(b) => choose(b, 'camera')} onRetake={retake} onClose={() => { run.current++; if (photo.status === 'checking') setPhoto(empty); setOpen(false) }} />}
             </>
           : mode === 'camera'
@@ -200,8 +211,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
         {!scanning && <Verdict photo={photo} />}
       </div>
 
-      {/* the selfie camera's outline and hints show the same things live; hidden once the photo is accepted */}
-      {mode === 'upload' && photo.status !== 'ok' && (
+      {/* the live camera's outline and hints show the same things (computers); phones and tablets show the list for
+          their own camera too; hidden once the photo is accepted */}
+      {(mode === 'upload' || phone) && photo.status !== 'ok' && (
         <ul className="mt-2 space-y-2.5 text-[0.9rem]">
           {UPLOAD_RULES.map((r) => <li key={r} className="flex gap-3"><span className="text-olive"><Check /></span>{r}</li>)}
         </ul>
@@ -213,6 +225,8 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
       <PermissionPrompt open={ask} title="Use your camera?" allowLabel="Continue" points={CAMERA_POINTS}
         onAllow={startCamera} onCancel={() => setAsk(false)} />
+      <PermissionPrompt open={tips} title="Before you take your photo" allowLabel="Continue" cancelLabel="Back"
+        points={PHOTO_TIPS} onAllow={openNative} onCancel={() => setTips(false)} />
     </section>
   )
 }
