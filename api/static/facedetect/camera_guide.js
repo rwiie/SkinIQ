@@ -422,7 +422,28 @@ const LIVE_HINTS = {
   eye_hidden: "Keep both eyes open and uncovered",
   eye_covered: "Keep both eyes open and uncovered",
   forehead_covered: "Your forehead is covered — pull your hair back or remove your hat",
+  blurry: "Hold still — the picture is blurry",
 };
+
+// Sharpness of the face as the photo check measures it: variance of the Laplacian of the face box in grey,
+// resized to 256 px wide (cv2.Laplacian, 3x3 kernel 0 1 0 / 1 -4 1 / 0 1 0).
+function sharpness(frame, f) {
+  const x = Math.max(0, f[0]), y = Math.max(0, f[1]);
+  const w = Math.min(frame.width, f[0] + f[2]) - x, h = Math.min(frame.height, f[1] + f[3]) - y;
+  if (w < 2 || h < 2) return 0;
+  const W = 256, H = Math.max(3, Math.round(256 * h / w));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(frame, x, y, w, h, 0, 0, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) g[i] = Math.round(0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]);
+  let n = 0, sum = 0, sq = 0;
+  for (let r = 1; r < H - 1; r++) for (let k = 1; k < W - 1; k++) {
+    const i = r * W + k, v = g[i - W] + g[i + W] + g[i - 1] + g[i + 1] - 4 * g[i];
+    n++; sum += v; sq += v * v;
+  }
+  return n ? sq / n - (sum / n) ** 2 : 0;
+}
 
 function judge(faces, frame, canon, S, parts) {
   if (faces.length === 0) return ["red", "No face detected — look straight at the camera with nothing covering your face", []];
@@ -449,6 +470,7 @@ function judge(faces, frame, canon, S, parts) {
       vis = visibilityProblems(m, S.visibility, S.lighting);   // rule-based fallback
     }
     codes = [...vis, ...framing];
+    if (S.min_sharpness && sharpness(frame, f) < S.min_sharpness) codes.push("blurry");   // as the photo check
   }
   if (codes.length) return ["red", LIVE_HINTS[codes[0]] || S.messages[codes[0]], codes];
   return ["green", "Face detected — hold still and take the photo", []];

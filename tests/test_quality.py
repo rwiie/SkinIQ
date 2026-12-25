@@ -111,9 +111,10 @@ def test_portrait_photos_use_the_same_framing():
     assert framing_problems(_face(h=0.8, width=900, height=1200), 900, 1200) == ["too_close"]
 
 
-def test_camera_guide_gets_the_same_thresholds():
+def test_camera_guide_gets_the_photo_check_thresholds_with_a_safety_margin():
     s = q.settings()
-    assert s["framing"] is q.FRAMING and s["visibility"] is q.VISIBILITY and s["lighting"] is q.LIGHTING
+    assert s["framing"] is q.LIVE_FRAMING and s["lighting"] is q.LIVE_LIGHTING and s["visibility"] is q.VISIBILITY
+    assert s["min_sharpness"] == q.LIVE_MIN_SHARPNESS
     assert set(s["messages"]) >= {"sunglasses", "glasses", "mask", "eye_covered", "half_covered", "too_far",
                                   "too_close", "too_dark", "too_bright", "uneven_light"}
 
@@ -127,6 +128,42 @@ def test_live_camera_shows_the_server_message_for_a_tilted_head():
     assert "tilted:" not in hints   # falls back to the server's message
     assert 'codes.push("tilted")' in js and "max_roll_deg" in js
     assert q.settings()["messages"]["tilted"] == "Keep your head straight, not tilted to one side."
+
+def test_live_limits_are_stricter_than_the_photo_check():
+    """Every live limit is inside the photo check's, so the outline never passes what the check rejects."""
+    F, L = q.FRAMING, q.LIVE_FRAMING
+    for k in ("min_face_height", "min_centre_x", "min_centre_y", "edge_margin"):
+        assert L[k] > F[k], k
+    for k in ("max_face_height", "max_centre_x", "max_centre_y", "max_chin", "max_roll_deg", "max_yaw"):
+        assert L[k] < F[k], k
+    for k, v in q.LIGHTING.items():
+        assert q.LIVE_LIGHTING[k] < v, k
+    assert q.LIVE_MIN_SHARPNESS > q.MIN_SHARPNESS
+
+
+def test_a_face_the_outline_passes_also_passes_the_photo_check_despite_small_measuring_differences():
+    """The live guide measures small video frames, so its face box and landmarks differ a little from the
+    photo check's. A face that passes the live limits still passes the photo check when it is measured
+    slightly differently (box moved or resized by 1% of the photo, eye line 0.8° off, nose 0.02 off)."""
+    rng = np.random.default_rng(0)
+    checked = 0
+    for _ in range(4000):
+        cx, cy, h = rng.uniform(0.3, 0.7), rng.uniform(0.2, 0.6), rng.uniform(0.4, 0.8)
+        roll, yaw = rng.uniform(-8, 8), rng.uniform(-0.25, 0.25)
+        if framing_problems(_face(cx=cx, cy=cy, h=h, roll=roll, yaw=yaw), 640, 480, q.LIVE_FRAMING):
+            continue
+        checked += 1
+        for d in (-1, 1):
+            photo = _face(cx=cx + d * 0.01, cy=cy + d * 0.01, h=h + d * 0.01, roll=roll + d * 0.8, yaw=yaw + d * 0.02)
+            assert framing_problems(photo, 640, 480) == [], (cx, cy, h, roll, yaw)
+    assert checked > 50
+
+
+def test_live_camera_checks_sharpness_like_the_photo_check():
+    from pathlib import Path
+    js = (Path(__file__).parents[1] / "api/static/facedetect/camera_guide.js").read_text()
+    assert "S.min_sharpness" in js and 'codes.push("blurry")' in js
+
 
 # ---- real photos (skipped without the dataset) ----------------------------------------------
 

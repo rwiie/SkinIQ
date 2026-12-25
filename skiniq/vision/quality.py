@@ -132,10 +132,27 @@ class QualityReport:
         return " ".join(self.problems)
 
 
+# The live camera guide checks small video frames many times a second, so its face box and landmarks come out
+# slightly different from the photo check's on the full photo. It uses slightly stricter limits (a safety
+# margin), so a face the outline passes also passes the photo check.
+LIVE_FRAMING = {
+    **FRAMING,
+    "min_face_height": FRAMING["min_face_height"] + 0.02, "max_face_height": FRAMING["max_face_height"] - 0.02,
+    "min_centre_x": FRAMING["min_centre_x"] + 0.02, "max_centre_x": FRAMING["max_centre_x"] - 0.02,
+    "min_centre_y": FRAMING["min_centre_y"] + 0.02, "max_centre_y": FRAMING["max_centre_y"] - 0.02,
+    "max_chin": FRAMING["max_chin"] - 0.02,
+    "edge_margin": FRAMING["edge_margin"] + 0.01,
+    "max_roll_deg": FRAMING["max_roll_deg"] - 1.0,
+    "max_yaw": FRAMING["max_yaw"] - 0.03,
+}
+LIVE_LIGHTING = {k: v * 0.9 for k, v in LIGHTING.items()}
+LIVE_MIN_SHARPNESS = MIN_SHARPNESS * 1.25
+
+
 def settings() -> dict:
-    """Thresholds shared with the browser camera guide."""
-    return {"framing": FRAMING, "visibility": VISIBILITY, "lighting": LIGHTING, "messages": MESSAGES,
-            "parts": fm.PARTS, "hands": fm.HANDS}
+    """Thresholds for the browser camera guide: the photo check's, with the live safety margin."""
+    return {"framing": LIVE_FRAMING, "visibility": VISIBILITY, "lighting": LIVE_LIGHTING,
+            "min_sharpness": LIVE_MIN_SHARPNESS, "messages": MESSAGES, "parts": fm.PARTS, "hands": fm.HANDS}
 
 
 # ---- face alignment and region measurements ----------------------------------------------------
