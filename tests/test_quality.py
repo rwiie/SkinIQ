@@ -376,3 +376,67 @@ def test_camera_photo_needs_the_face_to_fill_the_outline(h, codes):
 
 def test_uploads_keep_the_smaller_minimum_face_size():
     assert framing_problems(_face(h=0.33, cy=0.5), 640, 480, q.UPLOAD_FRAMING) == []
+
+
+# ---- camera photos: the head measured as the live guide measured it ------------------------------
+
+class _RecordingDetector:
+    """Stands in for YuNet: records the input it gets and returns a set detection (in input pixels)."""
+    def __init__(self, rows):
+        self.rows, self.size, self.image = np.asarray(rows, np.float32), None, None
+
+    def setInputSize(self, size):
+        self.size = tuple(size)
+
+    def detect(self, bgr):
+        self.image = bgr
+        return 1, self.rows
+
+
+def test_camera_photo_is_measured_on_the_same_picture_as_the_live_guide(monkeypatch):
+    """Like camera_guide.js: 640 px wide frame, fitted into the 320x256 detector input from the top-left,
+    unmirrored (camera photos are saved mirrored)."""
+    rgb = np.zeros((960, 1280, 3), np.uint8)
+    rgb[:, :640] = (200, 0, 0)                 # left half red in the saved (mirrored) photo
+    det = _RecordingDetector(_fake_detection(0.9))
+    monkeypatch.setattr(q, "_get_detector", lambda: det)
+    faces = q._faces_as_live(rgb)
+    assert det.size == (320, 256) and det.image.shape == (256, 320, 3)
+    assert det.image[:240, :160, 2].max() == 0 and det.image[:240, 160:, 2].min() == 200   # unmirrored (BGR)
+    assert det.image[240:].max() == 0                                                     # letterbox below
+    # coordinates come back in photo pixels and mirrored like the photo: x 270..370 of 320 -> 4x, flipped
+    x, y, w, h = faces[0][:4]
+    assert (x, y, w, h) == pytest.approx((1280 - 370 * 4, 140 * 4, 400, 520))
+    assert sorted(faces[0][[4, 6]]) == pytest.approx(sorted([1280 - 300 * 4, 1280 - 340 * 4]))
+
+
+def test_upright_camera_photo_uses_the_upright_guide_frame(monkeypatch):
+    det = _RecordingDetector(np.zeros((0, 15)))
+    monkeypatch.setattr(q, "_get_detector", lambda: det)
+    assert len(q._faces_as_live(np.zeros((1280, 960, 3), np.uint8))) == 0
+    assert det.size == (320, 256) and det.image[:, 192:].max() == 0      # 480x640 frame -> 192x256
+
+
+def _stub_check(monkeypatch, full, live):
+    from skiniq.vision import face_models as fm
+    monkeypatch.setattr(q, "_faces", lambda rgb: np.array([full]))
+    monkeypatch.setattr(q, "_faces_as_live", lambda rgb: np.array([live]))
+    monkeypatch.setattr(fm, "parse_face", lambda rgb, f: object())
+    monkeypatch.setattr(fm, "face_share", lambda p: 0.8)
+    monkeypatch.setattr(q, "model_problems", lambda rgb, face, measures, parse=None: [])
+    monkeypatch.setattr(q, "MIN_SHARPNESS", -1.0)
+
+
+def test_camera_photo_head_angle_follows_the_live_guide_reading(monkeypatch):
+    """The full photo reads the eye line 6° off level, the guide's picture 2°: the guide passed it, so does
+    the photo check."""
+    _stub_check(monkeypatch, _face(roll=6), _face(roll=2))
+    r = check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="camera")
+    assert "tilted" not in r.codes
+    _stub_check(monkeypatch, _face(roll=2), _face(roll=6))
+    assert "tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="camera").codes
+
+
+def test_uploads_are_measured_on_the_full_photo(monkeypatch):
+    _stub_check(monkeypatch, _face(h=0.6, cy=0.5, roll=6), _face(h=0.6, cy=0.5, roll=2))
+    assert "tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="upload").codes

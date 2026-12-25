@@ -333,6 +333,46 @@ def _faces(rgb: np.ndarray) -> np.ndarray:
     return faces[faces[:, -1] >= FACE_SCORE_THRESHOLD]
 
 
+# The live camera guide (camera_guide.js) scales each video frame to 640 px wide (480 px wide when the frame is
+# upright), then fits it into a 320x256 detector input from the top-left corner. Camera photos are saved mirrored; the guide sees the camera unmirrored.
+LIVE_FRAME_LONG, LIVE_FRAME_UPRIGHT = 640, 480     # FRAME_W, FRAME_H in camera_guide.js
+LIVE_INPUT = (320, 256)                            # IN_W, IN_H in camera_guide.js
+
+
+def _faces_as_live(rgb: np.ndarray, mirrored: bool = True) -> np.ndarray:
+    """Detect faces as the live camera guide did: same picture size, same detector input, unmirrored.
+    Measuring the head on the full photo instead can put the eye line a degree or two off the guide's
+    reading, so a head the outline passed could fail here. Returns YuNet rows in ``rgb`` pixels."""
+    h, w = rgb.shape[:2]
+    img = rgb[:, ::-1] if mirrored else rgb
+    fw = LIVE_FRAME_LONG if w >= h else LIVE_FRAME_UPRIGHT
+    fh = round(fw * h / w)
+    frame = cv2.resize(np.ascontiguousarray(img), (fw, fh), interpolation=cv2.INTER_LINEAR)
+    sc = min(LIVE_INPUT[0] / fw, LIVE_INPUT[1] / fh)
+    small = cv2.resize(frame, (max(1, round(fw * sc)), max(1, round(fh * sc))), interpolation=cv2.INTER_LINEAR)
+    canvas = np.zeros((LIVE_INPUT[1], LIVE_INPUT[0], 3), np.uint8)
+    canvas[:small.shape[0], :small.shape[1]] = small
+    det = _get_detector()
+    det.setInputSize(LIVE_INPUT)
+    _, faces = det.detect(cv2.cvtColor(canvas, cv2.COLOR_RGB2BGR))
+    if faces is None:
+        return np.zeros((0, 15))
+    faces = faces[faces[:, -1] >= FACE_SCORE_THRESHOLD].astype(np.float64)
+    k = w / (fw * sc)                                # detector input pixels -> rgb pixels
+    faces[:, :14] *= k
+    if mirrored:                                     # back to the photo as saved
+        faces[:, 0] = w - faces[:, 0] - faces[:, 2]
+        faces[:, 4:14:2] = w - faces[:, 4:14:2]
+    return faces
+
+
+def _iou(a: np.ndarray, b: np.ndarray) -> float:
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[0] + a[2], b[0] + b[2]), min(a[1] + a[3], b[1] + b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    return float(inter / (a[2] * a[3] + b[2] * b[3] - inter))
+
+
 def _real_faces(rgb: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, list]:
     """Drop detections that the face-parsing model does not see as a face (the detector can score things like
     flowers above its threshold). Returns the faces kept and their parses (None each without the models)."""
@@ -381,7 +421,15 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
 
     if source not in ("camera", "upload"):
         raise ValueError(f"unknown photo source: {source}")
-    framing = framing_problems(face, w, h, UPLOAD_FRAMING if source == "upload" else FRAMING)
+    pose_face = face
+    if source == "camera":
+        # head position, size and angle measured as the live guide measured them, so the two agree
+        live = _faces_as_live(rgb)
+        if len(live):
+            best = max(live, key=lambda f: _iou(f, face))
+            if _iou(best, face) > 0.5:
+                pose_face = best
+    framing = framing_problems(pose_face, w, h, UPLOAD_FRAMING if source == "upload" else FRAMING)
     if fw / scale < MIN_FACE_PX and "too_far" not in framing:
         framing.append("too_far")
     measures = face_visibility(rgb, face)
