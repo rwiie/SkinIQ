@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { checkPhoto, DEMO, getWeather, placeName } from '../api'
 import type { Location, Weather } from '../types'
 import { FaceCamera } from './FaceCamera'
+import { NativeCamera } from './NativeCamera'
 import { preloadFaceGuide } from './faceGuide'
 import { PermissionPrompt, SpringPop } from './overlays'
 import { useBanner } from './banner'
@@ -88,6 +89,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
 
   function pick(m: 'upload' | 'camera') {
     if (m === mode) return
+    if (m === 'camera' && !DEMO && phone) return startCamera()   // phones and tablets: the guide screen explains it
     if (m === 'camera' && !DEMO) { preloadFaceGuide(); return setAsk(true) }
     setPhoto(empty); setMode(m)
   }
@@ -97,7 +99,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
   const run = useRef(0)   // the latest check: an older one that finishes after a retake or a new photo is ignored
-  async function choose(file: Blob | undefined, source: 'camera' | 'upload') {
+  async function choose(file: Blob | undefined, source: 'camera' | 'upload', keepOpen = false) {
     if (!file) return
     const id = ++run.current
     setPhoto({ blob: file, status: 'checking', problems: [] })
@@ -110,7 +112,7 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
     }
     if (id !== run.current) return
     setPhoto(next)
-    setOpen(false)   // the full-screen camera closes once the photo is checked
+    if (!keepOpen) setOpen(false)   // the full-screen camera closes once the photo is checked (the phone guide stays to show it)
   }
   function retake() { run.current++; setPhoto(empty) }   // also while the photo is being checked
 
@@ -171,7 +173,9 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
                     <CameraIcon className="size-14" />
                     <span className="text-[1.05rem] font-medium">Open camera</span>
                   </button>}
-              {open && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
+              {open && phone && <NativeCamera photo={photo} preview={preview} onPhoto={(b) => choose(b, 'upload', true)}
+                onClose={() => { run.current++; if (photo.status === 'checking') setPhoto(empty); setOpen(false) }} />}
+              {open && !phone && <FaceCamera variant="fullscreen" windowed={!phone} scanning={photo.status === 'checking'}
                 onPhoto={(b) => choose(b, 'camera')} onRetake={retake} onClose={() => { run.current++; if (photo.status === 'checking') setPhoto(empty); setOpen(false) }} />}
             </>
           : mode === 'camera'

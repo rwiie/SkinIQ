@@ -171,7 +171,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
 }
 
 /** A soft band sweeping down and up the photo while it is checked. */
-function ScanBand() {
+export function ScanBand() {
   const reduce = useReducedMotion()
   return (
     <motion.div aria-hidden="true" className="scan-band"
