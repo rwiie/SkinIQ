@@ -19,13 +19,15 @@ interface Props {
   onClose?: () => void
   /** with 'fullscreen' on a computer: a large window over the dimmed page instead of the whole screen */
   windowed?: boolean
+  /** with 'fullscreen' on phones and tablets: a 3:4 camera box on black, with the title above it */
+  boxed?: boolean
   /** the taken photo is being checked: show the scan band over it */
   scanning?: boolean
   /** shown beside the Take photo / Retake button (the photo check's verdict) */
   aside?: ReactNode
 }
 
-export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = false, onClose, scanning = false, aside }: Props) {
+export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = false, boxed = false, onClose, scanning = false, aside }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const callbacks = useRef({ onPhoto, onRetake })
@@ -68,6 +70,40 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
     return <p role="alert" className="rounded-2xl bg-clay px-5 py-4 text-sm text-warn">
       The camera could not start ({error}). Upload a photo instead.
     </p>
+  }
+
+  if (variant === 'fullscreen' && boxed) {
+    // phones and tablets: the live camera in a 3:4 box (the whole box is the photo), not the whole screen
+    return createPortal(
+      <div ref={ref} className="face-camera fullscreen boxed" role="dialog" aria-modal="true" aria-label="Take a selfie">
+        <h2 className="box-title">Line up your face</h2>
+        <div className="cam">
+          <div className="stage">
+            <video playsInline muted></video>
+            <img className="still" alt="Your captured photo" hidden />
+            <svg className="guide" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <mask id="cutout-box">
+                  <rect width="300" height="400" fill="white" />
+                  <ellipse cx="150" cy="190" rx="112" ry="150" fill="black" />
+                </mask>
+              </defs>
+              <rect className="shade" width="300" height="400" mask="url(#cutout-box)" />
+              <ellipse className="outline" cx="150" cy="190" rx="112" ry="150" />
+            </svg>
+            {scanning && <><div className="scan-dim" aria-hidden="true" /><ScanBand /></>}
+          </div>
+          <div className="status" role="status" aria-live="polite">Starting camera…</div>
+          <div className="controls">
+            <button type="button" className="shoot" disabled aria-label="Take photo"></button>
+            <button type="button" className="retake" hidden>Retake</button>
+          </div>
+        </div>
+        {scanning && <p className="scanning" role="status">Analyzing your photo…</p>}
+        <button type="button" className="close" onClick={onClose} aria-label="Close the camera">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
+        </button>
+      </div>, document.body)
   }
 
   if (variant === 'fullscreen' && windowed) {
@@ -171,7 +207,7 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
 }
 
 /** A soft band sweeping down and up the photo while it is checked. */
-export function ScanBand() {
+function ScanBand() {
   const reduce = useReducedMotion()
   return (
     <motion.div aria-hidden="true" className="scan-band"

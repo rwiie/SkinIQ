@@ -92,6 +92,7 @@
 .face-camera .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--color-ink); }
 .face-camera video, .face-camera .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face-camera video { transform: scaleX(-1); }   /* computers: a mirror view, and the photo is saved mirrored too */
+@media (pointer: coarse) { .face-camera video { transform: none; } }   /* phones and tablets: not mirrored */
 .face-camera [hidden] { display: none; }
 .face-camera .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .face-camera .shade { fill: rgb(47 49 34 / 0.5); }
@@ -155,43 +156,23 @@
 .face-camera.fullscreen.windowed .close { top: 1rem; left: calc(50% + var(--cam-w) / 2 + 0.75rem);
   background: rgb(255 255 255 / 0.9); color: var(--color-ink); }
 .face-camera.fullscreen.windowed .close:hover { background: #fff; }
-.face-camera .scan-band, .native-camera .scan-band { position: absolute; left: 0; right: 0; height: 20%; pointer-events: none;
+.face-camera .scan-band { position: absolute; left: 0; right: 0; height: 20%; pointer-events: none;
   border-top: 2px solid var(--color-petal);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--color-petal) 55%, transparent), color-mix(in srgb, var(--color-petal) 10%, transparent)); }
 
-/* Phones and tablets: the guide before and after the device's own Camera app (NativeCamera.tsx) */
-.native-camera { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center;
-  overflow-y: auto; background: #000; color: #fff; text-align: center;
+/* Phones and tablets: the live camera in a 3:4 box on black (FaceCamera boxed), not the whole screen */
+.face-camera.fullscreen.boxed { display: flex; flex-direction: column; align-items: center; overflow-y: auto;
   padding: calc(env(safe-area-inset-top) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom) + 1.25rem); }
-.native-camera .title { margin: 0.5rem 3rem 0; font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
-.native-camera .frame { position: relative; flex-shrink: 0; margin-top: 1rem; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px;
-  width: min(82vw, 26rem, calc((100svh - 24rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 3 / 4));
-  background: #1c1a18; }
-.native-camera .photo, .native-camera .guide, .native-camera .sketch { position: absolute; inset: 0; width: 100%; height: 100%; }
-.native-camera .photo { object-fit: cover; }
-.native-camera .sketch { color: rgb(255 255 255 / 0.22); }
-.native-camera .oval { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2.5; stroke: #fff; stroke-opacity: 0.85; stroke-dasharray: 12 9; }
-.native-camera[data-state="ok"] .oval { stroke: #9FE0B4; stroke-opacity: 1; stroke-dasharray: none; }
-.native-camera[data-state="bad"] .oval { stroke: #E0614A; stroke-opacity: 1; stroke-dasharray: none; }
-.native-camera .below { width: min(100%, 26rem); margin-top: 1rem; }
-.native-camera .tips { display: grid; gap: 0.45rem; text-align: left; font-size: 0.92rem; line-height: 1.35; }
-.native-camera .tips li { display: flex; gap: 0.6rem; }
-.native-camera .tips li::before { content: ""; flex-shrink: 0; width: 0.45rem; height: 0.45rem; margin-top: 0.42rem; border-radius: 999px; background: var(--color-petal); }
-.native-camera .verdict { padding: 0.6rem 1rem; border-radius: 16px; font-size: 0.92rem; line-height: 1.35; }
-.native-camera .verdict.ok { display: flex; align-items: center; gap: 0.5rem; padding: 1rem 1.25rem; text-align: left; color: var(--color-pine);
-  background: color-mix(in srgb, var(--color-sage) 40%, var(--color-paper)); }   /* Callout tone="ok" as it looks on the page */
-.native-camera[data-state="ok"] .frame { margin-top: 3.3rem; }   /* no title here: the photo stays where it was */
-.native-camera .verdict.bad { display: grid; gap: 0.35rem; background: rgb(122 40 22 / 0.88); text-align: left; }
-.native-camera .actions { display: flex; gap: 0.75rem; margin-top: auto; padding-top: 1.25rem; }
-.native-camera .actions button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem;
-  padding: 0 1.75rem; border-radius: 999px; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.native-camera .actions .primary { background: #fff; color: var(--color-ink); }
-.native-camera .actions .secondary { border: 1.5px solid rgb(255 255 255 / 0.7); color: #fff; }
-.native-camera .note { margin-top: 0.75rem; font-size: 0.78rem; color: rgb(255 255 255 / 0.65); }
-.native-camera .close { position: absolute; top: calc(env(safe-area-inset-top) + 0.75rem); left: 0.75rem; display: grid; place-items: center;
-  width: 2.75rem; height: 2.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); color: #fff; }
-.native-camera .close svg { width: 1.25rem; height: 1.25rem; }
-.native-camera :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.face-camera.fullscreen.boxed .box-title { margin: 0.5rem 3rem 0; font-size: 1.5rem; line-height: 1.2; font-weight: 500; text-align: center; }
+.face-camera.fullscreen.boxed .cam { position: static; display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; }
+.face-camera.fullscreen.boxed .stage { position: relative; inset: auto; flex-shrink: 0; margin-top: 1rem; aspect-ratio: 3 / 4; border-radius: 8px;
+  width: min(82vw, 26rem, calc((100svh - 17rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 3 / 4)); background: #1c1a18; }
+.face-camera.fullscreen.boxed .status { position: static; translate: none; margin-top: 1rem; max-width: 26rem; }
+.face-camera.fullscreen.boxed .controls { position: static; margin-top: auto; padding-top: 1rem; }
+.face-camera.fullscreen.boxed .cam.captured .guide { display: none; }
+.face-camera.fullscreen.boxed .scanning { position: static; margin-top: 1rem; }
+.face-camera.fullscreen.boxed .cam:has(~ .scanning) .controls { display: none; }
+
 .face-camera.fullscreen .scanning { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 2.75rem);
   text-align: center; font-size: 1.05rem; font-weight: 500; }
 .face-camera.fullscreen .cam:has(~ .scanning) .controls { visibility: hidden; }
