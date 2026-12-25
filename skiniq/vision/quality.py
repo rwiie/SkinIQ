@@ -49,7 +49,7 @@ FRAMING = {
     "min_centre_y": 0.25, "max_centre_y": 0.55,
     "max_chin": 0.92,          # bottom of the face box: the chin stays in the photo with a little room
     "edge_margin": 0.02,       # the face box must not touch the photo's edges
-    "max_roll_deg": 10.0,      # head tilted sideways (eye line more than 10° off level)
+    "max_roll_deg": 5.0,       # head tilted sideways: only an eye line less than 5° off level passes
     "max_yaw": 0.25,           # nose off the eye midline, as a share of the eye distance (~15°): head turned
 }
 
@@ -270,7 +270,7 @@ def framing_problems(face: np.ndarray, width: int, height: int, framing: dict | 
     left, right, nose, _ = _landmarks(face)
     eye_dist = float(np.hypot(*(right - left)))
     if eye_dist > 0:
-        if abs(np.degrees(np.arctan2(right[1] - left[1], right[0] - left[0]))) > f["max_roll_deg"]:
+        if abs(np.degrees(np.arctan2(right[1] - left[1], right[0] - left[0]))) >= f["max_roll_deg"]:
             codes.append("tilted")
         if abs(float(nose[0]) - float(left[0] + right[0]) / 2) / eye_dist > f["max_yaw"]:
             codes.append("turned")

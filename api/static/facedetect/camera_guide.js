@@ -111,7 +111,7 @@ function framingProblems(f, width, height, F) {
   const { left, right, nose } = landmarks(f);
   const d = Math.hypot(right[0] - left[0], right[1] - left[1]);
   if (d > 0) {
-    if (Math.abs(Math.atan2(right[1] - left[1], right[0] - left[0]) * 180 / Math.PI) > F.max_roll_deg) codes.push("tilted");
+    if (Math.abs(Math.atan2(right[1] - left[1], right[0] - left[0]) * 180 / Math.PI) >= F.max_roll_deg) codes.push("tilted");
     if (Math.abs(nose[0] - (left[0] + right[0]) / 2) / d > F.max_yaw) codes.push("turned");
   }
   return codes;
