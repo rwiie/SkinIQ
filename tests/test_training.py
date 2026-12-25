@@ -157,19 +157,17 @@ def test_app_model_uses_tta_with_its_own_thresholds():
     assert clf.tta and clf.thresholds == weights.TTA_THRESHOLDS
 
 
-def test_app_thresholds_are_the_final_models_mirror_best_f1_thresholds():
-    """TTA_THRESHOLDS come from the saved scoring of the app's model (mirror averaging, best F1 on validation)."""
+def test_app_thresholds_are_v2_authors_mirror_best_f1_thresholds():
+    """TTA_THRESHOLDS come from the saved scoring of the app's model (v2_author, mirror averaging, best F1)."""
     import json
 
     import pandas as pd
 
     from skiniq.vision import weights
 
-    f = pd.read_csv(ROOT / "training" / "results" / "author_recheck_experiments" / "final_model_comparison.csv")
-    row = f[(f.setup == "mirror averaging") & (f.thresholds == "retuned on these val labels")].iloc[0]
+    f = pd.read_csv(ROOT / "training" / "results" / "v2_photos_author_labels" / "comparison.csv")
+    row = f[(f.model == "v2_your_labels") & (f.setup == "mirror averaging")].iloc[0]
     assert json.loads(row.threshold_values) == weights.TTA_THRESHOLDS
-    m = json.loads((ROOT / "training" / "results" / "skin_concerns_v2_author_recheck" / "metrics.json").read_text())
-    assert m["settings"]["lr"] == "0.0001" and m["settings"]["labels"].endswith("v2_photos_author_rechecked.csv")
 
 
 @pytest.mark.parametrize("notebook", sorted((ROOT / "training").glob("*.ipynb")), ids=lambda p: p.name)

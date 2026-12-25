@@ -16,21 +16,21 @@ import requests
 from skiniq.config import MODELS_DIR
 
 SKIN_CONCERN_MODEL = MODELS_DIR / "skin_concerns" / "model.pt"
-# Multi-label skin concern model v2_author_recheck (training/results/skin_concerns_v2_author_recheck): v2's
-# photos, trained on the author's labels after the wrinkle recheck (data/labels/v2_photos_author_rechecked.csv),
-# learning rate 1e-4, the winner of the hyperparameter experiments (training/results/author_recheck_experiments/).
-# Shared on Google Drive.
+# Multi-label skin concern model v2_author (training/results/skin_concerns_v2_author): v2's photos and
+# settings, trained on the author's own labels (before the wrinkle recheck). Shared on Google Drive.
+# v2_author_recheck (training/results/author_recheck_experiments/) was tested as a replacement; the app
+# stays on v2_author.
 MODEL_URL = os.environ.get(
     "SKINIQ_MODEL_URL",
-    "https://drive.usercontent.google.com/download?id=1yCbeLCvbf6XT1Os3pZ_c8ILqrO7oYiSQ&export=download&confirm=t",
+    "https://drive.usercontent.google.com/download?id=1jVSFU9jQZso6rG3Ax6Ar7YbpQmklAb3t&export=download&confirm=t",
 )
-MODEL_SHA256 = "7f0c5d1a5ab19fe3f9cb61ae7f5d27b3bd2084d886ead8906784faea24c79582"
+MODEL_SHA256 = "816b66f203899296eb70c255e2486907407e621caa1b106fc29db55d7a7def18"
 # The model is run with test-time augmentation (the photo and its mirror image, averaged). Thresholds for
-# that set-up were re-tuned on the validation photos with the rechecked labels (max F1 per concern), as in
-# training; on the 237 test photos (rechecked labels) macro F1 is 0.637, against 0.631 without mirroring
-# (training/results/author_recheck_experiments/final_model_comparison.csv).
-TTA_THRESHOLDS = {"acne": 0.40, "blackheads": 0.55, "hyperpigmentation": 0.05, "redness": 0.25,
-                  "enlarged_pores": 0.65, "wrinkles": 0.15}
+# that set-up were re-tuned on the validation photos with the author's labels (max F1 per concern), as in
+# training; on the 237 test photos (author's labels) this raised macro F1 from 0.624 to 0.645
+# (training/results/v2_photos_author_labels/comparison.csv, "v2_your_labels, mirror averaging").
+TTA_THRESHOLDS = {"acne": 0.65, "blackheads": 0.60, "hyperpigmentation": 0.05, "redness": 0.50,
+                  "enlarged_pores": 0.35, "wrinkles": 0.05}
 TIMEOUT_S = 60
 
 
