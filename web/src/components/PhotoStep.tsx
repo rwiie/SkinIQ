@@ -74,6 +74,27 @@ const LOCATION_POINTS = [
 const PHOTO_TIPS = UPLOAD_RULES.map((text) => ({ icon: icon(<path d="M5 12.5 9.5 17 19 7" />), text }))
 const SCAN_MIN_MS = 1200   // the "Analyzing your photo…" screen stays up at least this long
 
+/** Flips a photo from the device's camera app left to right, so it stays mirrored as it looked on screen (camera
+ *  apps save front-camera photos unmirrored). The EXIF rotation is applied first; on any error the photo is kept as is. */
+async function mirrorPhoto(file: File): Promise<File> {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const scale = Math.min(1, Math.sqrt(16e6 / (bmp.width * bmp.height)))   // stay under iOS Safari's canvas limit
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * scale)
+    c.height = Math.round(bmp.height * scale)
+    const ctx = c.getContext('2d')
+    if (!ctx) return file
+    ctx.setTransform(-1, 0, 0, 1, c.width, 0)
+    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+    bmp.close()
+    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.92))
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file
+  } catch {
+    return file
+  }
+}
+
 const fileName = (b: Blob) => (b instanceof File && b.name ? b.name : 'Selfie.jpg')
 const fileSize = (b: Blob) => (b.size >= 1e6 ? `${(b.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b.size / 1e3))} KB`)
 
@@ -168,7 +189,11 @@ export function PhotoStep({ photo, setPhoto }: { photo: PhotoState; setPhoto: (p
       <div className="mt-4">
         {/* phones and tablets: the device's own front camera; the photo is checked like an uploaded one */}
         <input ref={nativeRef} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1}
-          onChange={(e) => { choose(e.target.files?.[0], 'upload'); e.target.value = '' }} />
+          onChange={async (e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) choose(await mirrorPhoto(file), 'upload')   // kept mirrored, as it looked on screen
+          }} />
         {/* the camera opens in a window over the page: full screen on phones, almost full screen on computers */}
         {mode === 'camera' && !DEMO
           ? <>
