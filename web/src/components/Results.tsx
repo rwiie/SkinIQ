@@ -77,7 +77,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         {questionnaire && <Pill tone="line" onClick={() => setShowAnswers(true)}>View my responses</Pill>}
       </div>
       <section aria-labelledby="type-h" className="grid gap-5 border-b border-ink/80 pb-10 pt-6 md:grid-cols-[auto_1fr] md:gap-8">
-        <div className="self-start justify-self-start"><FlipReveal>
+        <div className="self-start justify-self-stretch md:justify-self-start">{/* phones: full width */}<FlipReveal>
           <p className="text-ink">Your skin type</p>
           <h1 id="type-h" className="mt-1 text-ink text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
             {/* as wide as the longest type ("Combination"), so every type gets the same card */}
