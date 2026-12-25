@@ -472,6 +472,7 @@ function visibleRegion(video, stage, box) {
     const s = stage.getBoundingClientRect(), b = box.getBoundingClientRect();
     bx = b.left - s.left; by = b.top - s.top; bw = b.width; bh = b.height;
   }
+  bx = SW - bx - bw;   // the video is shown mirrored
   const x = Math.max(0, (bx - ox) / scale), y = Math.max(0, (by - oy) / scale);
   return [x, y, Math.min(vw - x, bw / scale), Math.min(vh - y, bh / scale)];
 }
@@ -622,7 +623,9 @@ export default function (component) {
     const [sx, sy, sw, sh] = visibleRegion(video, stage, box);   // exactly what the guide checked
     const c = document.createElement("canvas");
     c.width = Math.round(sw); c.height = Math.round(sh);
-    c.getContext("2d").drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const cx = c.getContext("2d");
+    cx.translate(c.width, 0); cx.scale(-1, 1);   // saved as the mirror view the person saw
+    cx.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
     const url = c.toDataURL("image/jpeg", 0.92);
     stopCamera();
     still.src = url; still.hidden = false; video.hidden = true;
