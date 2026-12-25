@@ -82,6 +82,11 @@ def _face(cx=0.5, cy=0.42, h=0.55, width=640, height=480, roll=0.0, yaw=0.0):
     (_face(roll=4), []),                                # only a wobble under 5° passes
     (_face(roll=-4), []),
     (_face(yaw=0.4), ["turned"]),
+    (_face(yaw=0.2), ["turned"]),                       # a slight turn is flagged too
+    (_face(yaw=0.1), []),
+    (_face(cx=0.6), ["off_centre"]),                    # face to one side of the outline
+    (_face(cx=0.4), ["off_centre"]),
+    (_face(cx=0.55), []),
 ])
 def test_head_and_shoulders_framing(face, codes):
     assert framing_problems(face, 640, 480) == codes
@@ -95,6 +100,7 @@ def test_head_and_shoulders_framing(face, codes):
     (_face(h=0.2), ["too_far"]),
     (_face(h=0.6, cy=0.5, roll=25), ["tilted"]),
     (_face(h=0.6, cy=0.5, yaw=0.4), ["turned"]),
+    (_face(h=0.6, cx=0.6, cy=0.5, yaw=0.2), []),          # uploads: roughly centred and straight is enough
 ])
 def test_upload_framing_allows_close_ups_but_needs_a_whole_centred_straight_face(face, codes):
     assert framing_problems(face, 640, 480, q.UPLOAD_FRAMING) == codes

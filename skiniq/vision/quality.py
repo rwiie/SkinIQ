@@ -45,12 +45,12 @@ FRAMING = {
     # smaller than the outline), larger than max = too close (the head no longer fits the outline)
     "min_face_height": 0.48,
     "max_face_height": 0.72,
-    "min_centre_x": 0.35, "max_centre_x": 0.65,
+    "min_centre_x": 0.42, "max_centre_x": 0.58,   # the face centred in the outline, side to side
     "min_centre_y": 0.25, "max_centre_y": 0.55,
     "max_chin": 0.92,          # bottom of the face box: the chin stays in the photo with a little room
     "edge_margin": 0.02,       # the face box must not touch the photo's edges
     "max_roll_deg": 5.0,       # head tilted sideways: only an eye line less than 5° off level passes
-    "max_yaw": 0.25,           # nose off the eye midline, as a share of the eye distance (~15°): head turned
+    "max_yaw": 0.15,           # nose off the eye midline, as a share of the eye distance (~9°): head turned
 }
 
 # Uploaded photos: a close-up is fine (no need to show the neck or shoulders), but the whole face must be in
@@ -61,6 +61,8 @@ UPLOAD_FRAMING = {
     "max_face_height": 1.0,    # no "too close" limit
     "max_chin": 1.0,           # the chin may be near the bottom (neck not needed)
     "max_centre_y": 0.65,      # a close-up face sits around the middle of the photo
+    "min_centre_x": 0.35, "max_centre_x": 0.65,   # no outline to line up with: roughly centred is fine
+    "max_yaw": 0.25,           # (~15°)
     "face_margin": 0.08,       # room around the face box, as a share of the face size (forehead and chin in frame)
 }
 
