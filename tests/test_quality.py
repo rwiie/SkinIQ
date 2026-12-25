@@ -445,24 +445,55 @@ def test_uploads_are_measured_on_the_full_photo(monkeypatch):
 
 # ---- a face too close to be detected ------------------------------------------------------------
 
-def test_face_found_only_with_room_around_it_is_too_close(monkeypatch):
-    """The detector misses a face filling the photo; found in the padded photo, it is 'too close', not 'no face'."""
+def _canvas_face(x, y, w, h):
+    """A detection in the padded picture's pixels (eyes level, nose centred)."""
+    cx = x + w / 2
+    return np.array([[x, y, w, h, cx - w * 0.2, y + h * 0.4, cx + w * 0.2, y + h * 0.4, cx, y + h * 0.6,
+                      cx - w * 0.13, y + h * 0.8, cx + w * 0.13, y + h * 0.8, 0.9]])
+
+
+def _stub_padded(monkeypatch, canvas_face):
     from skiniq.vision import face_models as fm
     seen = []
 
     def faces(rgb):
         seen.append(rgb.copy())
-        return np.zeros((0, 15)) if len(seen) == 1 else _fake_detection(0.9)
+        return np.zeros((0, 15)) if len(seen) == 1 else canvas_face
     monkeypatch.setattr(q, "_faces", faces)
+    monkeypatch.setattr(q, "_faces_as_live", lambda rgb: np.zeros((0, 15)))
     monkeypatch.setattr(fm, "parse_face", lambda rgb, f: object())
     monkeypatch.setattr(fm, "face_share", lambda p: 0.8)
-    for source in ("camera", "upload"):
-        seen.clear()
-        r = check_photo(Image.new("RGB", (480, 640), (200, 150, 130)), source=source)
-        assert not r.ok and r.codes == ["too_close"] and r.problems == [q.MESSAGES["too_close"]]
-        padded = seen[1]
-        assert padded.shape == (640, 480, 3)
-        assert tuple(padded[5, 5]) == (128, 128, 128) and tuple(padded[320, 240]) == (200, 150, 130)
+    monkeypatch.setattr(q, "model_problems", lambda rgb, face, measures, parse=None: [])
+    monkeypatch.setattr(q, "MIN_SHARPNESS", -1.0)
+    return seen
+
+
+@pytest.mark.parametrize("source", ["camera", "upload"])
+def test_close_face_found_with_room_around_it_passes_when_the_whole_face_is_in_the_photo(monkeypatch, source):
+    """The detector missed a face filling the photo; found in the padded picture (photo at half size in the
+    middle of a grey 480x640 picture), it maps back to a whole face 75% of the photo's height: it passes."""
+    seen = _stub_padded(monkeypatch, _canvas_face(150, 190, 180, 240))
+    r = check_photo(Image.new("RGB", (480, 640), (200, 150, 130)), source=source)
+    assert r.ok, r.codes
+    padded = seen[1]
+    assert padded.shape == (640, 480, 3)
+    assert tuple(padded[5, 5]) == (128, 128, 128) and tuple(padded[320, 240]) == (200, 150, 130)
+    assert r.face_box == (60, 60, 420, 540)          # back in photo pixels
+
+
+@pytest.mark.parametrize("source", ["camera", "upload"])
+def test_close_face_running_off_the_photo_is_cut_off(monkeypatch, source):
+    _stub_padded(monkeypatch, _canvas_face(130, 140, 200, 300))   # above the photo's top edge once mapped back
+    r = check_photo(Image.new("RGB", (480, 640), (200, 150, 130)), source=source)
+    assert not r.ok and "cut_off" in r.codes and "too_close" not in r.codes
+
+
+def test_camera_photo_check_passes_a_close_whole_face(monkeypatch):
+    """The outline asks for head and shoulders; the photo check only needs the whole face in the photo."""
+    _stub_check(monkeypatch, _face(h=0.8, cy=0.5), _face(h=0.8, cy=0.5))
+    r = check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="camera")
+    assert "too_close" not in r.codes and "cut_off" not in r.codes
+    assert framing_problems(_face(h=0.8, cy=0.5), 640, 480) == ["too_close"]   # the outline still says move back
 
 
 def test_no_face_even_with_room_around_it_is_no_face(monkeypatch):

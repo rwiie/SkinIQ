@@ -66,6 +66,10 @@ UPLOAD_FRAMING = {
     "face_margin": 0.08,       # room around the face box, as a share of the face size (forehead and chin in frame)
 }
 
+# Taken photos: the camera outline (FRAMING) asks for head and shoulders, but the photo check itself only
+# needs the whole face in the photo: a close face is fine as long as it does not run off the edges.
+CAMERA_PHOTO_FRAMING = {**FRAMING, "max_face_height": 1.0, "max_chin": 1.0}
+
 # Visibility of the face (measured on the aligned face; see face_visibility)
 VISIBILITY = {
     "eye_min_contrast": 0.06,        # eye contrast / skin lightness below this = eye covered...
@@ -387,15 +391,22 @@ def _real_faces(rgb: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, list]:
 
 
 def _faces_padded(rgb: np.ndarray) -> np.ndarray:
-    """Faces in the photo shrunk to half size in the middle of a grey picture of the same size. A face too close to
-    the camera (filling or overflowing the photo) is often missed by the detector, but found once it has room
-    around it. Same check as the live camera guide."""
+    """Faces in the photo shrunk to half size in the middle of a grey picture of the same size, returned in photo
+    pixels (a face running off the photo gets a box past its edges). A face close to the camera (filling or
+    overflowing the photo) is often missed by the detector, but found once it has room around it. The live camera
+    guide looks again the same way."""
     h, w = rgb.shape[:2]
     small = cv2.resize(rgb, (max(1, w // 2), max(1, h // 2)), interpolation=cv2.INTER_AREA)
     canvas = np.full_like(rgb, 128)
     y0, x0 = (h - small.shape[0]) // 2, (w - small.shape[1]) // 2
     canvas[y0:y0 + small.shape[0], x0:x0 + small.shape[1]] = small
     faces, _ = _real_faces(canvas, _faces(canvas))
+    faces = np.array(faces, np.float64).reshape(-1, 15)
+    sx, sy = w / small.shape[1], h / small.shape[0]
+    faces[:, [0, 4, 6, 8, 10, 12]] = (faces[:, [0, 4, 6, 8, 10, 12]] - x0) * sx
+    faces[:, [1, 5, 7, 9, 11, 13]] = (faces[:, [1, 5, 7, 9, 11, 13]] - y0) * sy
+    faces[:, 2] *= sx
+    faces[:, 3] *= sy
     return faces
 
 
@@ -419,9 +430,12 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     rgb = np.asarray(image)
     faces, parses = _real_faces(rgb, _faces(rgb))
     if len(faces) == 0:
-        if len(_faces_padded(rgb)):        # found once the photo has room around it: the face is too close
-            return QualityReport(False, [MESSAGES["too_close"]], codes=["too_close"])
-        return QualityReport(False, [MESSAGES["no_face"]], codes=["no_face"])
+        # a close face can be missed: look again with room around the photo, then check that face as usual
+        # (a face that runs off the photo gets "cut_off"; a whole face in the photo can pass)
+        faces = _faces_padded(rgb)
+        parses = [None] * len(faces)
+        if len(faces) == 0:
+            return QualityReport(False, [MESSAGES["no_face"]], codes=["no_face"])
     if len(faces) > 1:
         # a much smaller second face (e.g. someone in the background) is tolerated
         areas = sorted((f[2] * f[3] for f in faces), reverse=True)
@@ -444,7 +458,7 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
             best = max(live, key=lambda f: _iou(f, face))
             if _iou(best, face) > 0.5:
                 pose_face = best
-    framing = framing_problems(pose_face, w, h, UPLOAD_FRAMING if source == "upload" else FRAMING)
+    framing = framing_problems(pose_face, w, h, UPLOAD_FRAMING if source == "upload" else CAMERA_PHOTO_FRAMING)
     if fw / scale < MIN_FACE_PX and "too_far" not in framing:
         framing.append("too_far")
     measures = face_visibility(rgb, face)
