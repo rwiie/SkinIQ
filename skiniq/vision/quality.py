@@ -53,6 +53,10 @@ FRAMING = {
     "max_yaw": 0.15,           # nose off the eye midline, as a share of the eye distance (~9°): head turned
 }
 
+# Photo check tilt limit. The camera outline keeps the head within 5° (FRAMING); the photo check allows more,
+# since the analysis straightens the face by the eyes anyway and a natural photo is rarely perfectly level.
+PHOTO_MAX_ROLL_DEG = 10.0
+
 # Uploaded photos: a close-up is fine (no need to show the neck or shoulders), but the whole face must be in
 # the photo with a little room around it, centred and facing the camera. Captured photos keep FRAMING.
 UPLOAD_FRAMING = {
@@ -64,11 +68,12 @@ UPLOAD_FRAMING = {
     "min_centre_x": 0.35, "max_centre_x": 0.65,   # no outline to line up with: roughly centred is fine
     "max_yaw": 0.25,           # (~15°)
     "face_margin": 0.08,       # room around the face box, as a share of the face size (forehead and chin in frame)
+    "max_roll_deg": PHOTO_MAX_ROLL_DEG,
 }
 
 # Taken photos: the camera outline (FRAMING) asks for head and shoulders, but the photo check itself only
 # needs the whole face in the photo: a close face is fine as long as it does not run off the edges.
-CAMERA_PHOTO_FRAMING = {**FRAMING, "max_face_height": 1.0, "max_chin": 1.0}
+CAMERA_PHOTO_FRAMING = {**FRAMING, "max_face_height": 1.0, "max_chin": 1.0, "max_roll_deg": PHOTO_MAX_ROLL_DEG}
 
 # Visibility of the face (measured on the aligned face; see face_visibility)
 VISIBILITY = {

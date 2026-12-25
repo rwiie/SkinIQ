@@ -428,19 +428,30 @@ def _stub_check(monkeypatch, full, live):
 
 
 def test_camera_photo_head_angle_follows_the_live_guide_reading(monkeypatch):
-    """The full photo reads the eye line 6° off level, the guide's picture 2°: the guide passed it, so does
+    """The full photo reads the eye line 12° off level, the guide's picture 2°: the guide passed it, so does
     the photo check."""
-    _stub_check(monkeypatch, _face(roll=6), _face(roll=2))
+    _stub_check(monkeypatch, _face(roll=12), _face(roll=2))
     r = check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="camera")
     assert "tilted" not in r.codes
-    _stub_check(monkeypatch, _face(roll=2), _face(roll=6))
+    _stub_check(monkeypatch, _face(roll=2), _face(roll=12))
     assert "tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="camera").codes
 
 
 def test_uploads_are_measured_on_the_full_photo(monkeypatch):
-    _stub_check(monkeypatch, _face(h=0.6, cy=0.5, roll=6), _face(h=0.6, cy=0.5, roll=2))
+    _stub_check(monkeypatch, _face(h=0.6, cy=0.5, roll=12), _face(h=0.6, cy=0.5, roll=2))
     assert "tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="upload").codes
 
+
+
+@pytest.mark.parametrize("source", ["camera", "upload"])
+@pytest.mark.parametrize("roll, tilted", [(5.5, False), (-8, False), (9.5, False), (11, True), (-11, True)])
+def test_photo_check_allows_a_slight_tilt_the_outline_does_not(monkeypatch, source, roll, tilted):
+    """The outline keeps the head within 5°; the photo check passes a photo up to 10° off level."""
+    face = _face(h=0.6, cy=0.5, roll=roll)
+    _stub_check(monkeypatch, face, face)
+    assert ("tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source=source).codes) == tilted
+    assert q.UPLOAD_FRAMING["max_roll_deg"] == q.CAMERA_PHOTO_FRAMING["max_roll_deg"] == q.PHOTO_MAX_ROLL_DEG
+    assert q.FRAMING["max_roll_deg"] == 5.0 and q.LIVE_FRAMING["max_roll_deg"] < 5.0
 
 
 # ---- a face too close to be detected ------------------------------------------------------------
