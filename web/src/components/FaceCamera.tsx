@@ -19,7 +19,7 @@ interface Props {
   onClose?: () => void
   /** with 'fullscreen' on a computer: a large window over the dimmed page instead of the whole screen */
   windowed?: boolean
-  /** with 'fullscreen' on phones and tablets: a 3:4 camera box on black, with the title above it */
+  /** with 'fullscreen' on phones and tablets: a 3:4 camera box on black */
   boxed?: boolean
   /** the taken photo is being checked: show the scan band over it */
   scanning?: boolean
@@ -76,7 +76,6 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
     // phones and tablets: the live camera in a 3:4 box (the whole box is the photo), not the whole screen
     return createPortal(
       <div ref={ref} className="face-camera fullscreen boxed" role="dialog" aria-modal="true" aria-label="Take a selfie">
-        <h2 className="box-title">Line up your face</h2>
         <div className="cam">
           <div className="stage">
             <video playsInline muted></video>
@@ -91,7 +90,11 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
               <rect className="shade" width="300" height="400" mask="url(#cutout-box)" />
               <ellipse className="outline" cx="150" cy="190" rx="112" ry="150" />
             </svg>
-            {scanning && <><div className="scan-dim" aria-hidden="true" /><ScanBand /></>}
+            {scanning && <>
+              <div className="scan-dim" aria-hidden="true" />
+              <ScanBand />
+              <p className="scan-title" role="status">Analyzing your photo…</p>
+            </>}
           </div>
           <div className="status" role="status" aria-live="polite">Starting camera…</div>
           <div className="controls">
@@ -99,7 +102,6 @@ export function FaceCamera({ onPhoto, onRetake, variant = 'inline', windowed = f
             <button type="button" className="retake" hidden>Retake</button>
           </div>
         </div>
-        {scanning && <p className="scanning" role="status">Analyzing your photo…</p>}
         <button type="button" className="close" onClick={onClose} aria-label="Close the camera">
           <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 5l10 10M15 5 5 15" /></svg>
         </button>
