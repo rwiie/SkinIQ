@@ -70,6 +70,57 @@ def test_unknown_negative_weight_zero_ignores_unknown_labels(tmp_path):
     assert sum(r[f"m_{c}"] for c in C) == 1
 
 
+def test_soft_unknown_gives_acne_closeups_a_maybe_for_redness_and_hyperpigmentation(tmp_path):
+    write_dataset(tmp_path, "skin_condition", [(0, "train", "acne"), (1, "train", "wrinkles")])
+    write_dataset(tmp_path, "skin_type", [(0, "train", "oily")])
+    soft = tm.parse_soft_unknown(["acne:redness=0.5", "acne:hyperpigmentation=0.5"])
+    t = tm.build_table(tmp_path, None, soft_unknown=soft).set_index("key")
+    acne, wrinkles = t.loc["skin_condition:0"], t.loc["skin_condition:1"]
+    assert acne["y_acne"] == 1 and acne["m_acne"] == 1
+    assert acne["y_redness"] == 0.5 and acne["y_hyperpigmentation"] == 0.5
+    assert acne["m_redness"] == pytest.approx(0.1) and acne["m_hyperpigmentation"] == pytest.approx(0.1)
+    assert acne["y_blackheads"] == 0 and acne["y_wrinkles"] == 0  # other unknowns stay weak "no"
+    assert wrinkles["y_redness"] == 0  # only acne close-ups get the soft target
+
+
+def test_soft_unknown_does_not_change_annotated_photos(tmp_path):
+    write_dataset(tmp_path, "skin_condition", [(0, "train", "acne")])
+    write_dataset(tmp_path, "skin_type", [(0, "train", "oily")])
+    pd.DataFrame([label_row("skin_condition:0", "train", ["acne"])]).to_csv(tmp_path / "labels.csv", index=False)
+    r = tm.build_table(tmp_path, tmp_path / "labels.csv",
+                       soft_unknown=tm.parse_soft_unknown(["acne:redness=0.5"])).iloc[0]
+    assert r["y_redness"] == 0 and r["m_redness"] == 1  # your "no" wins over the guess
+
+
+def test_soft_unknown_is_not_counted_as_a_positive_for_class_weights(tmp_path):
+    write_dataset(tmp_path, "skin_condition", [(0, "train", "acne"), (1, "train", "redness"), (2, "train", "wrinkles")])
+    write_dataset(tmp_path, "skin_type", [(0, "train", "oily")])
+    plain = tm.positive_weights(tm.build_table(tmp_path, None))
+    soft = tm.positive_weights(tm.build_table(tmp_path, None, soft_unknown={("acne", "redness"): 0.5}))
+    assert torch.equal(plain, soft)
+
+
+@pytest.mark.parametrize("spec", ["acne-redness=0.5", "acne:redness", "acne:redness=1.5", "acne:acne=0.5",
+                                  "acne:freckles=0.5"])
+def test_soft_unknown_rejects_bad_specs(spec):
+    with pytest.raises(ValueError):
+        tm.parse_soft_unknown([spec])
+
+
+def test_masked_bce_soft_target_is_not_scaled_by_the_positive_weight():
+    """A 0.5 target must pull the model to 50%, whatever the concern's positive weight."""
+    pw = torch.full((6,), 10.0)
+    y, m = torch.full((1, 6), 0.5), torch.ones(1, 6)
+    x = torch.zeros(1, 6, requires_grad=True)
+    tm.masked_bce(x, y, m, pw).backward()
+    assert torch.allclose(x.grad, torch.zeros_like(x.grad), atol=1e-7)  # 50% is the minimum
+    # hard labels: unchanged from plain weighted BCE
+    yh = torch.tensor([[1.0, 0, 1, 0, 0, 1]])
+    xh = torch.tensor([[0.3, -1, 2, 0.5, -2, 1]])
+    ref = torch.nn.functional.binary_cross_entropy_with_logits(xh, yh, pos_weight=pw)
+    assert torch.allclose(tm.masked_bce(xh, yh, m, pw), ref)
+
+
 def test_clear_face_is_all_known_negatives(small):
     r = small.loc["skin_type:0"]
     assert all(r[f"y_{c}"] == 0 and r[f"m_{c}"] == 1 for c in C)
@@ -155,8 +206,10 @@ def test_training_end_to_end(tmp_path):
         "--labels", str(tmp_path / "labels.csv"), "--data-dir", str(tmp_path), "--out-dir", str(tmp_path / "m"),
         "--model", "tf_efficientnetv2_b0", "--no-pretrained", "--img-size", "32", "--epochs", "1",
         "--batch-size", "8", "--num-workers", "0", "--min-val-photos", "5",
+        "--soft-unknown", "acne:redness=0.5", "acne:hyperpigmentation=0.5",
     ])
     out = tmp_path / "m" / "skin_concerns"
+    assert "acne:redness=0.5" in metrics["settings"]["soft_unknown"]
     ckpt = torch.load(out / "model.pt", weights_only=False)
     assert ckpt["multilabel"] and set(ckpt["thresholds"]) == set(C)
     assert metrics["selected_by"] == "val mean ROC-AUC"

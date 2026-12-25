@@ -10,6 +10,9 @@ Labels come from these sources:
   small loss weight (--unknown-negative-weight, default 0.1), because most close-ups
   show one main concern. Without any negatives the model would learn to answer "yes"
   to everything. Set the weight to 0 to ignore unknown labels completely.
+  --soft-unknown makes chosen unknown labels "maybe" instead of "no": for example
+  `acne:redness=0.5` gives acne close-ups a redness target of 0.5 (same small weight),
+  because acne often comes with redness that the folder label does not mention.
   Unannotated full faces have no known concern and are skipped.
 
 Copies of an original photo share its labels. Validation (threshold tuning, model
@@ -50,9 +53,32 @@ C = list(SKIN_CONDITIONS)
 
 # ---- data ---------------------------------------------------------------------------
 
-def build_table(processed: Path, labels_csv: Path | None, unknown_negative_weight: float = 0.1) -> pd.DataFrame:
+def parse_soft_unknown(specs: list[str] | None) -> dict[tuple[str, str], float]:
+    """["acne:redness=0.5", ...] -> {("acne", "redness"): 0.5}: the target for an unknown concern
+    on close-ups from a given folder."""
+    out = {}
+    for spec in specs or []:
+        try:
+            pair, value = spec.split("=")
+            folder, concern = pair.split(":")
+            value = float(value)
+        except ValueError:
+            raise ValueError(f"--soft-unknown {spec!r}: expected folder:concern=value, e.g. acne:redness=0.5")
+        if folder not in C or concern not in C or folder == concern:
+            raise ValueError(f"--soft-unknown {spec!r}: folder and concern must be two different concerns of {C}")
+        if not 0 <= value <= 1:
+            raise ValueError(f"--soft-unknown {spec!r}: value must be between 0 and 1")
+        out[(folder, concern)] = value
+    return out
+
+
+def build_table(processed: Path, labels_csv: Path | None, unknown_negative_weight: float = 0.1,
+                soft_unknown: dict[tuple[str, str], float] | None = None) -> pd.DataFrame:
     """One row per image file: split, targets y_<c>, loss weights m_<c> (1 = known,
-    `unknown_negative_weight` = assumed negative, 0 = ignored), annotated/unsure flags."""
+    `unknown_negative_weight` = assumed negative, 0 = ignored), annotated/unsure flags.
+    `soft_unknown` ({(folder, concern): target}) replaces the 0 target of an unknown concern on
+    unannotated close-ups from that folder (the weight stays `unknown_negative_weight`)."""
+    soft_unknown = soft_unknown or {}
     labels = pd.DataFrame()
     if labels_csv is not None and Path(labels_csv).exists():
         labels = pd.read_csv(labels_csv).set_index("key")
@@ -77,7 +103,8 @@ def build_table(processed: Path, labels_csv: Path | None, unknown_negative_weigh
                 row.update(annotated=True, unsure=bool(int(lab["unsure"])))
             elif dataset == "skin_condition":
                 known = folder_labels[r.group]
-                row.update({f"y_{c}": float(c in known) for c in C})
+                row.update({f"y_{c}": 1.0 if c in known
+                            else max([soft_unknown.get((f, c), 0.0) for f in known] or [0.0]) for c in C})
                 row.update({f"m_{c}": 1.0 if c in known else unknown_negative_weight for c in C})
             else:
                 continue  # unannotated full face: nothing known
@@ -122,7 +149,13 @@ class MultiLabelImages(Dataset):
 # ---- loss, thresholds and metrics --------------------------------------------------
 
 def masked_bce(logits: torch.Tensor, y: torch.Tensor, m: torch.Tensor, pos_weight: torch.Tensor | None = None):
-    """Binary cross-entropy, weighted mean over labels by their weight (0 = ignored)."""
+    """Binary cross-entropy, weighted mean over labels by their weight (0 = ignored).
+
+    `pos_weight` scales hard positives (target 1) only. A soft target (between 0 and 1) is left
+    unweighted, so the model is pulled towards that probability: with the weight it would be pulled
+    towards w*t / (w*t + 1 - t), e.g. 0.91 instead of 0.5 for a weight of 10."""
+    if pos_weight is not None:
+        pos_weight = torch.where(y == 1, pos_weight.expand_as(y), torch.ones_like(y))
     loss = nn.functional.binary_cross_entropy_with_logits(logits, y, pos_weight=pos_weight, reduction="none")
     return (loss * m).sum() / m.sum().clamp(min=1e-8)  # weighted mean over known labels
 
@@ -268,6 +301,9 @@ def parse_args(argv=None):
     p.add_argument("--patience", type=int, default=5)
     p.add_argument("--unknown-negative-weight", type=float, default=0.1,
                    help="loss weight for the assumed-negative unknown labels of unannotated close-ups")
+    p.add_argument("--soft-unknown", nargs="*", default=[], metavar="FOLDER:CONCERN=VALUE",
+                   help="target for an unknown concern on close-ups from a folder instead of 0, "
+                        "e.g. acne:redness=0.5 acne:hyperpigmentation=0.5 (weight stays --unknown-negative-weight)")
     p.add_argument("--min-val-photos", type=int, default=50,
                    help="annotated validation photos needed to select by ROC-AUC; else validation loss")
     p.add_argument("--include-unsure-in-test", action="store_true")
@@ -283,7 +319,7 @@ def main(argv=None) -> dict:
     out = args.out_dir / args.run_name
     out.mkdir(parents=True, exist_ok=True)
 
-    table = build_table(args.data_dir, args.labels, args.unknown_negative_weight)
+    table = build_table(args.data_dir, args.labels, args.unknown_negative_weight, parse_soft_unknown(args.soft_unknown))
     train_t = table[table.split == "train"]
     val_t = table[(table.split == "val") & table.annotated]
     test_t = table[(table.split == "test") & table.annotated]
