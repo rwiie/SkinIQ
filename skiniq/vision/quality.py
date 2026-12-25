@@ -386,6 +386,19 @@ def _real_faces(rgb: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, list]:
     return faces[keep].reshape(-1, faces.shape[1]), [parses[k] for k in keep]
 
 
+def _faces_padded(rgb: np.ndarray) -> np.ndarray:
+    """Faces in the photo shrunk to half size in the middle of a grey picture of the same size. A face too close to
+    the camera (filling or overflowing the photo) is often missed by the detector, but found once it has room
+    around it. Same check as the live camera guide."""
+    h, w = rgb.shape[:2]
+    small = cv2.resize(rgb, (max(1, w // 2), max(1, h // 2)), interpolation=cv2.INTER_AREA)
+    canvas = np.full_like(rgb, 128)
+    y0, x0 = (h - small.shape[0]) // 2, (w - small.shape[1]) // 2
+    canvas[y0:y0 + small.shape[0], x0:x0 + small.shape[1]] = small
+    faces, _ = _real_faces(canvas, _faces(canvas))
+    return faces
+
+
 def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     """Return whether the photo is good enough, with user-facing reasons if not.
 
@@ -406,6 +419,8 @@ def check_photo(image: Image.Image, source: str = "camera") -> QualityReport:
     rgb = np.asarray(image)
     faces, parses = _real_faces(rgb, _faces(rgb))
     if len(faces) == 0:
+        if len(_faces_padded(rgb)):        # found once the photo has room around it: the face is too close
+            return QualityReport(False, [MESSAGES["too_close"]], codes=["too_close"])
         return QualityReport(False, [MESSAGES["no_face"]], codes=["no_face"])
     if len(faces) > 1:
         # a much smaller second face (e.g. someone in the background) is tolerated

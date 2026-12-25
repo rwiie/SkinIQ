@@ -53,10 +53,13 @@ function makeDetector(ort, session) {
   canvas.width = IN_W; canvas.height = IN_H;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const input = new Float32Array(3 * IN_W * IN_H);
-  return async (frame) => {
-    const sc = Math.min(IN_W / frame.width, IN_H / frame.height);
-    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, IN_W, IN_H);
-    ctx.drawImage(frame, 0, 0, frame.width * sc, frame.height * sc);
+  // padded: the frame shrunk to half size in the middle of a grey input, to find a face too close to the camera
+  // (a face filling or overflowing the picture is often missed, but found once it has room around it)
+  return async (frame, padded = false) => {
+    const sc = Math.min(IN_W / frame.width, IN_H / frame.height) * (padded ? 0.5 : 1);
+    const ox = padded ? (IN_W - frame.width * sc) / 2 : 0, oy = padded ? (IN_H - frame.height * sc) / 2 : 0;
+    ctx.fillStyle = padded ? "#808080" : "#000"; ctx.fillRect(0, 0, IN_W, IN_H);
+    ctx.drawImage(frame, ox, oy, frame.width * sc, frame.height * sc);
     const px = ctx.getImageData(0, 0, IN_W, IN_H).data, n = IN_W * IN_H;
     for (let i = 0; i < n; i++) {  // planar BGR, 0-255 (as cv2.dnn.blobFromImage)
       input[i] = px[i * 4 + 2]; input[n + i] = px[i * 4 + 1]; input[2 * n + i] = px[i * 4];
@@ -72,8 +75,8 @@ function makeDetector(ort, session) {
         const r = Math.floor(i / cols), c = i % cols;
         const cx = (c + bb[i * 4]) * st, cy = (r + bb[i * 4 + 1]) * st;
         const w = Math.exp(bb[i * 4 + 2]) * st, h = Math.exp(bb[i * 4 + 3]) * st;
-        const row = [(cx - w / 2) / sc, (cy - h / 2) / sc, w / sc, h / sc];
-        for (let k = 0; k < 5; k++) row.push((c + kps[i * 10 + 2 * k]) * st / sc, (r + kps[i * 10 + 2 * k + 1]) * st / sc);
+        const row = [(cx - w / 2 - ox) / sc, (cy - h / 2 - oy) / sc, w / sc, h / sc];
+        for (let k = 0; k < 5; k++) row.push(((c + kps[i * 10 + 2 * k]) * st - ox) / sc, ((r + kps[i * 10 + 2 * k + 1]) * st - oy) / sc);
         row.push(score);
         cands.push(row);
       }
@@ -588,7 +591,9 @@ export default function (component) {
         if (frame.width !== fw || frame.height !== fh) { frame.width = fw; frame.height = fh; }
         fctx.drawImage(video, ...region, 0, 0, fw, fh);  // unmirrored, as captured
         const faces = await detect(frame);
-        verdict = judge(faces, frame, canon, data.settings, parts);
+        // no face found: look again with room around the picture; a face found then is too close
+        if (!faces.length && (await detect(frame, true)).length) verdict = ["red", LIVE_HINTS.too_close, ["too_close"]];
+        else verdict = judge(faces, frame, canon, data.settings, parts);
         if (!verdict[2].length || verdict[2].every((c) => c === "checking" || !["too_far", "too_close", "off_centre", "cut_off", "several_faces"].includes(c))) runParts(faces);
         errors = 0;
       } catch (e) {

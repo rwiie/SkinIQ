@@ -440,3 +440,37 @@ def test_camera_photo_head_angle_follows_the_live_guide_reading(monkeypatch):
 def test_uploads_are_measured_on_the_full_photo(monkeypatch):
     _stub_check(monkeypatch, _face(h=0.6, cy=0.5, roll=6), _face(h=0.6, cy=0.5, roll=2))
     assert "tilted" in check_photo(Image.new("RGB", (640, 480), (150, 160, 150)), source="upload").codes
+
+
+
+# ---- a face too close to be detected ------------------------------------------------------------
+
+def test_face_found_only_with_room_around_it_is_too_close(monkeypatch):
+    """The detector misses a face filling the photo; found in the padded photo, it is 'too close', not 'no face'."""
+    from skiniq.vision import face_models as fm
+    seen = []
+
+    def faces(rgb):
+        seen.append(rgb.copy())
+        return np.zeros((0, 15)) if len(seen) == 1 else _fake_detection(0.9)
+    monkeypatch.setattr(q, "_faces", faces)
+    monkeypatch.setattr(fm, "parse_face", lambda rgb, f: object())
+    monkeypatch.setattr(fm, "face_share", lambda p: 0.8)
+    for source in ("camera", "upload"):
+        seen.clear()
+        r = check_photo(Image.new("RGB", (480, 640), (200, 150, 130)), source=source)
+        assert not r.ok and r.codes == ["too_close"] and r.problems == [q.MESSAGES["too_close"]]
+        padded = seen[1]
+        assert padded.shape == (640, 480, 3)
+        assert tuple(padded[5, 5]) == (128, 128, 128) and tuple(padded[320, 240]) == (200, 150, 130)
+
+
+def test_no_face_even_with_room_around_it_is_no_face(monkeypatch):
+    monkeypatch.setattr(q, "_faces", lambda rgb: np.zeros((0, 15)))
+    r = check_photo(Image.new("RGB", (480, 640), (200, 150, 130)), source="camera")
+    assert r.codes == ["no_face"]
+
+
+def test_live_camera_looks_again_with_room_around_the_picture():
+    js = (Path(__file__).parents[1] / "api/static/facedetect/camera_guide.js").read_text()
+    assert "await detect(frame, true)" in js and 'LIVE_HINTS.too_close, ["too_close"]' in js
