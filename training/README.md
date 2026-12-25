@@ -90,7 +90,7 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   Training on the author's labels raises macro F1 by 0.03, almost all from hyperpigmentation (F1 0.42 → 0.64);
   ranking ability (ROC-AUC) is unchanged. Results: `results/skin_concerns_v2_author/`,
   `results/v2_photos_author_labels/` (v2's scores).
-- **v2_author with test-time augmentation (what the app runs).** The app runs v2_author's weights, averaging
+- **v2_author with test-time augmentation (what the app ran until v2_author_recheck replaced it, below).** The app ran v2_author's weights, averaging
   each photo with its mirror image, with thresholds re-tuned on the validation photos with the author's labels
   (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). On the same 237 test photos (author's labels):
 
@@ -107,6 +107,46 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   wrinkles thresholds are 0.05. Results: `results/v2_photos_author_labels/comparison.csv` and
   `per_concern.csv`. Note: in that run the rows labelled v4 are identical to v2's, so the file loaded
   as v4 was a copy of v2's weights; use the v2 vs v4 table above for v4.
+- **Wrinkle recheck.** The author rechecked every photo labelled with wrinkles (`annotate_colab.ipynb` section 2c)
+  against the annotation guideline: lines that stay when the face is relaxed count, a crease that appears only
+  while smiling or squinting does not. 363 photos were rechecked: wrinkles were removed from 163 and added to
+  none (359 → 196), clear-skin photos rose from 106 to 148, and three other labels changed (acne +1,
+  blackheads −1, enlarged pores −1). Labels: `data/labels/v2_photos_author_rechecked.csv` (v2's 702 photos;
+  699 usable: 264 training, 198 validation, 237 test).
+- **Hyperparameter experiments on the rechecked labels** (`retrain_experiments_colab.ipynb`). The baseline is
+  v2_author's settings retrained on the rechecked labels; each run changes one setting, chosen by validation
+  mean ROC-AUC. Single image (no mirror), same 237 test photos with the rechecked labels:
+
+  | Experiment | Run | Val mean ROC-AUC | Test macro F1 | Test mean ROC-AUC | Clear-skin false alarms (22) |
+  |---|---|---:|---:|---:|---:|
+  | Baseline | 224, lr 2e-4, unknown weight 0.1 | 0.774 | 0.629 | 0.801 | 50% |
+  | A. Image size | 288 | 0.767 | 0.591 | 0.784 | 50% |
+  | | 320 | 0.767 | 0.630 | 0.797 | 45% |
+  | B. Learning rate | **1e-4 (selected)** | **0.784** | 0.631 | 0.794 | 55% |
+  | | 3e-4 | 0.770 | 0.619 | 0.780 | 27% |
+  | C. Unknown-label weight | 0.0 | 0.762 | 0.581 | 0.740 | 18% |
+  | | 0.3 | 0.763 | 0.595 | 0.785 | 68% |
+
+  Image size and unknown-label weight keep their baseline values; learning rate 1e-4 wins on validation, by a
+  small margin (+0.01), and is level with the baseline on test. Since only one setting changed, the selected
+  run is the final model. Results: `results/author_recheck_experiments/experiment_results.csv`.
+- **v2_author_recheck (what the app runs).** The learning-rate-1e-4 run, scored with and without mirror
+  averaging and with a threshold rule that caps clear-skin false alarms on validation
+  (`results/author_recheck_experiments/final_model_comparison.csv`, `final_model_per_concern.csv`):
+
+  | Mirror averaging, thresholds | Val macro F1 | Test macro F1 | Test precision / recall | Clear-skin false alarms (22) |
+  |---|---:|---:|---:|---:|
+  | Single image, best F1 | 0.631 | 0.631 | 0.661 / 0.626 | 50% |
+  | **Mirror, best F1 (the app)** | 0.629 | **0.637** | 0.656 / **0.647** | 50% |
+  | Mirror, false alarms ≤ 30% | 0.572 | 0.549 | 0.715 / 0.501 | 5% |
+  | Mirror, false alarms ≤ 20% | 0.573 | 0.544 | 0.717 / 0.497 | 0% |
+  | Mirror, false alarms ≤ 10% | 0.553 | 0.528 | 0.730 / 0.486 | 0% |
+
+  Mirror averaging makes no clear difference on validation (macro F1 −0.002) and a small one on test (+0.006);
+  the app keeps it. Capping false alarms removes them almost entirely but costs about 0.09 macro F1 on test,
+  mostly by missing hyperpigmentation (recall 0.59 → 0.18 at ≤ 20%), so the app keeps the best-F1 thresholds
+  (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). These scores use the rechecked answer key, so they are not
+  directly comparable with v2_author's 0.645 above, which was scored on the labels before the recheck.
 - **Unlabelled close-ups and Roboflow images still train the model:** their folder concern or
   boxed concerns are known positives; their other concerns are weak negatives (loss weight 0.1).
   Unlabelled full faces are skipped.

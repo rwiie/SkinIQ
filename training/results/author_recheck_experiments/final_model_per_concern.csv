@@ -1,0 +1,55 @@
+model,setup,thresholds,concern,threshold,precision,recall,f1,roc_auc,pr_auc,positives,negatives
+final,single image,stored in checkpoint,acne,0.35,0.7105,0.7788,0.7431,0.8467,0.8364,104,133
+final,single image,stored in checkpoint,blackheads,0.65,0.5946,0.6111,0.6027,0.8926,0.7178,36,201
+final,single image,stored in checkpoint,hyperpigmentation,0.05,0.6917,0.6241,0.6561,0.6713,0.7334,133,104
+final,single image,stored in checkpoint,redness,0.35,0.8485,0.4444,0.5833,0.7327,0.6743,63,174
+final,single image,stored in checkpoint,enlarged_pores,0.7,0.5932,0.625,0.6087,0.8407,0.6619,56,181
+final,single image,stored in checkpoint,wrinkles,0.15,0.5294,0.6716,0.5921,0.7784,0.6575,67,170
+final,single image,retuned on these val labels,acne,0.35,0.7105,0.7788,0.7431,0.8467,0.8364,104,133
+final,single image,retuned on these val labels,blackheads,0.65,0.5946,0.6111,0.6027,0.8926,0.7178,36,201
+final,single image,retuned on these val labels,hyperpigmentation,0.05,0.6917,0.6241,0.6561,0.6713,0.7334,133,104
+final,single image,retuned on these val labels,redness,0.35,0.8485,0.4444,0.5833,0.7327,0.6743,63,174
+final,single image,retuned on these val labels,enlarged_pores,0.7,0.5932,0.625,0.6087,0.8407,0.6619,56,181
+final,single image,retuned on these val labels,wrinkles,0.15,0.5294,0.6716,0.5921,0.7784,0.6575,67,170
+final,single image,"retuned, clear false alarms <= 30%",acne,0.75,0.8101,0.6154,0.6995,0.8467,0.8364,104,133
+final,single image,"retuned, clear false alarms <= 30%",blackheads,0.75,0.6667,0.6111,0.6377,0.8926,0.7178,36,201
+final,single image,"retuned, clear false alarms <= 30%",hyperpigmentation,0.45,0.7838,0.218,0.3412,0.6713,0.7334,133,104
+final,single image,"retuned, clear false alarms <= 30%",redness,0.9,0.9545,0.3333,0.4941,0.7327,0.6743,63,174
+final,single image,"retuned, clear false alarms <= 30%",enlarged_pores,0.7,0.5932,0.625,0.6087,0.8407,0.6619,56,181
+final,single image,"retuned, clear false alarms <= 30%",wrinkles,0.15,0.5294,0.6716,0.5921,0.7784,0.6575,67,170
+final,single image,"retuned, clear false alarms <= 20%",acne,0.75,0.8101,0.6154,0.6995,0.8467,0.8364,104,133
+final,single image,"retuned, clear false alarms <= 20%",blackheads,0.75,0.6667,0.6111,0.6377,0.8926,0.7178,36,201
+final,single image,"retuned, clear false alarms <= 20%",hyperpigmentation,0.6,0.8889,0.1805,0.3,0.6713,0.7334,133,104
+final,single image,"retuned, clear false alarms <= 20%",redness,0.9,0.9545,0.3333,0.4941,0.7327,0.6743,63,174
+final,single image,"retuned, clear false alarms <= 20%",enlarged_pores,0.7,0.5932,0.625,0.6087,0.8407,0.6619,56,181
+final,single image,"retuned, clear false alarms <= 20%",wrinkles,0.15,0.5294,0.6716,0.5921,0.7784,0.6575,67,170
+final,single image,"retuned, clear false alarms <= 10%",acne,0.85,0.8406,0.5577,0.6705,0.8467,0.8364,104,133
+final,single image,"retuned, clear false alarms <= 10%",blackheads,0.75,0.6667,0.6111,0.6377,0.8926,0.7178,36,201
+final,single image,"retuned, clear false alarms <= 10%",hyperpigmentation,0.85,0.9286,0.0977,0.1769,0.6713,0.7334,133,104
+final,single image,"retuned, clear false alarms <= 10%",redness,0.9,0.9545,0.3333,0.4941,0.7327,0.6743,63,174
+final,single image,"retuned, clear false alarms <= 10%",enlarged_pores,0.85,0.6,0.4821,0.5347,0.8407,0.6619,56,181
+final,single image,"retuned, clear false alarms <= 10%",wrinkles,0.4,0.6471,0.4925,0.5593,0.7784,0.6575,67,170
+final,mirror averaging,retuned on these val labels,acne,0.4,0.7054,0.7596,0.7315,0.8462,0.8335,104,133
+final,mirror averaging,retuned on these val labels,blackheads,0.55,0.5909,0.7222,0.65,0.9031,0.73,36,201
+final,mirror averaging,retuned on these val labels,hyperpigmentation,0.05,0.6752,0.594,0.632,0.6684,0.7291,133,104
+final,mirror averaging,retuned on these val labels,redness,0.25,0.8485,0.4444,0.5833,0.7312,0.6736,63,174
+final,mirror averaging,retuned on these val labels,enlarged_pores,0.65,0.5714,0.6429,0.605,0.8375,0.6569,56,181
+final,mirror averaging,retuned on these val labels,wrinkles,0.15,0.5455,0.7164,0.6194,0.7759,0.6517,67,170
+final,mirror averaging,"retuned, clear false alarms <= 30%",acne,0.4,0.7054,0.7596,0.7315,0.8462,0.8335,104,133
+final,mirror averaging,"retuned, clear false alarms <= 30%",blackheads,0.7,0.6286,0.6111,0.6197,0.9031,0.73,36,201
+final,mirror averaging,"retuned, clear false alarms <= 30%",hyperpigmentation,0.5,0.8438,0.203,0.3273,0.6684,0.7291,133,104
+final,mirror averaging,"retuned, clear false alarms <= 30%",redness,0.9,0.9545,0.3333,0.4941,0.7312,0.6736,63,174
+final,mirror averaging,"retuned, clear false alarms <= 30%",enlarged_pores,0.7,0.5763,0.6071,0.5913,0.8375,0.6569,56,181
+final,mirror averaging,"retuned, clear false alarms <= 30%",wrinkles,0.35,0.5789,0.4925,0.5323,0.7759,0.6517,67,170
+final,mirror averaging,"retuned, clear false alarms <= 20%",acne,0.4,0.7054,0.7596,0.7315,0.8462,0.8335,104,133
+final,mirror averaging,"retuned, clear false alarms <= 20%",blackheads,0.7,0.6286,0.6111,0.6197,0.9031,0.73,36,201
+final,mirror averaging,"retuned, clear false alarms <= 20%",hyperpigmentation,0.55,0.8571,0.1805,0.2981,0.6684,0.7291,133,104
+final,mirror averaging,"retuned, clear false alarms <= 20%",redness,0.9,0.9545,0.3333,0.4941,0.7312,0.6736,63,174
+final,mirror averaging,"retuned, clear false alarms <= 20%",enlarged_pores,0.7,0.5763,0.6071,0.5913,0.8375,0.6569,56,181
+final,mirror averaging,"retuned, clear false alarms <= 20%",wrinkles,0.35,0.5789,0.4925,0.5323,0.7759,0.6517,67,170
+final,mirror averaging,"retuned, clear false alarms <= 10%",acne,0.4,0.7054,0.7596,0.7315,0.8462,0.8335,104,133
+final,mirror averaging,"retuned, clear false alarms <= 10%",blackheads,0.7,0.6286,0.6111,0.6197,0.9031,0.73,36,201
+final,mirror averaging,"retuned, clear false alarms <= 10%",hyperpigmentation,0.8,0.9375,0.1128,0.2013,0.6684,0.7291,133,104
+final,mirror averaging,"retuned, clear false alarms <= 10%",redness,0.9,0.9545,0.3333,0.4941,0.7312,0.6736,63,174
+final,mirror averaging,"retuned, clear false alarms <= 10%",enlarged_pores,0.7,0.5763,0.6071,0.5913,0.8375,0.6569,56,181
+final,mirror averaging,"retuned, clear false alarms <= 10%",wrinkles,0.35,0.5789,0.4925,0.5323,0.7759,0.6517,67,170

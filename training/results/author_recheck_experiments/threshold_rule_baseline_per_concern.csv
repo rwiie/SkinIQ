@@ -1,0 +1,55 @@
+model,setup,thresholds,concern,threshold,precision,recall,f1,roc_auc,pr_auc,positives,negatives
+baseline,single image,stored in checkpoint,acne,0.7,0.7708,0.7115,0.74,0.8353,0.8204,104,133
+baseline,single image,stored in checkpoint,blackheads,0.65,0.6,0.75,0.6667,0.9128,0.7553,36,201
+baseline,single image,stored in checkpoint,hyperpigmentation,0.05,0.6857,0.5414,0.605,0.6785,0.7407,133,104
+baseline,single image,stored in checkpoint,redness,0.8,0.9615,0.3968,0.5618,0.7805,0.7098,63,174
+baseline,single image,stored in checkpoint,enlarged_pores,0.25,0.5244,0.7679,0.6232,0.8658,0.6825,56,181
+baseline,single image,stored in checkpoint,wrinkles,0.2,0.5056,0.6716,0.5769,0.7335,0.6543,67,170
+baseline,single image,retuned on these val labels,acne,0.7,0.7708,0.7115,0.74,0.8353,0.8204,104,133
+baseline,single image,retuned on these val labels,blackheads,0.65,0.6,0.75,0.6667,0.9128,0.7553,36,201
+baseline,single image,retuned on these val labels,hyperpigmentation,0.05,0.6857,0.5414,0.605,0.6785,0.7407,133,104
+baseline,single image,retuned on these val labels,redness,0.8,0.9615,0.3968,0.5618,0.7805,0.7098,63,174
+baseline,single image,retuned on these val labels,enlarged_pores,0.25,0.5244,0.7679,0.6232,0.8658,0.6825,56,181
+baseline,single image,retuned on these val labels,wrinkles,0.2,0.5056,0.6716,0.5769,0.7335,0.6543,67,170
+baseline,single image,"retuned, clear false alarms <= 30%",acne,0.85,0.7976,0.6442,0.7128,0.8353,0.8204,104,133
+baseline,single image,"retuned, clear false alarms <= 30%",blackheads,0.75,0.6389,0.6389,0.6389,0.9128,0.7553,36,201
+baseline,single image,"retuned, clear false alarms <= 30%",hyperpigmentation,0.4,0.8056,0.218,0.3432,0.6785,0.7407,133,104
+baseline,single image,"retuned, clear false alarms <= 30%",redness,0.8,0.9615,0.3968,0.5618,0.7805,0.7098,63,174
+baseline,single image,"retuned, clear false alarms <= 30%",enlarged_pores,0.25,0.5244,0.7679,0.6232,0.8658,0.6825,56,181
+baseline,single image,"retuned, clear false alarms <= 30%",wrinkles,0.2,0.5056,0.6716,0.5769,0.7335,0.6543,67,170
+baseline,single image,"retuned, clear false alarms <= 20%",acne,0.85,0.7976,0.6442,0.7128,0.8353,0.8204,104,133
+baseline,single image,"retuned, clear false alarms <= 20%",blackheads,0.75,0.6389,0.6389,0.6389,0.9128,0.7553,36,201
+baseline,single image,"retuned, clear false alarms <= 20%",hyperpigmentation,0.45,0.8529,0.218,0.3473,0.6785,0.7407,133,104
+baseline,single image,"retuned, clear false alarms <= 20%",redness,0.8,0.9615,0.3968,0.5618,0.7805,0.7098,63,174
+baseline,single image,"retuned, clear false alarms <= 20%",enlarged_pores,0.25,0.5244,0.7679,0.6232,0.8658,0.6825,56,181
+baseline,single image,"retuned, clear false alarms <= 20%",wrinkles,0.2,0.5056,0.6716,0.5769,0.7335,0.6543,67,170
+baseline,single image,"retuned, clear false alarms <= 10%",acne,0.95,0.8551,0.5673,0.6821,0.8353,0.8204,104,133
+baseline,single image,"retuned, clear false alarms <= 10%",blackheads,0.8,0.697,0.6389,0.6667,0.9128,0.7553,36,201
+baseline,single image,"retuned, clear false alarms <= 10%",hyperpigmentation,0.75,0.9545,0.1579,0.271,0.6785,0.7407,133,104
+baseline,single image,"retuned, clear false alarms <= 10%",redness,0.85,0.9615,0.3968,0.5618,0.7805,0.7098,63,174
+baseline,single image,"retuned, clear false alarms <= 10%",enlarged_pores,0.9,0.6098,0.4464,0.5155,0.8658,0.6825,56,181
+baseline,single image,"retuned, clear false alarms <= 10%",wrinkles,0.8,0.8182,0.2687,0.4045,0.7335,0.6543,67,170
+baseline,mirror averaging,retuned on these val labels,acne,0.55,0.7549,0.7404,0.7476,0.8355,0.8195,104,133
+baseline,mirror averaging,retuned on these val labels,blackheads,0.7,0.641,0.6944,0.6667,0.9196,0.7642,36,201
+baseline,mirror averaging,retuned on these val labels,hyperpigmentation,0.05,0.6762,0.5338,0.5966,0.6756,0.7389,133,104
+baseline,mirror averaging,retuned on these val labels,redness,0.75,0.931,0.4286,0.587,0.7741,0.707,63,174
+baseline,mirror averaging,retuned on these val labels,enlarged_pores,0.25,0.5244,0.7679,0.6232,0.8647,0.6853,56,181
+baseline,mirror averaging,retuned on these val labels,wrinkles,0.2,0.4945,0.6716,0.5696,0.7331,0.653,67,170
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",acne,0.9,0.8125,0.625,0.7065,0.8355,0.8195,104,133
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",blackheads,0.7,0.641,0.6944,0.6667,0.9196,0.7642,36,201
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",hyperpigmentation,0.35,0.7949,0.2331,0.3605,0.6756,0.7389,133,104
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",redness,0.95,0.9583,0.3651,0.5287,0.7741,0.707,63,174
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",enlarged_pores,0.85,0.6,0.4821,0.5347,0.8647,0.6853,56,181
+baseline,mirror averaging,"retuned, clear false alarms <= 30%",wrinkles,0.3,0.56,0.6269,0.5915,0.7331,0.653,67,170
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",acne,0.95,0.8571,0.5769,0.6897,0.8355,0.8195,104,133
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",blackheads,0.7,0.641,0.6944,0.6667,0.9196,0.7642,36,201
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",hyperpigmentation,0.45,0.8485,0.2105,0.3373,0.6756,0.7389,133,104
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",redness,0.95,0.9583,0.3651,0.5287,0.7741,0.707,63,174
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",enlarged_pores,0.85,0.6,0.4821,0.5347,0.8647,0.6853,56,181
+baseline,mirror averaging,"retuned, clear false alarms <= 20%",wrinkles,0.75,0.8696,0.2985,0.4444,0.7331,0.653,67,170
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",acne,0.95,0.8571,0.5769,0.6897,0.8355,0.8195,104,133
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",blackheads,0.7,0.641,0.6944,0.6667,0.9196,0.7642,36,201
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",hyperpigmentation,0.8,0.95,0.1429,0.2484,0.6756,0.7389,133,104
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",redness,0.95,0.9583,0.3651,0.5287,0.7741,0.707,63,174
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",enlarged_pores,0.85,0.6,0.4821,0.5347,0.8647,0.6853,56,181
+baseline,mirror averaging,"retuned, clear false alarms <= 10%",wrinkles,0.75,0.8696,0.2985,0.4444,0.7331,0.653,67,170
