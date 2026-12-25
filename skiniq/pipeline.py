@@ -75,7 +75,7 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
         if key not in _CLASSIFIERS:
             clf = OnnxSkinClassifier.load(onnx)
             if clf.multilabel and clf.source_sha256 == MODEL_SHA256:
-                clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)  # the app's v2 model, as below
+                clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)  # the app's model, as below
             _CLASSIFIERS[key] = clf
         return _CLASSIFIERS[key]
 
@@ -94,7 +94,7 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
 
         clf = SkinClassifier.load(path)
         if Path(path) == SKIN_CONCERN_MODEL and clf.multilabel and sha256(Path(path)) == MODEL_SHA256:
-            # the app's v2 model: run with test-time augmentation and its matching thresholds
+            # the app's model: run with test-time augmentation and its matching thresholds
             clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)
         _CLASSIFIERS[key] = clf
     except ModelUnavailable as e:

@@ -8,7 +8,7 @@ Each model is scored on the annotated test photos (unsure ones left out, as in t
 - "stored": the per-concern thresholds saved in the checkpoint (tuned on the labels it was trained with);
 - "retuned": thresholds re-tuned on the validation photos of --labels (max F1 per concern), as
   training does. This is the fair comparison when the label files differ.
-With --tta each photo is also scored averaged with its mirror image, as the app runs v2.
+With --tta each photo is also scored averaged with its mirror image, as the app runs its model.
 
     python training/evaluate_multilabel.py --labels my_labels.csv \\
         --model v2=models/skin_concerns_v2/model.pt --model v4=models/skin_concerns_v4/model.pt --tta

@@ -49,7 +49,7 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   raising the fully-labelled training files from 680 (265 photos) to 1,067 (406 photos). v3 was
   trained with `train_multilabel_colab.ipynb` (saved to `models/skin_concerns_v3/`, compared with v2).
   Afterwards the author relabelled all 1,099 Claude-labelled photos in `annotate_colab.ipynb` section 2b.
-- **v2 with test-time augmentation (what the app runs).** The v2 weights are unchanged; the app averages
+- **v2 with test-time augmentation (what the app ran until v2_author replaced it, below).** The v2 weights are unchanged; the app averages
   each photo with its mirror image and uses thresholds re-tuned on the validation photos
   (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). On the same 237 test photos: macro F1 0.661 → **0.688**,
   micro F1 0.677 → 0.707, exact match 35.9% → 40.5%, clear-skin false alarms 17.2% → 10.3%
@@ -90,6 +90,23 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   Training on the author's labels raises macro F1 by 0.03, almost all from hyperpigmentation (F1 0.42 → 0.64);
   ranking ability (ROC-AUC) is unchanged. Results: `results/skin_concerns_v2_author/`,
   `results/v2_photos_author_labels/` (v2's scores).
+- **v2_author with test-time augmentation (what the app runs).** The app runs v2_author's weights, averaging
+  each photo with its mirror image, with thresholds re-tuned on the validation photos with the author's labels
+  (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). On the same 237 test photos (author's labels):
+
+  | | v2 | v2 + mirror | v2_author | v2_author + mirror |
+  |---|---:|---:|---:|---:|
+  | Macro F1 | 0.594 | 0.594 | 0.624 | **0.645** |
+  | Micro F1 | 0.595 | 0.598 | 0.640 | **0.652** |
+  | Exact match | 16.9% | 16.5% | 20.3% | **20.7%** |
+  | Hamming loss | 0.266 | 0.267 | 0.245 | **0.242** |
+  | Clear-skin false alarms (16 photos) | **31%** | 38% | 56% | 50% |
+
+  Mirror averaging helps v2_author (+0.02) but not v2 on these labels. The trade-off: more concerns are
+  caught, but half of the clear-skin test photos still get a false alarm; the hyperpigmentation and
+  wrinkles thresholds are 0.05. Results: `results/v2_photos_author_labels/comparison.csv` and
+  `per_concern.csv`. Note: in that run the rows labelled v4 are identical to v2's, so the file loaded
+  as v4 was a copy of v2's weights; use the v2 vs v4 table above for v4.
 - **Unlabelled close-ups and Roboflow images still train the model:** their folder concern or
   boxed concerns are known positives; their other concerns are weak negatives (loss weight 0.1).
   Unlabelled full faces are skipped.

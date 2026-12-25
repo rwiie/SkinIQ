@@ -16,17 +16,19 @@ import requests
 from skiniq.config import MODELS_DIR
 
 SKIN_CONCERN_MODEL = MODELS_DIR / "skin_concerns" / "model.pt"
-# Multi-label skin concern model v2 (training/results/skin_concerns_v2), shared on Google Drive
+# Multi-label skin concern model v2_author (training/results/skin_concerns_v2_author): v2's photos and
+# settings, trained on the author's own labels. Shared on Google Drive.
 MODEL_URL = os.environ.get(
     "SKINIQ_MODEL_URL",
-    "https://drive.usercontent.google.com/download?id=1uGmAZtnQp62_kSLDpwrxu0Rh5LB52CJn&export=download&confirm=t",
+    "https://drive.usercontent.google.com/download?id=1jVSFU9jQZso6rG3Ax6Ar7YbpQmklAb3t&export=download&confirm=t",
 )
-MODEL_SHA256 = "41eb371460564dff080c1e1dd5062798c55746a48b7ba5141fd717a34540581a"
-# v2 is run with test-time augmentation (the photo and its mirror image, averaged). Thresholds for that
-# set-up were re-tuned on the validation photos (max F1 per concern), as in training; on the test photos
-# this raised macro F1 from 0.661 to 0.688 (training/results/skin_concerns_v2_tta/).
-TTA_THRESHOLDS = {"acne": 0.55, "blackheads": 0.35, "hyperpigmentation": 0.30, "redness": 0.55,
-                  "enlarged_pores": 0.45, "wrinkles": 0.30}
+MODEL_SHA256 = "816b66f203899296eb70c255e2486907407e621caa1b106fc29db55d7a7def18"
+# The model is run with test-time augmentation (the photo and its mirror image, averaged). Thresholds for
+# that set-up were re-tuned on the validation photos with the author's labels (max F1 per concern), as in
+# training; on the 237 test photos (author's labels) this raised macro F1 from 0.624 to 0.645
+# (training/results/v2_photos_author_labels/comparison.csv, "v2_your_labels, mirror averaging").
+TTA_THRESHOLDS = {"acne": 0.65, "blackheads": 0.60, "hyperpigmentation": 0.05, "redness": 0.50,
+                  "enlarged_pores": 0.35, "wrinkles": 0.05}
 TIMEOUT_S = 60
 
 
