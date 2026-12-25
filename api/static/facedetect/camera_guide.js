@@ -472,7 +472,6 @@ function visibleRegion(video, stage, box) {
     const s = stage.getBoundingClientRect(), b = box.getBoundingClientRect();
     bx = b.left - s.left; by = b.top - s.top; bw = b.width; bh = b.height;
   }
-  bx = SW - bx - bw;   // the video is shown mirrored
   const x = Math.max(0, (bx - ox) / scale), y = Math.max(0, (by - oy) / scale);
   return [x, y, Math.min(vw - x, bw / scale), Math.min(vh - y, bh / scale)];
 }
