@@ -89,11 +89,11 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
           {a.sensitive && <p className="mt-4 inline-block rounded-full bg-clay px-4 py-1.5 text-sm text-warn">Sensitive skin</p>}
         </FlipReveal></div>
         <div className="md:pt-6">
-          <p className="max-w-[60ch]">{typeFromAnswers}</p>
+          <p className="max-w-[60ch] text-justify">{typeFromAnswers}</p>
           {a.skin_type_reasons.length > 0 && (
             <ul className="mt-4 space-y-1 text-sm text-ink-soft">{a.skin_type_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           )}
-          {typeMeaning && <p className="mt-4 max-w-[60ch]">{typeMeaning}</p>}
+          {typeMeaning && <p className="mt-4 max-w-[60ch] text-justify">{typeMeaning}</p>}
         </div>
       </section>
 

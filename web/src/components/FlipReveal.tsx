@@ -1,29 +1,39 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Wordmark } from './ui'
-import { EASE_OUT } from './motion'
 
 const CARD = 'col-start-1 row-start-1 rounded-[8px]'
+const HALF = 0.18   // seconds for each half of a turn
 
-/** The result card turns over once, from the Skin Notes face to the answer: a small earned reveal.
- *  Two half-turns (back face away to 90 deg, then the answer in from -90 deg), so no face ever relies on
- *  backface-visibility. 0.6 s in all. */
+/** The result card: it opens on the powder-blue "skin notes." face and turns over once to the answer (a small
+ *  earned reveal); pressing it turns it over again, either way. Each turn is two half-turns (the face shown goes
+ *  away to 90 deg, then the other comes in from -90 deg), so no face relies on backface-visibility. The answer
+ *  stays in the page (and is read by screen readers) whichever face is up; turning the card is only a flourish. */
 export function FlipReveal({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
-  const [turned, setTurned] = useState(false)   // the back face is removed once it has turned away
-  const front = <div className="p-6 sm:p-7">{children}</div>
-  if (reduce) return <div className={`${CARD} bg-ivory`}>{front}</div>
+  const [answer, setAnswer] = useState(!!reduce)   // which face is up
+  const [turned, setTurned] = useState(false)     // false until the first turn: the name face shows without animating
+  useEffect(() => {
+    if (reduce) return
+    const t = setTimeout(() => { setTurned(true); setAnswer(true) }, 350)
+    return () => clearTimeout(t)
+  }, [reduce])
+
+  const out = { rotateY: [0, 90], transition: reduce ? { duration: 0 } : { duration: HALF, ease: 'easeIn' as const } }
+  const into = { rotateY: [-90, 0], transition: reduce ? { duration: 0 } : { duration: HALF, delay: HALF, ease: 'easeOut' as const } }
+  const flip = () => { setTurned(true); setAnswer((v) => !v) }
+
   return (
-    <div className="grid [perspective:1400px]">
-      {!turned && <motion.div aria-hidden="true" className={`${CARD} pointer-events-none flex items-center justify-center bg-deep text-white`}
-        onAnimationComplete={() => setTurned(true)}
-        initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 90, opacity: 0 }}
-        transition={{ rotateY: { duration: 0.3, delay: 0.35, ease: [0.55, 0, 1, 0.45] }, opacity: { duration: 0, delay: 0.65 } }}>
-        <Wordmark className="text-5xl" />
-      </motion.div>}
-      <motion.div className={`${CARD} bg-ivory`} initial={{ rotateY: -90 }} animate={{ rotateY: 0 }}
-        transition={{ duration: 0.35, delay: 0.65, ease: EASE_OUT }}>
-        {front}
+    <div onClick={flip} title="Press to turn the card over" className="grid cursor-pointer select-none [perspective:1400px]">
+      <motion.div className={`${CARD} bg-ivory p-6 sm:p-7`}
+        initial={{ rotateY: answer ? 0 : 90 }} animate={turned ? (answer ? into : out) : undefined}>
+        {children}
+      </motion.div>
+      <motion.div aria-hidden="true"
+        className={`${CARD} pointer-events-none flex items-center justify-center overflow-hidden bg-sage px-[6%] text-ink [container-type:inline-size]`}
+        initial={{ rotateY: answer ? 90 : 0 }} animate={turned ? (answer ? out : into) : undefined}>
+        {/* "skin notes." is 4.75 em wide in Bodoni Moda: the size that fills the card's width (less the padding) */}
+        <Wordmark className="whitespace-nowrap text-[calc(100cqw/4.75)] leading-none" />
       </motion.div>
     </div>
   )

@@ -20,7 +20,7 @@ export function Pill({ tone = 'ink', className = '', ...rest }: PillProps) {
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-display font-normal tracking-[-0.01em] ${className}`}>
-      Skin Notes
+      skin notes.
     </span>
   )
 }
