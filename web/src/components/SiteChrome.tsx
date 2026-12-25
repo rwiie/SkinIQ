@@ -31,11 +31,45 @@ export function SiteHeader({ nav = [], onHome }: { nav?: NavItem[]; onHome: () =
   )
 }
 
-/** Mist-blue footer: what Skin Notes is, links, the medical note, and the name set large across the page. */
+// The looped line across the top of the footer: one stroke that makes a small loop at the top and a tall loop at the
+// bottom, then crosses itself on the way to the next pair. A curve with x = K t - B sin 2t - C sin t (it runs back
+// near both ends of each swing, which makes the loops) and y = -A cos t - E cos 3t (rounder loops). One period is
+// drawn with its neighbours and tiled with an SVG pattern, so the line runs on at any width.
+const LOOP = { K: 20, B: 40, C: -12, A: 130, E: 10 }
+const PERIOD = 2 * Math.PI * LOOP.K
+const LOOP_TOP = -146, LOOP_HEIGHT = 292   // the curve's extent in y (±140) plus half the stroke, so the loops touch the edges
+const LOOP_PATH = (() => {
+  const { K, B, C, A, E } = LOOP, steps = 72, pts: string[] = []
+  for (let i = -steps; i <= 2 * steps; i++) {       // the period before, this one and the next
+    const t = (i / steps) * 2 * Math.PI
+    pts.push(`${(K * t - B * Math.sin(2 * t) - C * Math.sin(t)).toFixed(1)} ${(-A * Math.cos(t) - E * Math.cos(3 * t)).toFixed(1)}`)
+  }
+  return 'M' + pts.join('L')
+})()
+
+function FooterLoops() {
+  const tiles = 120   // wider than any screen once scaled to the line's height
+  return (
+    <svg aria-hidden="true" focusable="false" className="block h-[clamp(4rem,8vw,6.5rem)] w-full text-ink"
+      viewBox={`0 ${LOOP_TOP} ${tiles * PERIOD} ${LOOP_HEIGHT}`} preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="footer-loops" patternUnits="userSpaceOnUse" x="0" y={LOOP_TOP} width={PERIOD} height={LOOP_HEIGHT}>
+          <path d={LOOP_PATH} transform={`translate(0 ${-LOOP_TOP})`} fill="none"
+            stroke="currentColor" strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" />
+        </pattern>
+      </defs>
+      <rect x="0" y={LOOP_TOP} width={tiles * PERIOD} height={LOOP_HEIGHT} fill="url(#footer-loops)" />
+    </svg>
+  )
+}
+
+/** Mist-blue footer: the looped line, what Skin Notes is, links, the medical note, and the name set large across
+ *  the page. */
 export function SiteFooter({ nav = [] }: { nav?: NavItem[] }) {
   return (
     <footer className="mt-24 bg-mist text-ink">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-14 sm:grid-cols-3 sm:px-8">
+      <FooterLoops />
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-12 sm:grid-cols-3 sm:px-8 sm:pt-14">
         <div>
           <h2 className="font-sans text-[0.75rem] font-medium uppercase tracking-[0.16em]">Skin Notes</h2>
           <p className="mt-3 text-justify text-[0.95rem]">
