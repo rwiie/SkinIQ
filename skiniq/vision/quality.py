@@ -49,7 +49,7 @@ FRAMING = {
     "min_centre_y": 0.25, "max_centre_y": 0.55,
     "max_chin": 0.92,          # bottom of the face box: the chin stays in the photo with a little room
     "edge_margin": 0.02,       # the face box must not touch the photo's edges
-    "max_roll_deg": 15.0,      # head tilted sideways
+    "max_roll_deg": 10.0,      # head tilted sideways (eye line more than 10° off level)
     "max_yaw": 0.25,           # nose off the eye midline, as a share of the eye distance (~15°): head turned
 }
 

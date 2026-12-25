@@ -76,6 +76,9 @@ def _face(cx=0.5, cy=0.42, h=0.55, width=640, height=480, roll=0.0, yaw=0.0):
     (_face(cx=0.8), ["off_centre"]),
     (_face(cy=0.15, h=0.55), ["cut_off"]),
     (_face(roll=25), ["tilted"]),
+    (_face(roll=12), ["tilted"]),                       # a slight tilt (over 10°) is flagged too
+    (_face(roll=-12), ["tilted"]),                      # either way
+    (_face(roll=8), []),                                # small wobble below 10° is fine
     (_face(yaw=0.4), ["turned"]),
 ])
 def test_head_and_shoulders_framing(face, codes):
