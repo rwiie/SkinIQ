@@ -33,7 +33,7 @@ def test_mirror_averaging_averages_photo_and_mirror():
     assert abs(mirrored[0, 0] - expected.item()) < 1e-6
 
 
-def test_scores_a_checkpoint_against_another_label_file(tmp_path):
+def _train_tiny(tmp_path):
     rows_c, rows_t, labels = [], [], []
     for g in range(24):
         split = "train" if g < 12 else "val" if g < 18 else "test"
@@ -47,6 +47,11 @@ def test_scores_a_checkpoint_against_another_label_file(tmp_path):
     tm.main(["--labels", str(tmp_path / "labels.csv"), "--data-dir", str(tmp_path), "--out-dir", str(tmp_path / "m"),
              "--model", "tf_efficientnetv2_b0", "--no-pretrained", "--img-size", "32", "--epochs", "1",
              "--batch-size", "8", "--num-workers", "0", "--min-val-photos", "5"])
+    return labels
+
+
+def test_scores_a_checkpoint_against_another_label_file(tmp_path):
+    labels = _train_tiny(tmp_path)
 
     # A second answer key: every test and validation face now also has redness
     relabelled = pd.DataFrame(labels)
@@ -64,3 +69,17 @@ def test_scores_a_checkpoint_against_another_label_file(tmp_path):
     per = pd.read_csv(tmp_path / "out" / "per_concern.csv")
     assert (per[per.concern == "redness"].positives == 12).all()  # scored against the new labels
     assert (tmp_path / "out" / "comparison.csv").exists()
+
+
+def test_threshold_rule_adds_capped_rows_that_respect_the_limit_on_validation(tmp_path):
+    _train_tiny(tmp_path)
+    result = em.main(["--labels", str(tmp_path / "labels.csv"), "--data-dir", str(tmp_path),
+                      "--model", f"tiny={tmp_path / 'm' / 'skin_concerns' / 'model.pt'}",
+                      "--max-clear-false-alarm", "0.2", "0",
+                      "--out-dir", str(tmp_path / "out"), "--batch-size", "8", "--num-workers", "0"])
+    assert list(result.thresholds) == ["stored in checkpoint", "retuned on these val labels",
+                                       "retuned, clear false alarms <= 20%", "retuned, clear false alarms <= 0%"]
+    capped = result[result.thresholds.str.startswith("retuned, clear")]
+    for limit, (rate, values) in zip([0.2, 0.0], zip(capped.val_clear_false_alarm_rate, capped.threshold_values)):
+        assert rate <= limit or values.count("0.95") == len(C)  # under the limit, or every threshold at the top
+    assert {"val_macro_f1", "val_clear_false_alarm_rate"} <= set(result.columns)

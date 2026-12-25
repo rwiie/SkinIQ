@@ -236,3 +236,47 @@ def test_unsure_training_photos_are_skipped_but_unsure_test_photos_kept(tmp_path
     ]).to_csv(tmp_path / "labels.csv", index=False)
     keys = set(tm.build_table(tmp_path, tmp_path / "labels.csv").key)
     assert "skin_type:0" not in keys and {"skin_type:1", "skin_type:2"} <= keys
+
+
+def _clear_skin_false_alarm_case():
+    """50 photos: 40 with hyperpigmentation, 10 clear. Many true cases score low, so the best-F1
+    threshold is low and gives most clear photos a false alarm."""
+    rng = np.random.default_rng(0)
+    y = np.zeros((50, len(C)))
+    h = C.index("hyperpigmentation")
+    y[:40, h] = 1
+    probs = np.full((50, len(C)), 0.01)
+    probs[:40, h] = rng.uniform(0.06, 0.6, 40)
+    probs[40:, h] = rng.uniform(0.06, 0.3, 10)
+    return probs, y, h
+
+
+def test_clear_false_alarm_rate_counts_clear_photos_given_a_concern():
+    probs, y, h = _clear_skin_false_alarm_case()
+    assert tm.clear_false_alarm_rate(probs, y, {c: 0.05 for c in C}) == 1.0
+    assert tm.clear_false_alarm_rate(probs, y, {c: 0.95 for c in C}) == 0.0
+    assert tm.clear_false_alarm_rate(probs[:20], y[:20], {c: 0.05 for c in C}) == 0.0  # no clear photos
+
+
+@pytest.mark.parametrize("limit", [0.3, 0.2, 0.1])
+def test_capped_thresholds_keep_clear_false_alarms_under_the_limit(limit):
+    probs, y, h = _clear_skin_false_alarm_case()
+    best = tm.tune_thresholds(probs, y)
+    assert tm.clear_false_alarm_rate(probs, y, best) > limit  # the case needs capping
+    capped = tm.tune_thresholds_capped(probs, y, limit)
+    assert tm.clear_false_alarm_rate(probs, y, capped) <= limit
+    assert capped["hyperpigmentation"] > best["hyperpigmentation"]
+    assert all(capped[c] >= best[c] for c in C)  # thresholds are only ever raised
+
+
+def test_capped_thresholds_unchanged_when_already_under_the_limit():
+    probs, y, h = _clear_skin_false_alarm_case()
+    assert tm.tune_thresholds_capped(probs, y, 1.0) == tm.tune_thresholds(probs, y)
+
+
+def test_capped_thresholds_stop_at_the_top_of_the_grid():
+    y = np.zeros((10, len(C)))
+    y[:5, 0] = 1
+    probs = np.full((10, len(C)), 0.99)  # clear photos score 0.99: no threshold can remove the alarm
+    capped = tm.tune_thresholds_capped(probs, y, 0.0)
+    assert all(t <= 0.95 for t in capped.values())

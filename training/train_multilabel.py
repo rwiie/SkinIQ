@@ -151,6 +151,44 @@ def tune_thresholds(probs: np.ndarray, y: np.ndarray, default: float = 0.5) -> d
     return out
 
 
+def clear_false_alarm_rate(probs: np.ndarray, y: np.ndarray, thresholds: dict[str, float]) -> float:
+    """Share of clear-skin photos (no concern) given at least one concern; 0 when there are none."""
+    clear = y.sum(axis=1) == 0
+    if not clear.any():
+        return 0.0
+    pred = np.stack([probs[clear, j] >= thresholds[c] for j, c in enumerate(C)], axis=1)
+    return float(pred.any(axis=1).mean())
+
+
+def tune_thresholds_capped(probs: np.ndarray, y: np.ndarray, max_clear_false_alarm: float) -> dict[str, float]:
+    """Best-F1 thresholds, then raised one 0.05 step at a time until no more than `max_clear_false_alarm`
+    of the clear-skin validation photos get a concern. Each step raises the concern whose raise costs the
+    least validation macro F1 per false alarm removed (or, when no single raise removes one, costs the
+    least F1). Stops early if every threshold is at 0.95."""
+    thr = tune_thresholds(probs, y)
+
+    def macro_f1(t):
+        pred = np.stack([probs[:, j] >= t[c] for j, c in enumerate(C)], axis=1)
+        return f1_score(y, pred, average="macro", zero_division=0)
+
+    while clear_false_alarm_rate(probs, y, thr) > max_clear_false_alarm:
+        fa, f1 = clear_false_alarm_rate(probs, y, thr), macro_f1(thr)
+        options = []
+        for c in C:
+            if thr[c] >= 0.95:
+                continue
+            t2 = {**thr, c: round(min(thr[c] + 0.05, 0.95), 2)}
+            options.append((fa - clear_false_alarm_rate(probs, y, t2), f1 - macro_f1(t2), t2))
+        if not options:
+            break
+        helpful = [o for o in options if o[0] > 0]
+        if helpful:
+            thr = min(helpful, key=lambda o: (o[1] / o[0], -o[0]))[2]
+        else:
+            thr = min(options, key=lambda o: o[1])[2]
+    return thr
+
+
 def per_concern_metrics(probs: np.ndarray, y: np.ndarray, thresholds: dict[str, float]) -> pd.DataFrame:
     rows = []
     for j, c in enumerate(C):
