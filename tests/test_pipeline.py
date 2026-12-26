@@ -283,8 +283,14 @@ def test_eye_mask_only_when_wrinkles_detected(answers, selfie, kl_afternoon):
         return [s["step"] for s in r["routine"]["evening"]]
     assert "eye_mask" not in steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier()))
     assert "eye_mask" not in steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.35)))
-    wrinkles = steps(analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9)))
+    wrinkles = steps(analyse(answers(age_group="26_35"), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9)))
     assert wrinkles.index("sheet_mask") < wrinkles.index("eye_mask") < wrinkles.index("moisturizer")
+
+
+def test_no_eye_mask_under_26_even_if_the_photo_shows_wrinkles(answers, selfie, kl_afternoon):
+    r = analyse(answers(age_group="18_25"), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
+    assert "eye_mask" not in [s["step"] for s in r["routine"]["evening"]]
+    assert "wrinkles" not in [c["concern"] for c in r["skin_analysis"]["concerns"]]
 
 
 def test_cleanser_is_named_for_its_routine(answers, kl_afternoon):
@@ -295,7 +301,7 @@ def test_cleanser_is_named_for_its_routine(answers, kl_afternoon):
 
 
 def test_eye_mask_is_explained_by_wrinkles_only(answers, selfie, kl_afternoon):
-    r = analyse(answers(), image=selfie, environment=kl_afternoon,
+    r = analyse(answers(age_group="26_35"), image=selfie, environment=kl_afternoon,
                 classifier=FakeClassifier(acne=0.9, redness=0.8, wrinkles=0.9))
     eye = [s for s in r["routine"]["evening"] if s["step"] == "eye_mask"]
     assert len(eye) == 1
@@ -388,7 +394,7 @@ def test_results_pdf_keeps_the_arrow(answers, kl_afternoon):
 
 
 def test_eye_mask_is_tagged_optional(answers, selfie, kl_afternoon):
-    r = analyse(answers(), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
+    r = analyse(answers(age_group="26_35"), selfie, kl_afternoon, classifier=FakeClassifier(wrinkles=0.9))
     eye = [s for s in r["routine"]["evening"] if s["step"] == "eye_mask"]
     assert eye and eye[0]["tag"] == "optional"
 

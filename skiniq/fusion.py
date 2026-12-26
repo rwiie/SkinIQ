@@ -43,6 +43,9 @@ MEDICAL_CONDITIONS = ("rosacea", "eczema", "psoriasis", "dermatitis", "seborrhei
 SENSITIVITY_LEVEL = {"not": 0, "slightly": 1, "moderately": 2, "highly": 3}
 REACTION_SCORE = {"yes": 2 / 3, "sometimes": 1 / 3, "no": 0.0}
 AGE_ORDER = ("18_25", "26_35", "36_49", "50_plus")
+# Fine lines and wrinkles are only reported from this age group up. Under 26, what the photo model
+# reads as wrinkles is far more likely to be an expression line, shadow or skin texture.
+WRINKLES_MIN_AGE_GROUP = "26_35"
 
 GOALS = tuple(QUESTIONS_BY_ID["goals"].options)
 AVOIDABLE = tuple(k for k in QUESTIONS_BY_ID["avoid_ingredients"].options if k not in ("none", "other"))
@@ -216,8 +219,11 @@ def build_usce(
     self_reported["acne"] = max(self_reported["acne"], BREAKOUT_ACNE_SCORE[answers["breakouts"]])
 
     concerns = {}
+    wrinkles_by_age = AGE_ORDER.index(answers["age_group"]) >= AGE_ORDER.index(WRINKLES_MIN_AGE_GROUP)
     for c in SKIN_CONDITIONS:
         photo = image.conditions[c] if image else None
+        if c == "wrinkles" and not wrinkles_by_age:
+            photo = None  # not checked under 26 (see WRINKLES_MIN_AGE_GROUP)
         score = max(photo or 0.0, self_reported[c])
         sources = []
         # the photo counts as evidence from the lower of the "possible" level and the model's own
@@ -227,7 +233,7 @@ def build_usce(
         if self_reported[c] >= CONDITION_POSSIBLE_THRESHOLD:
             sources.append("questionnaire")
         # Photo uses the model's own threshold for this concern; self-report the default
-        photo_status = _status(photo, image.threshold(c)) if image else "none"
+        photo_status = _status(photo, image.threshold(c)) if photo is not None else "none"
         status = max(photo_status, _status(self_reported[c]), key=STATUS_RANK.index)
         concerns[c] = Concern(
             condition=c,
@@ -236,7 +242,7 @@ def build_usce(
             photo=None if photo is None else round(photo, 4),
             self_reported=self_reported[c],
             sources=sources,
-            locations=list(image.locations.get(c, [])) if image else [],
+            locations=list(image.locations.get(c, [])) if photo is not None else [],
             photo_status=photo_status,
         )
 

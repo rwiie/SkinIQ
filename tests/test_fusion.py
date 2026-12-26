@@ -85,7 +85,7 @@ def test_confident_photo_condition_is_detected(answers, image):
 
 def test_unsure_photo_gives_possible_not_detected(answers, image):
     # No "clear skin" class: a spread-out prediction must not be reported as a detection
-    usce = build_usce(answers(), image(redness=0.35, wrinkles=0.3))
+    usce = build_usce(answers(age_group="26_35"), image(redness=0.35, wrinkles=0.3))
     assert usce.detected_conditions == []
     assert usce.possible_conditions == ["redness", "wrinkles"]
 
@@ -395,3 +395,36 @@ def test_no_simple_routine_tip_otherwise(answers):
 ])
 def test_age_tip_comes_last_without_a_simple_routine(answers, age, tip):
     assert _advice(answers, age_group=age)[-1] == tip
+
+
+# ---- wrinkles only from age 26 ------------------------------------------------------------
+
+@pytest.mark.parametrize("age_group", ["18_25"])
+def test_wrinkles_from_the_photo_are_not_reported_under_26(answers, age_group):
+    img = ImageAnalysis(conditions=multi(wrinkles=0.95, acne=0.9), independent=True)
+    usce = build_usce(answers(age_group=age_group), img)
+    w = usce.concerns["wrinkles"]
+    assert w.status == "none" and w.photo_status == "none" and w.photo is None
+    assert w.sources == [] and w.score == 0 and w.locations == []
+    assert "wrinkles" not in usce.detected_conditions + usce.possible_conditions
+    assert usce.concerns["acne"].status == "detected"  # other concerns unaffected
+
+
+@pytest.mark.parametrize("age_group", ["26_35", "36_49", "50_plus"])
+def test_wrinkles_from_the_photo_are_reported_from_26(answers, age_group):
+    img = ImageAnalysis(conditions=multi(wrinkles=0.95), independent=True)
+    w = build_usce(answers(age_group=age_group), img).concerns["wrinkles"]
+    assert w.status == "detected" and w.sources == ["photo"] and w.photo == 0.95
+
+
+def test_under_26_a_possible_wrinkle_is_not_shown_either(answers):
+    img = ImageAnalysis(conditions=multi(wrinkles=0.3), independent=True)
+    assert build_usce(answers(age_group="18_25"), img).concerns["wrinkles"].status == "none"
+    assert build_usce(answers(age_group="26_35"), img).concerns["wrinkles"].status == "possible"
+
+
+def test_under_26_anti_aging_goal_still_works_without_a_wrinkle_detection(answers):
+    """The age rule hides the photo's wrinkle result, not the user's own anti-aging goal."""
+    img = ImageAnalysis(conditions=multi(wrinkles=0.95), independent=True)
+    usce = build_usce(answers(age_group="18_25", goals=["anti_aging"]), img)
+    assert usce.concerns["wrinkles"].status == "none" and "anti_aging" in usce.goals
