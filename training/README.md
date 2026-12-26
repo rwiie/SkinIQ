@@ -51,7 +51,7 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   Afterwards the author relabelled all 1,099 Claude-labelled photos in `annotate_colab.ipynb` section 2b.
 - **v2 with test-time augmentation (what the app ran until v2_author replaced it, below).** The v2 weights are unchanged; the app averages
   each photo with its mirror image and uses thresholds re-tuned on the validation photos
-  (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). On the same 237 test photos: macro F1 0.661 → **0.688**,
+  (then `TTA_THRESHOLDS` in `skiniq/vision/weights.py`). On the same 237 test photos: macro F1 0.661 → **0.688**,
   micro F1 0.677 → 0.707, exact match 35.9% → 40.5%, clear-skin false alarms 17.2% → 10.3%
   (`results/skin_concerns_v2_tta/`). Adding 90% crops as well gave no further gain (0.685).
 - **v3 result and decision: the app keeps v2.** On the same 237 test photos v3 tied v2 on macro F1
@@ -90,9 +90,9 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   Training on the author's labels raises macro F1 by 0.03, almost all from hyperpigmentation (F1 0.42 → 0.64);
   ranking ability (ROC-AUC) is unchanged. Results: `results/skin_concerns_v2_author/`,
   `results/v2_photos_author_labels/` (v2's scores).
-- **v2_author with test-time augmentation (what the app runs).** The app runs v2_author's weights, averaging
+- **v2_author with test-time augmentation (what the app ran until v2_author_soft replaced it, below).** The app ran v2_author's weights, averaging
   each photo with its mirror image, with thresholds re-tuned on the validation photos with the author's labels
-  (`skiniq/vision/weights.py`, `TTA_THRESHOLDS`). On the same 237 test photos (author's labels):
+  (then `TTA_THRESHOLDS` in `skiniq/vision/weights.py`). On the same 237 test photos (author's labels):
 
   | | v2 | v2 + mirror | v2_author | v2_author + mirror |
   |---|---:|---:|---:|---:|
@@ -147,6 +147,22 @@ whose bounding boxes are converted to six image-level labels by `prepare_roboflo
   mostly by missing hyperpigmentation (recall 0.59 → 0.18 at ≤ 20%), so best-F1 thresholds are the better
   choice for this model. These scores use the rechecked answer key, so they are not
   directly comparable with v2_author's 0.645 above, which was scored on the labels before the recheck.
+- **v2_author_soft (what the app runs).** v2_author retrained with one change: on acne close-ups, the unknown
+  redness and hyperpigmentation labels get a soft "maybe" target (redness 0.4, hyperpigmentation 0.7, how often
+  the author's labels show them on photos with acne) instead of a weak "no" (`--soft-unknown`, weight still 0.1).
+  Same 237 test photos with the author's labels (before the recheck), best-F1 thresholds from validation:
+
+  | Model, set-up | Val mean ROC-AUC | Test macro F1 | Precision / recall | Test mean ROC-AUC | Clear-skin false alarms (16) |
+  |---|---:|---:|---:|---:|---:|
+  | v2_author, mirror (the app before) | 0.771 | 0.645 | 0.698 / 0.628 | 0.792 | 50% |
+  | **v2_author_soft, single image (the app)** | **0.788** | **0.654** | 0.637 / **0.682** | 0.804 | **44%** |
+  | v2_author_soft, mirror | 0.786 | 0.650 | 0.660 / 0.663 | 0.806 | 44% |
+
+  Redness ranks better (ROC-AUC 0.79 → 0.87; F1 0.59 → 0.64, recall 0.43 → 0.59). Hyperpigmentation finds more
+  (recall 0.59 → 0.74, F1 0.64 → 0.70) but does not rank better (ROC-AUC 0.70 → 0.68). Enlarged pores F1 drops
+  (0.63 → 0.59). Validation prefers the single image (macro F1 0.646 vs 0.641), so the app runs without mirror
+  averaging (`skiniq/vision/weights.py`, `USE_TTA`, `APP_THRESHOLDS`). Results:
+  `results/skin_concerns_v2_author_soft/`, `results/v2_author_soft_comparison/`.
 - **Unlabelled close-ups and Roboflow images still train the model:** their folder concern or
   boxed concerns are known positives; their other concerns are weak negatives (loss weight 0.1).
   Unlabelled full faces are skipped.

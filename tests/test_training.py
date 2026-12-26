@@ -143,31 +143,36 @@ def test_mirror_tta_averages_the_photo_and_its_mirror(tmp_path):
         assert both[c] == pytest.approx((plain[c] + mirrored[c]) / 2, abs=1e-5)
 
 
-def test_app_model_uses_tta_with_its_own_thresholds():
+def test_app_model_uses_its_own_setup_and_thresholds():
     from skiniq import pipeline
     from skiniq.vision import weights
 
     from skiniq.config import SKIN_CONDITIONS
 
-    assert set(weights.TTA_THRESHOLDS) == set(SKIN_CONDITIONS)
+    assert set(weights.APP_THRESHOLDS) == set(SKIN_CONDITIONS)
     if not weights.SKIN_CONCERN_MODEL.exists():
         pytest.skip("app model not downloaded")
     pipeline._CLASSIFIERS.clear()
     clf = pipeline.load_classifier(download=False)
-    assert clf.tta and clf.thresholds == weights.TTA_THRESHOLDS
+    assert clf.tta == weights.USE_TTA and clf.thresholds == weights.APP_THRESHOLDS
 
 
-def test_app_thresholds_are_v2_authors_mirror_best_f1_thresholds():
-    """TTA_THRESHOLDS come from the saved scoring of the app's model (v2_author, mirror averaging, best F1)."""
+def test_app_thresholds_are_the_soft_models_single_image_best_f1_thresholds():
+    """APP_THRESHOLDS come from the saved scoring of the app's model (v2_author_soft, single image, best F1)."""
     import json
 
     import pandas as pd
 
     from skiniq.vision import weights
 
-    f = pd.read_csv(ROOT / "training" / "results" / "v2_photos_author_labels" / "comparison.csv")
-    row = f[(f.model == "v2_your_labels") & (f.setup == "mirror averaging")].iloc[0]
-    assert json.loads(row.threshold_values) == weights.TTA_THRESHOLDS
+    assert weights.USE_TTA is False
+    f = pd.read_csv(ROOT / "training" / "results" / "v2_author_soft_comparison" / "comparison.csv")
+    row = f[(f.model == "v2_author_soft") & (f.setup == "single image")
+            & (f.thresholds == "retuned on these val labels")].iloc[0]
+    assert json.loads(row.threshold_values) == weights.APP_THRESHOLDS
+    m = json.loads((ROOT / "training" / "results" / "skin_concerns_v2_author_soft" / "metrics.json").read_text())
+    assert m["thresholds"] == weights.APP_THRESHOLDS
+    assert "acne:redness=0.4" in m["settings"]["soft_unknown"] and "acne:hyperpigmentation=0.7" in m["settings"]["soft_unknown"]
 
 
 @pytest.mark.parametrize("notebook", sorted((ROOT / "training").glob("*.ipynb")), ids=lambda p: p.name)

@@ -1,0 +1,118 @@
+{
+  "run_name": "skin_concerns_v2_author_soft",
+  "model": "tf_efficientnetv2_s.in21k_ft_in1k",
+  "best_epoch": 7,
+  "epochs_run": 12,
+  "selected_by": "val mean ROC-AUC",
+  "train_files": 8271,
+  "train_files_fully_annotated": 677,
+  "val": {
+    "photos": 198,
+    "mean_roc_auc": 0.7883,
+    "macro_f1_tuned": 0.6464
+  },
+  "test": {
+    "photos": 237,
+    "macro_f1": 0.6538,
+    "micro_f1": 0.6654,
+    "exact_match": 0.1857,
+    "hamming_loss": 0.2496,
+    "clear_photos": 16,
+    "clear_false_alarm_rate": 0.4375,
+    "multi_concern_photos": 174
+  },
+  "per_concern": {
+    "acne": {
+      "threshold": 0.6,
+      "precision": 0.7327,
+      "recall": 0.7184,
+      "f1": 0.7255,
+      "roc_auc": 0.8331,
+      "pr_auc": 0.7918,
+      "positives": 103,
+      "negatives": 134
+    },
+    "blackheads": {
+      "threshold": 0.5,
+      "precision": 0.5385,
+      "recall": 0.7568,
+      "f1": 0.6292,
+      "roc_auc": 0.9077,
+      "pr_auc": 0.7405,
+      "positives": 37,
+      "negatives": 200
+    },
+    "hyperpigmentation": {
+      "threshold": 0.05,
+      "precision": 0.6622,
+      "recall": 0.7368,
+      "f1": 0.6975,
+      "roc_auc": 0.6782,
+      "pr_auc": 0.7351,
+      "positives": 133,
+      "negatives": 104
+    },
+    "redness": {
+      "threshold": 0.2,
+      "precision": 0.7115,
+      "recall": 0.5873,
+      "f1": 0.6435,
+      "roc_auc": 0.8654,
+      "pr_auc": 0.7754,
+      "positives": 63,
+      "negatives": 174
+    },
+    "enlarged_pores": {
+      "threshold": 0.7,
+      "precision": 0.5763,
+      "recall": 0.5965,
+      "f1": 0.5862,
+      "roc_auc": 0.864,
+      "pr_auc": 0.6776,
+      "positives": 57,
+      "negatives": 180
+    },
+    "wrinkles": {
+      "threshold": 0.05,
+      "precision": 0.5942,
+      "recall": 0.6949,
+      "f1": 0.6406,
+      "roc_auc": 0.6759,
+      "pr_auc": 0.7168,
+      "positives": 118,
+      "negatives": 119
+    }
+  },
+  "thresholds": {
+    "acne": 0.6,
+    "blackheads": 0.5,
+    "hyperpigmentation": 0.05,
+    "redness": 0.2,
+    "enlarged_pores": 0.7,
+    "wrinkles": 0.05
+  },
+  "settings": {
+    "labels": "data/labels/v2_photos_author_labels.csv",
+    "data_dir": "/content/SkinIQ/data/processed",
+    "out_dir": "/content/drive/MyDrive/SkinIQ/models",
+    "run_name": "skin_concerns_v2_author_soft",
+    "model": "tf_efficientnetv2_s.in21k_ft_in1k",
+    "no_pretrained": "False",
+    "img_size": "224",
+    "epochs": "12",
+    "batch_size": "32",
+    "lr": "0.0002",
+    "weight_decay": "0.05",
+    "warmup_epochs": "1.0",
+    "freeze_epochs": "3",
+    "aug": "strong",
+    "drop_rate": "0.3",
+    "patience": "5",
+    "unknown_negative_weight": "0.1",
+    "soft_unknown": "['acne:redness=0.4', 'acne:hyperpigmentation=0.7']",
+    "min_val_photos": "50",
+    "include_unsure_in_test": "True",
+    "num_workers": "2",
+    "seed": "42"
+  }
+}

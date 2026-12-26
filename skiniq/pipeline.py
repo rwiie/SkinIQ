@@ -67,7 +67,7 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
     which saves several hundred MB of memory on the server.
     """
     from skiniq.vision.onnx_classifier import OnnxSkinClassifier, meta_path
-    from skiniq.vision.weights import MODEL_SHA256, TTA_THRESHOLDS, ModelUnavailable, ensure_model, sha256
+    from skiniq.vision.weights import APP_THRESHOLDS, MODEL_SHA256, USE_TTA, ModelUnavailable, ensure_model, sha256
 
     onnx = SKIN_CONCERN_MODEL.with_suffix(".onnx")   # the export sits next to the checkpoint
     if path is None and onnx.exists() and meta_path(onnx).exists():
@@ -75,7 +75,7 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
         if key not in _CLASSIFIERS:
             clf = OnnxSkinClassifier.load(onnx)
             if clf.multilabel and clf.source_sha256 == MODEL_SHA256:
-                clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)  # the app's model, as below
+                clf.tta, clf.thresholds = USE_TTA, dict(APP_THRESHOLDS)  # the app's model, as below
             _CLASSIFIERS[key] = clf
         return _CLASSIFIERS[key]
 
@@ -94,8 +94,8 @@ def load_classifier(path: str | Path | None = None, download: bool = True):
 
         clf = SkinClassifier.load(path)
         if Path(path) == SKIN_CONCERN_MODEL and clf.multilabel and sha256(Path(path)) == MODEL_SHA256:
-            # the app's model: run with test-time augmentation and its matching thresholds
-            clf.tta, clf.thresholds = True, dict(TTA_THRESHOLDS)
+            # the app's model: run with or without mirror averaging and its matching thresholds
+            clf.tta, clf.thresholds = USE_TTA, dict(APP_THRESHOLDS)
         _CLASSIFIERS[key] = clf
     except ModelUnavailable as e:
         LAST_MODEL_ERROR.append(str(e))

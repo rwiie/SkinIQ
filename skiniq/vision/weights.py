@@ -16,21 +16,20 @@ import requests
 from skiniq.config import MODELS_DIR
 
 SKIN_CONCERN_MODEL = MODELS_DIR / "skin_concerns" / "model.pt"
-# Multi-label skin concern model v2_author (training/results/skin_concerns_v2_author): v2's photos and
-# settings, trained on the author's own labels (before the wrinkle recheck). Shared on Google Drive.
-# v2_author_recheck (training/results/author_recheck_experiments/) was tested as a replacement; the app
-# stays on v2_author.
+# Multi-label skin concern model v2_author_soft (training/results/skin_concerns_v2_author_soft): v2_author
+# (the author's labels, before the wrinkle recheck) retrained with a soft "maybe" for redness (0.4) and
+# hyperpigmentation (0.7) on acne close-ups instead of a weak "no". Shared on Google Drive.
 MODEL_URL = os.environ.get(
     "SKINIQ_MODEL_URL",
-    "https://drive.usercontent.google.com/download?id=1jVSFU9jQZso6rG3Ax6Ar7YbpQmklAb3t&export=download&confirm=t",
+    "https://drive.usercontent.google.com/download?id=1X6vyL3Bn4CjHB3Z2phqaSf1uY95TGikf&export=download&confirm=t",
 )
-MODEL_SHA256 = "816b66f203899296eb70c255e2486907407e621caa1b106fc29db55d7a7def18"
-# The model is run with test-time augmentation (the photo and its mirror image, averaged). Thresholds for
-# that set-up were re-tuned on the validation photos with the author's labels (max F1 per concern), as in
-# training; on the 237 test photos (author's labels) this raised macro F1 from 0.624 to 0.645
-# (training/results/v2_photos_author_labels/comparison.csv, "v2_your_labels, mirror averaging").
-TTA_THRESHOLDS = {"acne": 0.65, "blackheads": 0.60, "hyperpigmentation": 0.05, "redness": 0.50,
-                  "enlarged_pores": 0.35, "wrinkles": 0.05}
+MODEL_SHA256 = "4c526b2306fd0283ed595d08579d4272195e9f565811e72d4cd9388cc1b12776"
+# The model is run on the photo alone (no mirror averaging), with its best-F1 thresholds from validation,
+# as stored in the checkpoint; on the 237 test photos (author's labels) macro F1 is 0.654
+# (training/results/v2_author_soft_comparison/comparison.csv, "v2_author_soft, single image").
+USE_TTA = False
+APP_THRESHOLDS = {"acne": 0.60, "blackheads": 0.50, "hyperpigmentation": 0.05, "redness": 0.20,
+                  "enlarged_pores": 0.70, "wrinkles": 0.05}
 TIMEOUT_S = 60
 
 
