@@ -160,7 +160,7 @@ def test_multi_select_accepts_single_string(answers):
 def test_vector_matches_feature_names_and_is_scaled(answers, image, kl_afternoon):
     usce = build_usce(answers(avoid_ingredients=["fragrance"]), image(acne=0.9), kl_afternoon)
     vec = usce.vector()
-    assert len(vec) == len(USCE.feature_names()) == 45
+    assert len(vec) == len(USCE.feature_names()) == 50
     assert all(0 <= v <= 1 for v in vec)
     named = dict(zip(USCE.feature_names(), vec))
     assert named["concern:acne"] == pytest.approx(0.9)
@@ -252,7 +252,7 @@ def test_gender_is_required(answers):
 def test_other_is_not_part_of_the_fixed_avoid_features(answers):
     usce = build_usce(answers(avoid_ingredients=["fragrance", "other"], avoid_other="Niacinamide"))
     assert usce.avoid_ingredients == ["fragrance"] and usce.avoid_custom == ["Niacinamide"]
-    assert len(usce.vector()) == len(USCE.feature_names()) == 45
+    assert len(usce.vector()) == len(USCE.feature_names()) == 50
 
 
 def test_preferred_ingredients_are_read_and_typed_ones_standardized(answers):
@@ -428,3 +428,17 @@ def test_under_26_anti_aging_goal_still_works_without_a_wrinkle_detection(answer
     img = ImageAnalysis(conditions=multi(wrinkles=0.95), independent=True)
     usce = build_usce(answers(age_group="18_25", goals=["anti_aging"]), img)
     assert usce.concerns["wrinkles"].status == "none" and "anti_aging" in usce.goals
+
+
+def test_listed_medical_conditions_are_vector_features_and_typed_ones_are_not(answers):
+    usce = build_usce(answers(known_conditions=["eczema", "other"], known_conditions_other="lupus"))
+    named = dict(zip(USCE.feature_names(), usce.vector()))
+    assert named["medical:eczema"] == 1.0 and named["medical:rosacea"] == 0.0
+    assert "lupus" in usce.medical_conditions  # typed condition kept in the list for the safety rules
+    assert not any("lupus" in k for k in named)
+    assert len(usce.vector()) == 50
+
+
+def test_no_medical_condition_gives_zero_medical_features(answers):
+    named = dict(zip(USCE.feature_names(), build_usce(answers()).vector()))
+    assert all(v == 0 for k, v in named.items() if k.startswith("medical:"))
