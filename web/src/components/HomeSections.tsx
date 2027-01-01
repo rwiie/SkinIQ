@@ -20,6 +20,8 @@ const steps = [
     text: 'Answer a few questions about your skin type, sensitivity, concerns and skincare goals. You can also provide a facial photo for additional skin concern analysis.' },
   { title: 'Understand your skin environment',
     text: 'Local environmental conditions, including temperature, humidity and UV levels, help provide additional context for your skincare recommendations.' },
+  { title: 'Ingredient compatibility checked',
+    text: "Each product's ingredients are checked against your skin and the ingredients you prefer to avoid. Combinations that may irritate are flagged or left out, so the products in your routine work well together!" },
   { title: 'Build your routine',
     text: "Get a personalized morning and evening skincare routine, with product recommendations and ingredient insights tailored to your skin's needs." },
 ]
@@ -30,11 +32,9 @@ export function HomeSections({ showcase }: { showcase: Showcase | null }) {
   return (
     <>
       <div id="about" className="-scroll-mt-6 pt-12 sm:-scroll-mt-10 sm:pt-16"><Approach /></div>
-      {/* "Explore" scrolls to the photo row, so the row and the section under it share the screen */}
-      <div id="explore" className="mt-12 scroll-mt-3">
-        <MoodRow />
-        <div className="mt-12"><About /></div>
-      </div>
+      <div className="mt-12"><MoodRow /></div>
+      {/* "Explore" scrolls to "A routine that starts with you.", at the top of the screen */}
+      <div id="explore" className="mt-12 scroll-mt-6"><About /></div>
       <div id="routine" className="mt-24 md:mt-28">
         <Panel data={showcase}>{(s) => <Routine showcase={s} />}</Panel>
       </div>
@@ -116,24 +116,25 @@ function ApproachPhoto() {
 
 function About() {
   return (
+    // On wide screens the title, the text and all four steps fit one screen: the row spacing shrinks on short screens
     <section className="mx-auto max-w-6xl px-4 sm:px-8">
       <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A routine that starts with you.</h2>
       {/* the full width of the section, justified */}
-      <p className="mt-4 text-justify">
+      <p className="mt-3 text-justify">
         No two skin journeys are exactly alike. Your skin has its own characteristics, concerns and preferences.
         That's why choosing skincare should be more personal.
       </p>
 
-      {/* Heading on the left, the three steps as rows between two hairlines on the right; stacked on phones */}
-      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10">
-        <h3 className="text-[1.75rem] leading-tight">How it works</h3>
+      {/* Heading on the left, the four steps as rows between two hairlines on the right; stacked on phones */}
+      <div className="mt-5 grid gap-6 md:grid-cols-[1fr_3fr] md:gap-10 short:mt-4 short:grid-cols-[12rem_1fr]">
+        <h3 className="text-[1.75rem] leading-tight short:text-[1.5rem]">How it works</h3>
         <ol className="border-y border-line">
           {steps.map((st, n) => (
-            <li key={st.title} className="grid gap-y-2 py-6 md:grid-cols-[4rem_1fr] md:py-5">
+            <li key={st.title} className="grid gap-y-2 py-6 md:grid-cols-[4rem_1fr] md:py-[clamp(0.6rem,2svh,1.25rem)] short:py-2">
               <p className="tabular text-[0.85rem] text-ink-soft">{String(n + 1).padStart(2, '0')}</p>
               <div>
-                <h4 className="font-display text-[1.5rem] leading-tight italic">{st.title}</h4>
-                <p className="mt-3 text-justify leading-relaxed text-ink-soft">{st.text}</p>
+                <h4 className="font-display text-[1.5rem] leading-tight italic short:text-[1.3rem]">{st.title}</h4>
+                <p className="mt-2 text-justify leading-relaxed text-ink-soft short:mt-1 short:text-[0.92rem] short:leading-snug">{st.text}</p>
               </div>
             </li>
           ))}

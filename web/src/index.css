@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Wide but short screens (laptops): used where a section must fit one screen */
+@custom-variant short (@media (min-width: 48rem) and (max-height: 40rem));
+
 @theme {
   /* Modern classic, in the client's 14-colour palette: white page, Soft Ivory product-photo cards, Cloud Grey cards,
      Powder Blue panels, blush accents, Espresso Brown type. Token names are kept from the earlier palette so components keep working. */
