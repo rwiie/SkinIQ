@@ -130,7 +130,7 @@ export function Wizard({ questionnaire, onDone, onExit }: {
           ? <PhotoStep photo={photo} setPhoto={(p) => { setPhoto(p); setError(null) }} />
           : step === WEATHER
           ? <WeatherStep location={location} setLocation={setLocation} onReady={setWeatherReady} />
-          : <div className="pb-6">
+          : <div>
               <h2 className="mb-3 text-[1.6rem] leading-tight sm:text-[1.9rem]">{STEPS[step].title}</h2>
               {questions(step).map((q) => (
                 <div id={`q-${q.id}`} key={q.id} className="scroll-mt-24">
@@ -142,9 +142,10 @@ export function Wizard({ questionnaire, onDone, onExit }: {
 
       {error && <div className="mt-6"><Callout tone="warn">{error}</Callout></div>}
 
-      {/* room between the page and the footer line, however long the page is */}
-      <div aria-hidden="true" className="h-8 shrink-0" />
-      <div className={`flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5 mt-auto`}>
+      {/* the footer line sits at the bottom of the screen; when the page is taller than the screen it follows the last
+          question, as far from it as questions are from each other */}
+      <div aria-hidden="true" className="h-4 shrink-0" />
+      <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-ink/80 pt-4 sm:pt-5">
         {step > 0 && <Pill tone="line" className="bg-ivory" onClick={() => setStep(step - 1)} disabled={busy}><Chevron left />Previous</Pill>}
         {step >= PHOTO ? (   // photo and weather are optional: "Skip" until the photo or the weather is in, then "Next"
           (step === PHOTO ? photo.status === 'ok' : weatherReady)
