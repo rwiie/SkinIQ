@@ -68,7 +68,7 @@ function Approach() {
       <div className="grid gap-8 md:grid-cols-[1fr_minmax(0,26rem)] md:items-start md:gap-14">
         <div>
           <h2 id="approach-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">A more personal approach to skincare.</h2>
-          <div className="mt-6 max-w-[60ch] space-y-4">
+          <div className="mt-6 space-y-4">
             <p className="text-justify">
               Skin Notes is a personalized Korean skincare advisory platform designed to help you make more informed
               skincare choices.

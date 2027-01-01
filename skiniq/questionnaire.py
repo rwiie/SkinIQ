@@ -55,10 +55,10 @@ QUESTIONS: tuple[Question, ...] = (
               "melasma": "Melasma", "dermatitis": "Dermatitis", "seborrheic_dermatitis": "Seborrheic dermatitis",
               "other": "Other"},
              multi=True, other_id="known_conditions_other", required=True),  # "None known" is an answer
-    Question("sensitivity", SECTION_A, "4", "How would you describe your skin sensitivity?",
+    # Section B: Skin characteristics and behavior (Q6-9 decide skin type)
+    Question("sensitivity", SECTION_B, "4", "How would you describe your skin sensitivity?",
              {"not": "Not sensitive", "slightly": "Slightly sensitive",
               "moderately": "Moderately sensitive", "highly": "Highly sensitive"}),
-    # Section B: Skin characteristics and behaviour (Q6-9 decide skin type)
     Question("reacts_to_products", SECTION_B, "5",
              "Does your skin easily react to skincare products (e.g., redness, burning, itching, or irritation)?",
              {"yes": "Yes", "sometimes": "Sometimes", "no": "No"}),
