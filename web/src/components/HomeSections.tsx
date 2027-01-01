@@ -170,10 +170,11 @@ function Routine({ showcase }: { showcase: Showcase }) {
   const switchTo = (p: 'morning' | 'evening') => { setPart(p); setPicked(0) }
 
   return (
-    // Rises into view as the About section scrolls away; on wide screens it fills exactly one screen
+    // Rises into view as the About section scrolls away. From 900 px wide the text sits left of the switch and the
+    // wheel, and together they fill exactly one screen (never shorter than 36rem, so the wheel stays readable)
     <motion.section aria-label="Skincare routine" initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }} transition={enter(0.8)}
-      className="mx-auto max-w-6xl px-4 sm:px-8">
+      className="mx-auto max-w-6xl px-4 sm:px-8 min-[900px]:grid min-[900px]:h-[max(100svh,36rem)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:items-center min-[900px]:gap-10 min-[900px]:py-8">
       <div>
         <h2 className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">K-beauty routine, step by step</h2>
         <p className="mt-4 text-justify">
@@ -187,8 +188,8 @@ function Routine({ showcase }: { showcase: Showcase }) {
         </p>
       </div>
 
-      {/* The AM/PM switch and the wheel together fit one screen */}
-      <div className="mt-8 flex flex-col items-center">
+      {/* The AM/PM switch, then the wheel; from 900 px wide they sit right of the text, centered in the screen height */}
+      <div className="mt-6 flex flex-col items-center min-[900px]:mt-0 min-[900px]:h-full min-[900px]:min-h-0 min-[900px]:justify-center">
         <div className="inline-flex rounded-full border border-ink/25 p-1" role="group" aria-label="Routine">
           {(['morning', 'evening'] as const).map((p) => (
             <button key={p} type="button" aria-pressed={part === p} onClick={() => switchTo(p)}
@@ -198,8 +199,10 @@ function Routine({ showcase }: { showcase: Showcase }) {
           ))}
         </div>
 
-      {/* Wide screens: the steps around a ring, sized so the switch and ring fit the screen height */}
-      <div className="relative mt-2 hidden aspect-square w-[min(640px,calc(100svh-6.5rem),90vw)] md:block">
+      {/* Wide screens: the steps around a ring. Tablets size it by the screen height; from 900 px wide it is as large
+          as the space left under the switch allows */}
+      <div className="mt-2 hidden w-full md:block min-[900px]:max-h-[640px] min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:[container-type:size]">
+      <div className="relative mx-auto aspect-square w-[min(640px,calc(100svh-6.5rem),90vw)] min-[900px]:w-[min(640px,100cqh,100cqw)]">
         <div className="absolute inset-[11%] rounded-full border border-ink/35" aria-hidden="true" />
         <div className="absolute inset-[26%] grid place-items-center text-center">
           <AnimatePresence mode="wait">
@@ -236,6 +239,7 @@ function Routine({ showcase }: { showcase: Showcase }) {
             )
           })}
         </ol>
+      </div>
       </div>
 
       {/* Phones: the steps side by side, swiped one at a time */}
