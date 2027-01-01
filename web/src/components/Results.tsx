@@ -40,14 +40,16 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
   const [confirm, setConfirm] = useState(false)
   const ask = (to: 'restart' | 'home') => { setLeave(to); setConfirm(true) }
   const pdfButton = useRef<HTMLButtonElement>(null)
-  // "Keep my results" leads to the PDF download, which the pop-up suggests
+  const actions = useRef<HTMLDivElement>(null)
+  // "Keep my results" leads to the PDF download, which the pop-up suggests: the page scrolls so the line above the
+  // buttons sits near the top of the screen (its scroll-mt), with the end of the routine just above it
   const keep = () => {
     setConfirm(false)
     if (leave !== 'home') return   // "Start a new analysis" is already beside it
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setTimeout(() => {   // after the pop-up has handed focus back
       pdfButton.current?.focus({ preventScroll: true })
-      pdfButton.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+      actions.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     }, 0)
   }
   const [showAnswers, setShowAnswers] = useState(false)
@@ -171,7 +173,7 @@ export function Results({ result, photo, answers, questionnaire, onRestart, onHo
         </section>
       )}
 
-      <div className="mt-14 flex flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
+      <div ref={actions} className="mt-14 flex scroll-mt-18 flex-wrap items-center gap-3 border-t border-ink/80 pt-8">
         <Pill ref={pdfButton} tone="line" onClick={getPdf} disabled={pdf === 'busy'}>{pdf === 'busy' ? 'Preparing your PDF…' : 'Download PDF report'}</Pill>
         <Pill tone="line" onClick={() => ask('restart')}>Start a new analysis</Pill>
       </div>
