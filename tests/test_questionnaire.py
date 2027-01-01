@@ -71,7 +71,7 @@ def test_results_list_every_answer_behind_the_skin_type(answers):
 
 
 def test_oil_location_has_no_not_sure_option():
-    assert list(QUESTIONS_BY_ID["oil_location"].options) == ["t_zone", "all_over", "nowhere"]
+    assert list(QUESTIONS_BY_ID["oil_location"].options) == ["nowhere", "t_zone", "all_over"]  # "no" to "yes"
     with pytest.raises(ValueError):
         assess_skin_type({"oiliness": "dry", "oil_location": "not_sure", "tightness": "often", "flakiness": "yes"})
 
